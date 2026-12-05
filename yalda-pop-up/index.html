@@ -20,35 +20,39 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body {
-    background: #1d1d1f;
+    background: #f2f2f2;
     font-family: "Digikala", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     overflow: hidden;
   }
 
-  /* The design is 390 x 844; the stage is scaled to fit any viewport. */
-  .viewport { position: fixed; inset: 0; }
-  .stage {
-    position: absolute; left: 50%; top: 50%; width: 390px; height: 844px;
-    transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: center;
-    overflow: hidden; background: #fff;
+  /* Full-window page. The home screenshot covers the whole browser,
+     pinned to the top so anything that doesn't fit is cropped from the bottom. */
+  .stage { position: fixed; inset: 0; overflow: hidden; }
+  .home {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; object-position: top center;
+    display: block; user-select: none;
   }
-  @media (min-width: 500px) { .stage { box-shadow: 0 30px 80px rgba(0,0,0,.45); } }
-
-  .home { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
   .scrim {
     position: absolute; inset: 0; background: rgba(0,0,0,.4);
     opacity: 0; transition: opacity 200ms ease-out;
   }
   .open .scrim { opacity: 1; transition-duration: 300ms; }
 
+  /* The pop-up keeps its 374 x 604 design size, centred at the bottom with an 8px gap,
+     and scales down only when the window is too narrow or too short for it. */
+  .sheet {
+    position: absolute; left: 50%; bottom: 8px; width: 374px; height: 604px;
+    transform: translateX(-50%) scale(var(--s, 1)); transform-origin: bottom center;
+  }
   .popup {
-    position: absolute; left: 8px; right: 8px; bottom: 8px; height: 604px;
+    position: absolute; inset: 0;
     border-radius: 40px; overflow: hidden;
     background: linear-gradient(to bottom, #f6f4f1, #ffffff);
     /* Closed: parked below the screen. Opens from the bottom in 300ms. */
-    transform: translateY(calc(100% + 8px));
+    transform: translateY(calc(100% + 16px));
     transition: transform 200ms cubic-bezier(.33, 1, .68, 1); /* closing: fast, moves at full speed from the first frame */
     visibility: hidden;
   }
@@ -137,11 +141,11 @@
 </style>
 </head>
 <body>
-<div class="viewport">
   <main class="stage" id="stage">
     <img class="home" src="assets/home.jpg" alt="" draggable="false">
     <div class="scrim"></div>
 
+    <div class="sheet">
     <section class="popup" role="dialog" aria-modal="true" aria-label="اعتبار خرید یلدایی">
       <button class="close elevated" type="button" aria-label="بستن"><img src="assets/cross.svg" alt=""></button>
 
@@ -217,15 +221,14 @@
         <button class="btn primary" type="button">دریافت اعتبار</button>
       </div>
     </section>
+    </div>
   </main>
-</div>
 
 <script>
-  // Scale the 390x844 design to fit the screen.
+  // Scale the pop-up down only if the window can't fit it at its design size.
   const stage = document.getElementById('stage');
   function fit() {
-    const fitS = Math.min(innerWidth / 390, innerHeight / 844);
-    const s = innerWidth >= 500 ? fitS * 0.94 : fitS;   // leave a margin around the phone on desktop
+    const s = Math.min(1, (innerWidth - 16) / 374, (innerHeight - 16) / 604);
     stage.style.setProperty('--s', s);
   }
   addEventListener('resize', fit); fit();
