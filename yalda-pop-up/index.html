@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اعتبار خرید یلدایی</title>
 <meta name="theme-color" content="#666666">
 <link rel="icon" href="data:,">
@@ -34,21 +34,42 @@
     transform: translate(-50%, -50%) scale(var(--s, 1)); transform-origin: center;
     overflow: hidden; background: #fff;
   }
-  @media (min-width: 500px) { .stage { border-radius: 44px; box-shadow: 0 30px 80px rgba(0,0,0,.45); } }
+  @media (min-width: 500px) { .stage { box-shadow: 0 30px 80px rgba(0,0,0,.45); } }
 
   .home { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; }
-  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
+  .scrim {
+    position: absolute; inset: 0; background: rgba(0,0,0,.4);
+    opacity: 0; transition: opacity 200ms ease-out;
+  }
+  .open .scrim { opacity: 1; transition-duration: 300ms; }
 
   .popup {
     position: absolute; left: 8px; right: 8px; bottom: 8px; height: 604px;
     border-radius: 40px; overflow: hidden;
     background: linear-gradient(to bottom, #f6f4f1, #ffffff);
+    /* Closed: parked below the screen. Opens from the bottom in 300ms. */
+    transform: translateY(calc(100% + 8px));
+    transition: transform 200ms cubic-bezier(.33, 1, .68, 1); /* closing: fast, moves at full speed from the first frame */
+    visibility: hidden;
   }
+  .open .popup {
+    transform: translateY(0);
+    transition: transform 300ms cubic-bezier(.32, .72, 0, 1); /* opening: sheet-style deceleration */
+    visibility: visible;
+  }
+  .closing .popup { visibility: visible; pointer-events: none; }
 
+  /* Figma: fill #f5f5f5, 1px inside stroke #d6d6d6, inner shadow (white 70%, y 4, blur 8)
+     painted over the stroke, drop shadow (black 10%, y 4, blur 16).
+     The stroke is an inset shadow so the white inner shadow can sit on top of it
+     and wash out the top edge, exactly as in the design. */
   .elevated {
     background: #f5f5f5;
-    border: 1px solid #d6d6d6;
-    box-shadow: inset 0 4px 8px rgba(255,255,255,.7), 0 4px 16px rgba(0,0,0,.10);
+    border: 0;
+    box-shadow:
+      inset 0 4px 8px rgba(255,255,255,.7),
+      inset 0 0 0 1px #d6d6d6,
+      0 4px 16px rgba(0,0,0,.10);
   }
   button { font: inherit; cursor: pointer; transition: transform .15s ease; }
   button:active { transform: scale(.97); }
@@ -109,6 +130,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .popup, .open .popup, .scrim { transition-duration: 1ms; }
     .tip { opacity: 1; }
     .playing .tip { animation: none; }
   }
@@ -208,23 +230,58 @@
   }
   addEventListener('resize', fit); fit();
 
-  // Start the liquid (SVG) and the tip reveal (CSS) on the same clock,
-  // once fonts and images are ready, and re-align them every loop.
+  // Scenario: the page opens with no pop-up; it slides up from the bottom in 300ms.
+  // Closing it (× or «بعدا») slides it away, and then the whole scenario runs again.
   const svg = document.getElementById('liquid');
   svg.pauseAnimations(); svg.setCurrentTime(0);
 
-  function start() {
+  const OPEN_DELAY = 500;    // home screen alone before the pop-up arrives
+  const CLOSE = 200;         // close duration (opening is 300ms, in CSS)
+  let state = 'closed';
+
+  function playArtwork() {
+    // Restart the liquid and the tip reveal together from frame 0.
+    stage.classList.remove('playing');
+    void stage.offsetWidth;            // restart the CSS animations
     svg.setCurrentTime(0);
     stage.classList.add('playing');
     svg.unpauseAnimations();
   }
+  function stopArtwork() {
+    svg.pauseAnimations(); svg.setCurrentTime(0);
+    stage.classList.remove('playing');
+  }
+
+  function openPopup() {
+    if (state !== 'closed') return;
+    state = 'open';
+    playArtwork();
+    stage.classList.add('open');
+  }
+  function closePopup() {
+    if (state !== 'open') return;
+    state = 'closing';
+    stage.classList.add('closing');
+    stage.classList.remove('open');
+    setTimeout(() => {
+      stage.classList.remove('closing');
+      stopArtwork();
+      state = 'closed';
+      setTimeout(openPopup, OPEN_DELAY);   // run the scenario again
+    }, CLOSE);
+  }
+
+  document.querySelector('.close').addEventListener('click', closePopup);
+  document.querySelector('.btn.later').addEventListener('click', closePopup);
+
+  // Keep the liquid and the tips on the same clock every loop while open.
   document.querySelector('.tip-1').addEventListener('animationiteration', e => {
     if (e.animationName === 'tip1-move') svg.setCurrentTime(0);
   });
 
   const imgs = [...document.images].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; }));
   Promise.all([document.fonts ? document.fonts.ready : null, ...imgs])
-    .then(() => requestAnimationFrame(() => requestAnimationFrame(start)));
+    .then(() => setTimeout(openPopup, OPEN_DELAY));
 </script>
 </body>
 </html>
