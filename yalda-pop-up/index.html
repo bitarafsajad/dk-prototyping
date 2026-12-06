@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>اعتبار خرید یلدایی</title>
 <meta name="theme-color" content="#666666">
 <link rel="icon" href="data:,">
@@ -644,7 +644,17 @@
   }
 
   // Pop-up → form. The form slides over the pop-up; once covered, the pop-up is put away quietly.
-  document.getElementById('getCredit').addEventListener('click', () => {
+  // Fire on the tap itself (pointerup) as well as on click, so a first tap that some mobile
+  // browsers turn into a hover/focus step still opens the form. The state check stops double runs.
+  const getCredit = document.getElementById('getCredit');
+  let down = null;
+  getCredit.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+  getCredit.addEventListener('pointerup', e => {
+    if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10) openForm();
+    down = null;
+  });
+  getCredit.addEventListener('click', openForm);
+  function openForm() {
     if (state !== 'open') return;
     state = 'flow';
     resetForm();
@@ -656,7 +666,7 @@
       void stage.offsetWidth;
       stage.classList.remove('no-anim');
     }, PAGE_IN);
-  });
+  }
 
   // × on either page and «شروع خرید»: back to home, then the pop-up opens again.
   document.querySelectorAll('[data-action="home"]').forEach(b => b.addEventListener('click', goHome));
@@ -771,6 +781,7 @@
     city.value = results[i].c;
     clearError(cityField);
     closeSuggestions();
+    city.blur();                     // done with this field: put the keyboard away
   }
   function moveActive(d) {
     if (!results.length) return;
