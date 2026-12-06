@@ -294,6 +294,27 @@
     .wheel-col li { animation: none; }
   }
   .no-anim .popup, .no-anim .scrim { transition: none !important; }
+
+  /* "Already received" notice: a bottom sheet over the form */
+  .notice { position: absolute; inset: 0; z-index: 8; visibility: hidden; transition: visibility 0s 200ms; }
+  .notice.is-open { visibility: visible; transition: visibility 0s; }
+  .notice-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); opacity: 0; transition: opacity 200ms ease-out; }
+  .notice.is-open .notice-scrim { opacity: 1; transition-duration: 300ms; }
+  .notice-sheet {
+    position: absolute; left: 50%; bottom: 8px; width: min(374px, calc(100% - 16px));
+    padding-top: 16px; border-radius: 40px; background: #fff; overflow: hidden;
+    transform: translate(-50%, calc(100% + 16px));
+    transition: transform 200ms cubic-bezier(.33, 1, .68, 1);
+  }
+  .notice.is-open .notice-sheet { transform: translate(-50%, 0); transition: transform 300ms cubic-bezier(.32, .72, 0, 1); }
+  .notice-art { display: flex; justify-content: center; padding: 8px; }
+  .notice-art img { width: 64px; height: 64px; display: block; }
+  .notice-text { display: flex; flex-direction: column; gap: 4px; padding: 8px 24px; text-align: center; color: #000; }
+  .notice-text h2 { font-size: 15px; line-height: 24px; font-weight: 700; }
+  .notice-text p { font-size: 13px; line-height: 20px; font-weight: 400; }
+  .notice-actions { padding: 24px 16px 33px; }
+  .notice-actions .btn { width: 100%; }
+  @media (prefers-reduced-motion: reduce) { .notice-sheet, .notice-scrim { transition-duration: 1ms !important; } }
 </style>
 </head>
 <body>
@@ -557,6 +578,18 @@
       <div class="page-actions">
         <button class="btn primary" type="submit" form="creditForm"><span class="btn-labels"><span class="lbl-submit">ثبت و دریافت</span><span class="lbl-done">شروع خرید</span></span></button>
       </div>
+
+      <div class="notice" id="notice" aria-hidden="true" inert>
+        <div class="notice-scrim" data-close-notice></div>
+        <section class="notice-sheet" role="alertdialog" aria-modal="true" aria-labelledby="noticeTitle" aria-describedby="noticeBody">
+          <div class="notice-art"><img src="assets/warning.svg" alt=""></div>
+          <div class="notice-text">
+            <h2 id="noticeTitle">قبلاً اعتبار دریافت کرده‌اید</h2>
+            <p id="noticeBody">با کد ملی که وارد کرده‌اید، قبلاً اعتبار برای شما تخصیص داده شده است</p>
+          </div>
+          <div class="notice-actions"><button class="btn primary" type="button" data-close-notice>متوجه شدم</button></div>
+        </section>
+      </div>
     </section>
 
   </main>
@@ -690,16 +723,17 @@
   nc.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); city.focus(); } });
 
   const ALLOWED_CODES = ['0386637210', '1111111111'];
+  const ALREADY_RECEIVED = ['2222222222'];   // demo: code that already has a credit -> notice sheet
   function nationalCodeError(v) {
     const d = toEn(v);
     if (!d) return 'کد ملی را وارد کنید';
     if (d.length !== 10) return 'کد ملی باید ۱۰ رقم باشد';
-    if (ALLOWED_CODES.includes(d)) return '';                 // codes accepted on request, even if they fail the checks
-    if (/^(\d)\1{9}$/.test(d)) return 'کد ملی معتبر نیست';
+    if (ALLOWED_CODES.includes(d) || ALREADY_RECEIVED.includes(d)) return '';                 // codes accepted on request, even if they fail the checks
+    if (/^(\d)\1{9}$/.test(d)) return 'کد ملی معتبر نمی‌باشد';
     let sum = 0;
     for (let i = 0; i < 9; i++) sum += +d[i] * (10 - i);
     const r = sum % 11, check = +d[9];
-    return (r < 2 ? check === r : check === 11 - r) ? '' : 'کد ملی معتبر نیست';
+    return (r < 2 ? check === r : check === 11 - r) ? '' : 'کد ملی معتبر نمی‌باشد';
   }
 
   // ── City with suggestions (most cities of all 31 provinces) ──
@@ -838,13 +872,28 @@
     if (e1) { nc.focus(); return; }
     if (e2) { city.focus(); return; }
     document.activeElement && document.activeElement.blur();
+    if (ALREADY_RECEIVED.includes(toEn(nc.value))) { openNotice(); return; }
     // Success happens on this page: fields shrink and fade, then the amount springs in with the confetti.
     formPage.classList.add('is-done');
     document.getElementById('doneMsg').textContent = '۱۰٬۰۰۰٬۰۰۰ تومان اعتبار خرید یلدایی به شما تعلق گرفت';
     setTimeout(() => burst.beginElement(), 140);
   });
 
+  const notice = document.getElementById('notice');
+  function openNotice() {
+    notice.removeAttribute('inert'); notice.setAttribute('aria-hidden', 'false');
+    notice.classList.add('is-open');
+    setTimeout(() => notice.querySelector('.btn').focus({ preventScroll: true }), 320);
+  }
+  function closeNotice() {
+    notice.classList.remove('is-open');
+    notice.setAttribute('aria-hidden', 'true'); notice.setAttribute('inert', '');
+  }
+  notice.querySelectorAll('[data-close-notice]').forEach(el => el.addEventListener('click', closeNotice));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && notice.classList.contains('is-open')) closeNotice(); });
+
   function resetForm() {
+    closeNotice();
     formPage.classList.remove('is-done');
     document.getElementById('doneMsg').textContent = '';
     form.reset();
