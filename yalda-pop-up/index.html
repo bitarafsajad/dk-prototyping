@@ -222,7 +222,7 @@
   .suggest li small { font-size: 13px; line-height: 20px; font-weight: 400; color: #737373; }
   .suggest li[aria-selected="true"], .suggest li:hover { background: rgba(0,0,0,.05); }
 
-  /* Birth-date wheels: CSS scroll-snap only, no JavaScript */
+  /* Birth-date wheels: CSS scroll-snap (default row also set by setDefaultDate() for Safari) */
   .date { padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
   .wheel {
     position: relative; display: flex; padding: 8px 40px; background: #fff; overflow: hidden;
@@ -724,6 +724,8 @@
     state = 'flow';
     resetForm();
     showPage(formPage);
+    setDefaultDate();
+    requestAnimationFrame(setDefaultDate);
     setTimeout(() => {
       stage.classList.add('no-anim');
       stage.classList.remove('open');
@@ -939,6 +941,19 @@
   notice.querySelectorAll('[data-close-notice]').forEach(el => el.addEventListener('click', closeNotice));
   addEventListener('keydown', e => { if (e.key === 'Escape' && notice.classList.contains('is-open')) closeNotice(); });
 
+  // Default birth date (۲ اردیبهشت ۱۳۷۷). scroll-initial-target does this in CSS where
+  // supported; Safari/iOS and older browsers ignore it, so the wheels are also centred
+  // on their .start row here. Picking a date stays pure CSS scroll-snap.
+  function setDefaultDate() {
+    formPage.querySelectorAll('.wheel-col').forEach(col => {
+      const li = col.querySelector('li.start');
+      if (!li) return;
+      col.style.scrollSnapType = 'none';
+      col.scrollTop = li.offsetTop + li.offsetHeight / 2 - col.clientHeight / 2;
+      void col.offsetHeight;
+      col.style.scrollSnapType = '';
+    });
+  }
   function resetForm() {
     stopLoading();
     closeNotice();
