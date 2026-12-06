@@ -283,7 +283,39 @@
     text-align: center; font-size: 15px; line-height: 24px; color: #000;
   }
   .page.is-done .done-note { transform: translate(-50%, 0); opacity: 1; transition: opacity .4s ease-out .45s, transform .5s cubic-bezier(.22, 1, .36, 1) .45s; }
-  .btn-labels { display: grid; place-items: center; }
+  .submit-btn { position: relative; overflow: hidden; }
+  .btn-labels { display: grid; place-items: center; transition: opacity .15s ease; }
+  .submit-btn.is-loading .btn-labels { opacity: 0; }
+  .loader {
+    position: absolute; left: calc(50% - 1px); top: 50%; width: 38px; height: 18px;
+    transform: translate(-50%, -50%); direction: ltr; opacity: 0; transition: opacity .15s ease;
+  }
+  .submit-btn.is-loading .loader { opacity: 1; }
+  .loader i { position: absolute; border-radius: 50%; background: #fff; }
+  .loader i:nth-child(1) { left: 4px;  top: 4px; width: 10px; height: 10px; }
+  .loader i:nth-child(2) { left: 18px; top: 6px; width: 6px;  height: 6px; opacity: .88; }
+  .loader i:nth-child(3) { left: 28px; top: 6px; width: 6px;  height: 6px; opacity: .88; }
+  .submit-btn.is-loading .loader i { animation: .9s infinite; }
+  .submit-btn.is-loading .loader i:nth-child(1) { animation-name: dot-a; }
+  .submit-btn.is-loading .loader i:nth-child(2) { animation-name: dot-b; }
+  .submit-btn.is-loading .loader i:nth-child(3) { animation-name: dot-c; }
+  @keyframes dot-a {
+    0%      { transform: translateX(0) scale(1);       opacity: 1;   animation-timing-function: ease-in-out; }
+    33.33%  { transform: translateX(-2px) scale(.6);   opacity: .88; }
+    66.67%  { transform: translateX(-2px) scale(.6);   opacity: .88; animation-timing-function: ease-in-out; }
+    100%    { transform: translateX(0) scale(1);       opacity: 1; }
+  }
+  @keyframes dot-b {
+    0%      { transform: translateX(0) scale(1);       opacity: .88; animation-timing-function: ease-in-out; }
+    33.33%  { transform: translateX(-2px) scale(1.6667); opacity: 1; animation-timing-function: ease-in-out; }
+    66.67%  { transform: translateX(-4px) scale(1);    opacity: .88; animation-timing-function: ease-in-out; }
+    100%    { transform: translateX(0) scale(1);       opacity: .88; }
+  }
+  @keyframes dot-c {
+    0%, 33.33% { transform: translateX(0) scale(1);    opacity: .88; animation-timing-function: ease-in-out; }
+    66.67%  { transform: translateX(-2px) scale(1.6667); opacity: 1; animation-timing-function: ease-in-out; }
+    100%    { transform: translateX(0) scale(1);       opacity: .88; }
+  }
   .btn-labels > span { grid-area: 1 / 1; transition: opacity .2s ease, transform .3s cubic-bezier(.33, 1, .68, 1); }
   .btn-labels .lbl-done { opacity: 0; transform: translateY(6px); }
   .page.is-done .btn-labels .lbl-submit { opacity: 0; transform: translateY(-6px); }
@@ -576,7 +608,7 @@
       </div>
 
       <div class="page-actions">
-        <button class="btn primary" type="submit" form="creditForm"><span class="btn-labels"><span class="lbl-submit">ثبت و دریافت</span><span class="lbl-done">شروع خرید</span></span></button>
+        <button class="btn primary submit-btn" id="submitBtn" type="submit" form="creditForm"><span class="btn-labels"><span class="lbl-submit">ثبت و دریافت</span><span class="lbl-done">شروع خرید</span></span><span class="loader" aria-hidden="true"><i></i><i></i><i></i></span></button>
       </div>
 
       <div class="notice" id="notice" aria-hidden="true" inert>
@@ -706,6 +738,7 @@
   function goHome() {
     if (state !== 'flow') return;
     state = 'leaving';
+    stopLoading();
     document.activeElement && document.activeElement.blur();
     hidePage(formPage);
     setTimeout(() => { state = 'closed'; setTimeout(openPopup, OPEN_DELAY); }, PAGE_OUT);
@@ -862,10 +895,24 @@
   function clearError(field) { field.classList.remove('has-error'); }
 
   const form = document.getElementById('creditForm');
+  // «ثبت و دریافت» answers after ~2s of loading on the button (as if waiting for the server).
+  const submitBtn = document.getElementById('submitBtn');
+  const LOADING_MS = 2000;
+  let loadingTimer = 0;
+  function stopLoading() {
+    clearTimeout(loadingTimer); loadingTimer = 0;
+    submitBtn.classList.remove('is-loading'); submitBtn.removeAttribute('aria-busy');
+  }
   form.addEventListener('submit', e => {
     e.preventDefault();
     if (formPage.classList.contains('is-done')) { goHome(); return; }   // «شروع خرید»
+    if (loadingTimer) return;                                          // already waiting
     closeSuggestions();
+    document.activeElement && document.activeElement.blur();
+    submitBtn.classList.add('is-loading'); submitBtn.setAttribute('aria-busy', 'true');
+    loadingTimer = setTimeout(() => { stopLoading(); respond(); }, LOADING_MS);
+  });
+  function respond() {
     const e1 = nationalCodeError(nc.value), e2 = cityError(city.value);
     e1 ? setError(ncField, ncErr, e1) : clearError(ncField);
     e2 ? setError(cityField, cityErr, e2) : clearError(cityField);
@@ -877,7 +924,7 @@
     formPage.classList.add('is-done');
     document.getElementById('doneMsg').textContent = '۱۰٬۰۰۰٬۰۰۰ تومان اعتبار خرید یلدایی به شما تعلق گرفت';
     setTimeout(() => burst.beginElement(), 140);
-  });
+  }
 
   const notice = document.getElementById('notice');
   function openNotice() {
@@ -893,6 +940,7 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && notice.classList.contains('is-open')) closeNotice(); });
 
   function resetForm() {
+    stopLoading();
     closeNotice();
     formPage.classList.remove('is-done');
     document.getElementById('doneMsg').textContent = '';
