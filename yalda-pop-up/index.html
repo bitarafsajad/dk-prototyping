@@ -27,13 +27,12 @@
     overflow: hidden;
   }
 
-  /* Full-window page. The home screenshot covers the whole browser,
-     pinned to the top so anything that doesn't fit is cropped from the bottom. */
-  .stage { position: fixed; inset: 0; overflow: hidden; }
+  /* Full-window page. The live, responsive home page (home.html) fills the browser behind the pop-up. */
+  /* The page is never wider than 720px; on wider screens it sits in the middle. */
+  .stage { position: fixed; top: 0; bottom: 0; left: 50%; width: min(100%, 720px); transform: translateX(-50%); overflow: hidden; }
   .home {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    object-fit: cover; object-position: top center;
-    display: block; user-select: none;
+    border: 0; display: block; background: #fff;
   }
   .scrim {
     position: absolute; inset: 0; background: rgba(0,0,0,.4);
@@ -138,11 +137,168 @@
     .tip { opacity: 1; }
     .playing .tip { animation: none; }
   }
+  /* ───────── Credit flow: form page and success page ───────── */
+  @font-face { font-family: "Digikala"; src: url("fonts/Digikala-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+  @font-face { font-family: "Digikala"; src: url("fonts/Digikala-Black.woff2") format("woff2"); font-weight: 900; font-display: block; }
+
+  /* Full pages pushed over the home screen. In RTL a new page enters from the left. */
+  .page {
+    position: absolute; inset: 0; z-index: 5;
+    display: flex; flex-direction: column;
+    background: #fff;
+    transform: translateX(-100%);
+    visibility: hidden;
+    box-shadow: 0 0 32px rgba(0,0,0,.14);
+    transition: transform 240ms cubic-bezier(.33, 1, .68, 1), visibility 0s 240ms;   /* leaving: quick */
+  }
+  .page.is-shown {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 380ms cubic-bezier(.32, .72, 0, 1), visibility 0s;          /* entering: sheet-style settle */
+  }
+  .page.is-under { transform: translateX(30%); transition: transform 380ms cubic-bezier(.32, .72, 0, 1); }
+
+  .nav { display: flex; align-items: center; gap: 16px; padding: 8px 16px; flex: none; }
+  .nav h1 { flex: 1; font-size: 17px; line-height: 32px; font-weight: 500; color: #000; }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 999px; flex: none;
+    display: grid; place-items: center;
+  }
+  .icon-btn img { width: 24px; height: 24px; display: block; }
+
+  .page-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .page-actions { flex: none; padding: 16px 16px 32px; }
+  .page-actions .btn { width: 100%; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Text fields */
+  .field { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .field > label, .group-title { padding: 0 8px; font-size: 13px; line-height: 20px; font-weight: 700; color: #000; }
+  .group-title { padding: 0 24px; }
+  .control { position: relative; isolation: isolate; }
+  .input {
+    position: relative; z-index: 2;
+    display: block; width: 100%; height: 52px; padding: 0 14px;
+    border: 2px solid transparent; border-radius: 16px;
+    background: #f5f5f5; color: #000; caret-color: transparent;   /* drawn by .caret: 2px wide */
+    font: inherit; font-size: 15px; line-height: 24px; font-weight: 400; text-align: right;
+    outline: none; appearance: none;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .input::placeholder { color: #999; opacity: 1; }
+  /* Custom 2px caret (native carets can't be widened). A hidden mirror of the input measures where it goes. */
+  .caret {
+    position: absolute; z-index: 3; top: 16px; left: 0; width: 2px; height: 20px;
+    border-radius: 1px; background: #ed1944; pointer-events: none;
+    display: none; animation: caret-blink 1.06s step-end infinite;
+  }
+  .control.has-caret .caret { display: block; }
+  @keyframes caret-blink { 50% { opacity: 0; } }
+  .caret-mirror {
+    position: absolute; inset: 0 auto auto 0; height: 52px; visibility: hidden; pointer-events: none;
+    border: 2px solid transparent; padding: 0 14px; white-space: pre; overflow: hidden;
+    font-size: 15px; line-height: 48px; font-weight: 400; text-align: right; direction: rtl;
+  }
+  .input:focus { border-color: #000; }
+  .field.has-error .input { background: #fde7e6; border-color: #fb9193; }
+  .field-error { display: none; padding: 0 8px; font-size: 13px; line-height: 20px; color: #c21035; }
+  .field.has-error .field-error { display: block; animation: err-in .22s cubic-bezier(.33, 1, .68, 1); }
+  @keyframes err-in { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* City suggestions: a tray tucked 13px under the field, as in the design */
+  .suggest {
+    position: relative; z-index: 1; margin-top: -13px;
+    display: none; padding: 21px 0 4px;
+    background: #efeeeb; border-radius: 0 0 16px 16px; overflow: hidden;
+    list-style: none;
+  }
+  .field.is-suggesting .suggest { display: block; animation: tray-in .2s cubic-bezier(.33, 1, .68, 1); }
+  @keyframes tray-in { from { opacity: 0; transform: translateY(-6px); } }
+  .suggest li {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 8px 16px; cursor: pointer;
+    font-size: 15px; line-height: 24px; font-weight: 500; color: #000;
+  }
+  .suggest li small { font-size: 13px; line-height: 20px; font-weight: 400; color: #737373; }
+  .suggest li[aria-selected="true"], .suggest li:hover { background: rgba(0,0,0,.05); }
+
+  /* Birth-date wheels: CSS scroll-snap only, no JavaScript */
+  .date { padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+  .wheel {
+    position: relative; display: flex; padding: 8px 40px; background: #fff; overflow: hidden;
+  }
+  .wheel::before {     /* selector indicator */
+    content: ""; position: absolute; left: 16px; right: 16px; top: 50%; height: 48px;
+    transform: translateY(-50%); border-radius: 8px; background: #eaeded;
+  }
+  .wheel-col {
+    position: relative; flex: 1; min-width: 0; height: 144px;
+    overflow-y: scroll; scrollbar-width: none;
+    scroll-snap-type: y mandatory; overscroll-behavior: contain;
+    padding-block: 48px; scroll-padding-block: 48px;
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), #000 22%, #000 78%, rgba(0,0,0,.8));
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,.8), #000 22%, #000 78%, rgba(0,0,0,.8));
+    view-timeline-axis: block;
+  }
+  .wheel-col::-webkit-scrollbar { display: none; }
+  .wheel-col:focus-visible { outline: 2px solid #ed1944; outline-offset: -2px; border-radius: 8px; }
+  .wheel-col li {
+    list-style: none; height: 48px; display: grid; place-items: center;
+    scroll-snap-align: center; scroll-snap-stop: always;
+    font-size: 15px; line-height: 24px; font-weight: 400; color: #747575;
+    white-space: nowrap; user-select: none;
+  }
+  .wheel-col li.start { scroll-initial-target: nearest; }   /* default value, chosen in CSS */
+  /* Where supported, each row eases to black and full size as it passes the middle. */
+  @supports (animation-timeline: view()) {
+    .wheel-col li {
+      animation: wheel-row linear both;
+      animation-timeline: view(block);
+      animation-range: cover;
+    }
+    @keyframes wheel-row {
+      0%   { transform: scale(.9); opacity: .45; color: #747575; font-weight: 400; }
+      42%  { color: #747575; font-weight: 400; }
+      25%  { opacity: 1; }
+      50%  { transform: scale(1); opacity: 1; color: #000; font-weight: 500; }
+      75%  { opacity: 1; }
+      58%  { color: #747575; font-weight: 400; }
+      100% { transform: scale(.9); opacity: .45; color: #747575; font-weight: 400; }
+    }
+  }
+
+  /* Success, in place: the fields shrink to 0.8× and fade, the amount springs in (SVG/SMIL), confetti bursts around it */
+  .page-body { transform-origin: 50% 35%; transition: transform .34s cubic-bezier(.33, 1, .68, 1), opacity .24s ease-out; }
+  .page.is-done .page-body { transform: scale(.8); opacity: 0; pointer-events: none; }
+  .done-view {
+    position: absolute; left: 0; right: 0; top: 60px; bottom: 100px;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; visibility: hidden;
+  }
+  .page.is-done .done-view { visibility: visible; }
+  .hero-svg { width: min(390px, 100%); height: auto; aspect-ratio: 390 / 347; overflow: visible; }
+  .done-note {
+    position: absolute; left: 50%; bottom: 8px; width: 310px; max-width: calc(100% - 32px);
+    transform: translate(-50%, 8px); opacity: 0;
+    text-align: center; font-size: 15px; line-height: 24px; color: #000;
+  }
+  .page.is-done .done-note { transform: translate(-50%, 0); opacity: 1; transition: opacity .4s ease-out .45s, transform .5s cubic-bezier(.22, 1, .36, 1) .45s; }
+  .btn-labels { display: grid; place-items: center; }
+  .btn-labels > span { grid-area: 1 / 1; transition: opacity .2s ease, transform .3s cubic-bezier(.33, 1, .68, 1); }
+  .btn-labels .lbl-done { opacity: 0; transform: translateY(6px); }
+  .page.is-done .btn-labels .lbl-submit { opacity: 0; transform: translateY(-6px); }
+  .page.is-done .btn-labels .lbl-done { opacity: 1; transform: none; transition-delay: .3s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page, .page.is-shown { transition-duration: 1ms; }
+    .wheel-col li { animation: none; }
+  }
+  .no-anim .popup, .no-anim .scrim { transition: none !important; }
 </style>
 </head>
 <body>
   <main class="stage" id="stage">
-    <img class="home" src="assets/home.jpg" alt="" draggable="false">
+    <iframe class="home" id="home" src="home.html" title="دیجی‌کالا جت — خانه"></iframe>
     <div class="scrim"></div>
 
     <div class="sheet">
@@ -218,17 +374,199 @@
 
       <div class="actions">
         <button class="btn later elevated" type="button">بعدا</button>
-        <button class="btn primary" type="button">دریافت اعتبار</button>
+        <button class="btn primary" id="getCredit" type="button">دریافت اعتبار</button>
       </div>
     </section>
     </div>
+
+    <!-- Credit form -->
+    <section class="page" id="formPage" aria-label="دریافت اعتبار یلدایی" aria-hidden="true" inert>
+      <header class="nav">
+        <h1>دریافت اعتبار یلدایی</h1>
+        <button class="icon-btn elevated" type="button" data-action="home" aria-label="بستن"><img src="assets/cross.svg" alt=""></button>
+      </header>
+
+      <form class="page-body" id="creditForm" novalidate autocomplete="off">
+        <div class="field" id="ncField">
+          <label for="nc">کد ملی</label>
+          <div class="control">
+            <input class="input" id="nc" name="nc" inputmode="numeric" maxlength="10" placeholder="کد ملی خود را وارد کنید" aria-describedby="ncErr" enterkeyhint="next">
+          </div>
+          <p class="field-error" id="ncErr" role="alert"></p>
+        </div>
+
+        <div class="field" id="cityField">
+          <label for="city">محل سکونت</label>
+          <div class="control">
+            <input class="input" id="city" name="city" placeholder="مثلا تهران" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="citySuggest" aria-describedby="cityErr" enterkeyhint="done">
+            <ul class="suggest" id="citySuggest" role="listbox" aria-label="پیشنهاد شهرها"></ul>
+          </div>
+          <p class="field-error" id="cityErr" role="alert"></p>
+        </div>
+
+        <div class="date" role="group" aria-labelledby="dateTitle">
+          <p class="group-title" id="dateTitle">تاریخ تولد</p>
+          <div class="wheel">
+            <ul class="wheel-col" tabindex="0" aria-label="روز"><li class="start">۰۱</li><li>۰۲</li><li>۰۳</li><li>۰۴</li><li>۰۵</li><li>۰۶</li><li>۰۷</li><li>۰۸</li><li>۰۹</li><li>۱۰</li><li>۱۱</li><li>۱۲</li><li>۱۳</li><li>۱۴</li><li>۱۵</li><li>۱۶</li><li>۱۷</li><li>۱۸</li><li>۱۹</li><li>۲۰</li><li>۲۱</li><li>۲۲</li><li>۲۳</li><li>۲۴</li><li>۲۵</li><li>۲۶</li><li>۲۷</li><li>۲۸</li><li>۲۹</li><li>۳۰</li><li>۳۱</li></ul>
+            <ul class="wheel-col" tabindex="0" aria-label="ماه"><li class="start">فروردین</li><li>اردیبهشت</li><li>خرداد</li><li>تیر</li><li>مرداد</li><li>شهریور</li><li>مهر</li><li>آبان</li><li>آذر</li><li>دی</li><li>بهمن</li><li>اسفند</li></ul>
+            <ul class="wheel-col" tabindex="0" aria-label="سال"><li>۱۳۰۰</li><li>۱۳۰۱</li><li>۱۳۰۲</li><li>۱۳۰۳</li><li>۱۳۰۴</li><li>۱۳۰۵</li><li>۱۳۰۶</li><li>۱۳۰۷</li><li>۱۳۰۸</li><li>۱۳۰۹</li><li>۱۳۱۰</li><li>۱۳۱۱</li><li>۱۳۱۲</li><li>۱۳۱۳</li><li>۱۳۱۴</li><li>۱۳۱۵</li><li>۱۳۱۶</li><li>۱۳۱۷</li><li>۱۳۱۸</li><li>۱۳۱۹</li><li>۱۳۲۰</li><li>۱۳۲۱</li><li>۱۳۲۲</li><li>۱۳۲۳</li><li>۱۳۲۴</li><li>۱۳۲۵</li><li>۱۳۲۶</li><li>۱۳۲۷</li><li>۱۳۲۸</li><li>۱۳۲۹</li><li>۱۳۳۰</li><li>۱۳۳۱</li><li>۱۳۳۲</li><li>۱۳۳۳</li><li>۱۳۳۴</li><li>۱۳۳۵</li><li>۱۳۳۶</li><li>۱۳۳۷</li><li>۱۳۳۸</li><li>۱۳۳۹</li><li>۱۳۴۰</li><li>۱۳۴۱</li><li>۱۳۴۲</li><li>۱۳۴۳</li><li>۱۳۴۴</li><li>۱۳۴۵</li><li>۱۳۴۶</li><li>۱۳۴۷</li><li>۱۳۴۸</li><li>۱۳۴۹</li><li>۱۳۵۰</li><li>۱۳۵۱</li><li>۱۳۵۲</li><li>۱۳۵۳</li><li>۱۳۵۴</li><li>۱۳۵۵</li><li>۱۳۵۶</li><li>۱۳۵۷</li><li>۱۳۵۸</li><li>۱۳۵۹</li><li>۱۳۶۰</li><li>۱۳۶۱</li><li>۱۳۶۲</li><li>۱۳۶۳</li><li>۱۳۶۴</li><li>۱۳۶۵</li><li>۱۳۶۶</li><li>۱۳۶۷</li><li>۱۳۶۸</li><li>۱۳۶۹</li><li>۱۳۷۰</li><li>۱۳۷۱</li><li>۱۳۷۲</li><li>۱۳۷۳</li><li>۱۳۷۴</li><li>۱۳۷۵</li><li>۱۳۷۶</li><li>۱۳۷۷</li><li>۱۳۷۸</li><li>۱۳۷۹</li><li class="start">۱۳۸۰</li><li>۱۳۸۱</li><li>۱۳۸۲</li><li>۱۳۸۳</li><li>۱۳۸۴</li><li>۱۳۸۵</li><li>۱۳۸۶</li><li>۱۳۸۷</li><li>۱۳۸۸</li><li>۱۳۸۹</li><li>۱۳۹۰</li><li>۱۳۹۱</li><li>۱۳۹۲</li><li>۱۳۹۳</li><li>۱۳۹۴</li><li>۱۳۹۵</li><li>۱۳۹۶</li><li>۱۳۹۷</li><li>۱۳۹۸</li><li>۱۳۹۹</li><li>۱۴۰۰</li><li>۱۴۰۱</li><li>۱۴۰۲</li><li>۱۴۰۳</li><li>۱۴۰۴</li></ul>
+          </div>
+        </div>
+        <button type="submit" hidden></button>
+      </form>
+
+      <div class="done-view" aria-live="polite">
+        <svg class="hero-svg" id="heroSvg" viewBox="0 0 390 347" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" overflow="visible">
+  <rect width="0" height="0"><animate id="burst" attributeName="x" values="0;0" dur="60s" begin="indefinite"/></rect>
+  <g transform="translate(195 168)"><g transform="scale(.8)" opacity="0">
+    <animateTransform attributeName="transform" type="scale" values="0.8 0.8;0.814 0.814;0.8474 0.8474;0.8892 0.8892;0.931 0.931;0.9673 0.9673;0.9954 0.9954;1.0143 1.0143;1.0248 1.0248;1.0284 1.0284;1.0271 1.0271;1.0227 1.0227;1.0168 1.0168;1.0108 1.0108;1.0055 1.0055;1.0013 1.0013;0.9983 0.9983;0.9966 0.9966;0.996 0.996;0.9961 0.9961;0.9966 0.9966;0.9975 0.9975;0.9983 0.9983;0.9991 0.9991;0.9997 0.9997;1.0002 1.0002;1.0004 1.0004;1.0006 1.0006;1.0006 1.0006;1.0005 1.0005;1.0004 1.0004;1.0003 1.0003;1.0001 1.0001;1.0001 1.0001;1.0 1.0;0.9999 0.9999;1 1" keyTimes="0.0000;0.0278;0.0556;0.0833;0.1111;0.1389;0.1667;0.1944;0.2222;0.2500;0.2778;0.3056;0.3333;0.3611;0.3889;0.4167;0.4444;0.4722;0.5000;0.5278;0.5556;0.5833;0.6111;0.6389;0.6667;0.6944;0.7222;0.7500;0.7778;0.8056;0.8333;0.8611;0.8889;0.9167;0.9444;0.9722;1.0000" dur=".9s" begin="burst.begin" fill="freeze"/>
+    <animate attributeName="opacity" values="0;1" dur=".18s" begin="burst.begin" fill="freeze"/>
+    <g transform="translate(-195 -168)" font-family="Digikala, system-ui, sans-serif" text-anchor="middle" direction="rtl" fill="#000">
+      <text x="195" y="128"><tspan font-size="40" font-weight="900">۱۰٬۰۰۰٬۰۰۰</tspan><tspan font-size="28" font-weight="400">  تومان</tspan></text>
+      <text x="195" y="190" font-size="28" font-weight="400">اعتبار خرید یلدایی به شما</text>
+      <text x="195" y="238" font-size="28" font-weight="400">تعلق گرفت</text>
+    </g>
+  </g></g>
+  <g transform="translate(195 168)">
+<g fill="#F4A0A8" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.21s" begin="burst.begin+0.02s" fill="freeze"/>
+ <g><animateMotion path="M72.9 -0.5Q172.9 -7.4 192.1 23.5" dur="1.21s" begin="burst.begin+0.02s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.21s" begin="burst.begin+0.02s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="3.9"/></g></g></g></g>
+<g fill="#F4A0A8" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.34s" begin="burst.begin+0.12s" fill="freeze"/>
+ <g><animateMotion path="M69.1 7.8Q146.9 11.2 163.2 35.9" dur="1.34s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.34s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="6.0"/></g></g></g></g>
+<g fill="#2E9E4F" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.27s" begin="burst.begin+0.04s" fill="freeze"/>
+ <g><animateMotion path="M44.5 24.7Q129.4 44.8 143.8 83.3" dur="1.27s" begin="burst.begin+0.04s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.27s" begin="burst.begin+0.04s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="5.6"/></g></g></g></g>
+<g fill="#A9D8B4" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.35s" begin="burst.begin+0.12s" fill="freeze"/>
+ <g><animateMotion path="M52.3 27.1Q133.9 69.1 148.7 104.5" dur="1.35s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.35s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="4.8"/></g></g></g></g>
+<g fill="#F6C445" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.30s" begin="burst.begin+0.05s" fill="freeze"/>
+ <g><animateMotion path="M37.0 34.6Q114.0 73.7 126.6 111.8" dur="1.30s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.30s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="4.4"/></g></g></g></g>
+<g fill="#F07A85" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.20s" begin="burst.begin+0.02s" fill="freeze"/>
+ <g><animateMotion path="M24.1 44.3Q59.8 90.5 66.4 130.7" dur="1.20s" begin="burst.begin+0.02s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.20s" begin="burst.begin+0.02s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="3.8"/></g></g></g></g>
+<g fill="#F4A0A8" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.04s" begin="burst.begin+0.01s" fill="freeze"/>
+ <g><animateMotion path="M23.9 35.6Q67.3 124.5 74.8 165.5" dur="1.04s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.04s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="6.2"/></g></g></g></g>
+<g fill="#F6C445" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.13s" begin="burst.begin+0.05s" fill="freeze"/>
+ <g><animateMotion path="M13.4 48.8Q30.6 114.4 34.0 157.4" dur="1.13s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.13s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="4.6"/></g></g></g></g>
+<g fill="#ED1944" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.14s" begin="burst.begin+0.10s" fill="freeze"/>
+ <g><animateMotion path="M-12.5 50.5Q-40.4 124.1 -44.9 164.3" dur="1.14s" begin="burst.begin+0.10s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.14s" begin="burst.begin+0.10s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="3.7"/></g></g></g></g>
+<g fill="#2E9E4F" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.14s" begin="burst.begin+0.01s" fill="freeze"/>
+ <g><animateMotion path="M-11.3 45.6Q-37.7 110.9 -41.8 160.8" dur="1.14s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.14s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="185" dur="1.14s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(6.1)"/></g></g></g></g>
+<g fill="#2E9E4F" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.14s" begin="burst.begin+0.08s" fill="freeze"/>
+ <g><animateMotion path="M-33.9 43.2Q-79.2 86.2 -88.0 120.9" dur="1.14s" begin="burst.begin+0.08s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.14s" begin="burst.begin+0.08s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="-138" dur="1.14s" begin="burst.begin+0.08s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(10.9)"/></g></g></g></g>
+<g fill="#ED1944" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.17s" begin="burst.begin+0.01s" fill="freeze"/>
+ <g><animateMotion path="M-38.5 38.3Q-106.7 95.0 -118.6 135.2" dur="1.17s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.17s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="151" dur="1.17s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(6.2)"/></g></g></g></g>
+<g fill="#F4A0A8" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.18s" begin="burst.begin+0.11s" fill="freeze"/>
+ <g><animateMotion path="M-50.8 28.1Q-138.3 57.7 -153.7 95.6" dur="1.18s" begin="burst.begin+0.11s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.18s" begin="burst.begin+0.11s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="4.4"/></g></g></g></g>
+<g fill="#ED1944" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.07s" begin="burst.begin+0.00s" fill="freeze"/>
+ <g><animateMotion path="M-59.9 16.1Q-172.7 47.2 -191.9 91.6" dur="1.07s" begin="burst.begin+0.00s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.07s" begin="burst.begin+0.00s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="-135" dur="1.07s" begin="burst.begin+0.00s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(7.5)"/></g></g></g></g>
+<g fill="#F4A0A8" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.16s" begin="burst.begin+0.04s" fill="freeze"/>
+ <g><animateMotion path="M-71.5 9.7Q-165.5 26.0 -183.9 54.1" dur="1.16s" begin="burst.begin+0.04s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.16s" begin="burst.begin+0.04s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="5.9"/></g></g></g></g>
+<g fill="#A9D8B4" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.21s" begin="burst.begin+0.01s" fill="freeze"/>
+ <g><animateMotion path="M-58.4 -4.3Q-167.6 -18.5 -186.2 2.7" dur="1.21s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.21s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="-109" dur="1.21s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(7.9)"/></g></g></g></g>
+<g fill="#ED1944" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.05s" begin="burst.begin+0.12s" fill="freeze"/>
+ <g><animateMotion path="M-50.0 -10.3Q-159.8 -29.1 -177.6 3.6" dur="1.05s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.05s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="-196" dur="1.05s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(10.1)"/></g></g></g></g>
+<g fill="#ED1944" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.13s" begin="burst.begin+0.00s" fill="freeze"/>
+ <g><animateMotion path="M-53.8 -18.2Q-125.9 -58.7 -139.9 -30.7" dur="1.13s" begin="burst.begin+0.00s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.13s" begin="burst.begin+0.00s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="196" dur="1.13s" begin="burst.begin+0.00s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(9.8)"/></g></g></g></g>
+<g fill="#F6C445" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.29s" begin="burst.begin+0.01s" fill="freeze"/>
+ <g><animateMotion path="M-52.8 -29.2Q-127.2 -80.6 -141.3 -58.9" dur="1.29s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.29s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="4.7"/></g></g></g></g>
+<g fill="#F07A85" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.23s" begin="burst.begin+0.06s" fill="freeze"/>
+ <g><animateMotion path="M-54.6 -25.4Q-107.6 -76.2 -119.6 -48.0" dur="1.23s" begin="burst.begin+0.06s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.23s" begin="burst.begin+0.06s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="4.7"/></g></g></g></g>
+<g fill="#A9D8B4" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.15s" begin="burst.begin+0.11s" fill="freeze"/>
+ <g><animateMotion path="M-25.0 -46.2Q-71.4 -104.6 -79.3 -81.7" dur="1.15s" begin="burst.begin+0.11s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.15s" begin="burst.begin+0.11s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="141" dur="1.15s" begin="burst.begin+0.11s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(7.2)"/></g></g></g></g>
+<g fill="#ED1944" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.17s" begin="burst.begin+0.10s" fill="freeze"/>
+ <g><animateMotion path="M-14.1 -40.5Q-36.0 -121.0 -40.0 -109.3" dur="1.17s" begin="burst.begin+0.10s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.17s" begin="burst.begin+0.10s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="7.3"/></g></g></g></g>
+<g fill="#F07A85" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.14s" begin="burst.begin+0.08s" fill="freeze"/>
+ <g><animateMotion path="M-9.7 -40.3Q-24.2 -114.5 -26.9 -100.7" dur="1.14s" begin="burst.begin+0.08s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.14s" begin="burst.begin+0.08s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="6.4"/></g></g></g></g>
+<g fill="#F07A85" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.21s" begin="burst.begin+0.08s" fill="freeze"/>
+ <g><animateMotion path="M10.8 -49.8Q33.0 -130.5 36.6 -117.3" dur="1.21s" begin="burst.begin+0.08s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.21s" begin="burst.begin+0.08s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="-124" dur="1.21s" begin="burst.begin+0.08s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(7.9)"/></g></g></g></g>
+<g fill="#ED1944" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.28s" begin="burst.begin+0.12s" fill="freeze"/>
+ <g><animateMotion path="M19.8 -38.9Q44.2 -112.0 49.1 -87.8" dur="1.28s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.28s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="109" dur="1.28s" begin="burst.begin+0.12s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(9.8)"/></g></g></g></g>
+<g fill="#A9D8B4" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.17s" begin="burst.begin+0.09s" fill="freeze"/>
+ <g><animateMotion path="M33.2 -32.9Q83.1 -99.6 92.4 -87.8" dur="1.17s" begin="burst.begin+0.09s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.17s" begin="burst.begin+0.09s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="-190" dur="1.17s" begin="burst.begin+0.09s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(10.7)"/></g></g></g></g>
+<g fill="#F6C445" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.14s" begin="burst.begin+0.05s" fill="freeze"/>
+ <g><animateMotion path="M40.5 -29.5Q131.4 -94.5 146.0 -66.3" dur="1.14s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.14s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="208" dur="1.14s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(8.3)"/></g></g></g></g>
+<g fill="#F6C445" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.32s" begin="burst.begin+0.01s" fill="freeze"/>
+ <g><animateMotion path="M41.0 -31.9Q152.4 -93.0 169.3 -66.2" dur="1.32s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.32s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="172" dur="1.32s" begin="burst.begin+0.01s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(11.9)"/></g></g></g></g>
+<g fill="#F6C445" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.12s" begin="burst.begin+0.05s" fill="freeze"/>
+ <g><animateMotion path="M44.6 -20.6Q160.8 -65.8 178.7 -49.7" dur="1.12s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.12s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><animateTransform attributeName="transform" type="rotate" from="0" to="-199" dur="1.12s" begin="burst.begin+0.05s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".2 .7 .3 1"/><path d="M0-1C.12-.32.32-.12 1 0 .32.12.12.32 0 1-.12.32-.32.12-1 0-.32-.12-.12-.32 0-1Z" transform="scale(7.3)"/></g></g></g></g>
+<g fill="#ED1944" opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.45;1" dur="1.05s" begin="burst.begin+0.06s" fill="freeze"/>
+ <g><animateMotion path="M57.6 -6.8Q151.6 -20.9 168.5 1.9" dur="1.05s" begin="burst.begin+0.06s" fill="freeze" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines=".08 .75 .3 1"/>
+  <g transform="scale(0)"><animateTransform attributeName="transform" type="scale" values="0;1.15;1;.55" keyTimes="0;.12;.25;1" dur="1.05s" begin="burst.begin+0.06s" fill="freeze" calcMode="spline" keySplines=".3 .9 .4 1;.4 0 .6 1;.5 0 .8 1"/>
+   <g><circle r="7.3"/></g></g></g></g>
+  </g>
+</svg>
+        <p class="done-note">با همین کد ملی به شماره ۰۹۳۵۹۵۷۵۸۱۰ در سوپرمارکت دیجی‌کالا اعتبار خرید شب یلدا دارید</p>
+        <p class="sr-only" id="doneMsg"></p>
+      </div>
+
+      <div class="page-actions">
+        <button class="btn primary" type="submit" form="creditForm"><span class="btn-labels"><span class="lbl-submit">ثبت و دریافت</span><span class="lbl-done">شروع خرید</span></span></button>
+      </div>
+    </section>
+
   </main>
 
 <script>
   // Scale the pop-up down only if the window can't fit it at its design size.
   const stage = document.getElementById('stage');
   function fit() {
-    const s = Math.min(1, (innerWidth - 16) / 374, (innerHeight - 16) / 604);
+    const w = Math.min(innerWidth, 720);
+    const s = Math.min(1, (w - 16) / 374, (innerHeight - 16) / 604);
     stage.style.setProperty('--s', s);
   }
   addEventListener('resize', fit); fit();
@@ -283,8 +621,252 @@
   });
 
   const imgs = [...document.images].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; }));
-  Promise.all([document.fonts ? document.fonts.ready : null, ...imgs])
+  const home = document.getElementById('home');
+  const homeReady = new Promise(r => {
+    home.addEventListener('load', r, { once: true });
+    setTimeout(r, 4000);                 // never wait forever for the home page
+  });
+  Promise.all([document.fonts ? document.fonts.ready : null, homeReady, ...imgs])
     .then(() => setTimeout(openPopup, OPEN_DELAY));
+  // ───────── Credit flow ─────────
+  // Pop-up «دریافت اعتبار» → form → success → «شروع خرید» → home, and the pop-up scenario starts again.
+  const formPage = document.getElementById('formPage');
+  const burst = document.getElementById('burst');
+  const PAGE_IN = 380, PAGE_OUT = 240;
+
+  function showPage(page) {
+    page.removeAttribute('inert'); page.setAttribute('aria-hidden', 'false');
+    page.classList.add('is-shown');
+  }
+  function hidePage(page) {
+    page.classList.remove('is-shown', 'is-under');
+    page.setAttribute('aria-hidden', 'true'); page.setAttribute('inert', '');
+  }
+
+  // Pop-up → form. The form slides over the pop-up; once covered, the pop-up is put away quietly.
+  document.getElementById('getCredit').addEventListener('click', () => {
+    if (state !== 'open') return;
+    state = 'flow';
+    resetForm();
+    showPage(formPage);
+    setTimeout(() => {
+      stage.classList.add('no-anim');
+      stage.classList.remove('open');
+      stopArtwork();
+      void stage.offsetWidth;
+      stage.classList.remove('no-anim');
+    }, PAGE_IN);
+  });
+
+  // × on either page and «شروع خرید»: back to home, then the pop-up opens again.
+  document.querySelectorAll('[data-action="home"]').forEach(b => b.addEventListener('click', goHome));
+  function goHome() {
+    if (state !== 'flow') return;
+    state = 'leaving';
+    document.activeElement && document.activeElement.blur();
+    hidePage(formPage);
+    setTimeout(() => { state = 'closed'; setTimeout(openPopup, OPEN_DELAY); }, PAGE_OUT);
+  }
+
+  // ── National code ──
+  const nc = document.getElementById('nc'), ncField = document.getElementById('ncField'), ncErr = document.getElementById('ncErr');
+  const toFa = s => s.replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace(/[٠-٩]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d.charCodeAt(0) - 0x660]);
+  const toEn = s => s.replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660);
+  nc.addEventListener('input', () => {
+    const digits = toFa(nc.value).replace(/[^۰-۹]/g, '').slice(0, 10);
+    if (digits !== nc.value) nc.value = digits;
+    clearError(ncField);
+  });
+  nc.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); city.focus(); } });
+
+  const ALLOWED_CODES = ['0386637210', '1111111111'];
+  function nationalCodeError(v) {
+    const d = toEn(v);
+    if (!d) return 'کد ملی را وارد کنید';
+    if (d.length !== 10) return 'کد ملی باید ۱۰ رقم باشد';
+    if (ALLOWED_CODES.includes(d)) return '';                 // codes accepted on request, even if they fail the checks
+    if (/^(\d)\1{9}$/.test(d)) return 'کد ملی معتبر نیست';
+    let sum = 0;
+    for (let i = 0; i < 9; i++) sum += +d[i] * (10 - i);
+    const r = sum % 11, check = +d[9];
+    return (r < 2 ? check === r : check === 11 - r) ? '' : 'کد ملی معتبر نیست';
+  }
+
+  // ── City with suggestions (most cities of all 31 provinces) ──
+  const PROVINCES = {
+    'تهران': ['تهران','شهریار','اسلامشهر','ملارد','قدس','پاکدشت','ورامین','رباط‌کریم','قرچک','پردیس','دماوند','فیروزکوه','شمیرانات','بهارستان','پیشوا','پرند'],
+    'البرز': ['کرج','فردیس','نظرآباد','هشتگرد','محمدشهر','ماهدشت','اشتهارد','طالقان','کمال‌شهر'],
+    'اصفهان': ['اصفهان','کاشان','خمینی‌شهر','نجف‌آباد','شاهین‌شهر','شهرضا','مبارکه','فولادشهر','آران و بیدگل','گلپایگان','فلاورجان','زرین‌شهر','نطنز','اردستان','نائین','خوانسار','سمیرم','فریدون‌شهر','دهاقان','بهارستان','درچه'],
+    'فارس': ['شیراز','مرودشت','جهرم','فسا','کازرون','صدرا','داراب','لار','فیروزآباد','آباده','اقلید','نی‌ریز','لامرد','سپیدان','استهبان','گراش'],
+    'خراسان رضوی': ['مشهد','نیشابور','سبزوار','تربت حیدریه','قوچان','کاشمر','تربت جام','گلبهار','چناران','تایباد','سرخس','فریمان','گناباد','درگز','خواف'],
+    'آذربایجان شرقی': ['تبریز','مراغه','مرند','میانه','اهر','بناب','سراب','آذرشهر','عجب‌شیر','شبستر','هشترود','سهند','ملکان','جلفا','هادیشهر'],
+    'آذربایجان غربی': ['ارومیه','خوی','میاندوآب','بوکان','مهاباد','سلماس','نقده','پیرانشهر','سردشت','ماکو','شاهین‌دژ','تکاب','اشنویه','چالدران'],
+    'خوزستان': ['اهواز','دزفول','آبادان','بندر ماهشهر','اندیمشک','خرمشهر','بهبهان','ایذه','شوشتر','مسجدسلیمان','شوش','رامهرمز','امیدیه','هندیجان','باغ‌ملک','حمیدیه','سوسنگرد'],
+    'مازندران': ['ساری','بابل','آمل','قائم‌شهر','بهشهر','چالوس','نکا','بابلسر','تنکابن','نوشهر','فریدونکنار','رامسر','نور','محمودآباد','جویبار','کیاشهر'],
+    'گیلان': ['رشت','بندر انزلی','لاهیجان','لنگرود','آستارا','تالش','صومعه‌سرا','رودسر','آستانه اشرفیه','فومن','رودبار','منجیل','ماسال','سیاهکل'],
+    'کرمان': ['کرمان','سیرجان','رفسنجان','جیرفت','بم','زرند','کهنوج','شهربابک','بردسیر','بافت','راور','انار','کوهبنان','عنبرآباد'],
+    'سیستان و بلوچستان': ['زاهدان','زابل','ایرانشهر','چابهار','سراوان','خاش','کنارک','نیک‌شهر','سرباز','راسک'],
+    'هرمزگان': ['بندرعباس','میناب','کیش','قشم','بندر لنگه','حاجی‌آباد','بستک','رودان','جاسک','پارسیان','بندر خمیر'],
+    'بوشهر': ['بوشهر','برازجان','بندر گناوه','کنگان','بندر دیر','دیلم','خورموج','جم','عسلویه','اهرم','عالی‌شهر'],
+    'کرمانشاه': ['کرمانشاه','اسلام‌آباد غرب','هرسین','کنگاور','سنقر','جوانرود','پاوه','قصر شیرین','سرپل ذهاب','صحنه','گیلان غرب'],
+    'کردستان': ['سنندج','سقز','مریوان','بانه','قروه','بیجار','کامیاران','دیواندره','دهگلان'],
+    'همدان': ['همدان','ملایر','نهاوند','تویسرکان','اسدآباد','کبودرآهنگ','بهار','رزن','لالجین'],
+    'لرستان': ['خرم‌آباد','بروجرد','دورود','کوهدشت','الیگودرز','نورآباد','ازنا','الشتر','پلدختر'],
+    'ایلام': ['ایلام','دهلران','ایوان','آبدانان','دره‌شهر','مهران','سرابله'],
+    'مرکزی': ['اراک','ساوه','خمین','محلات','دلیجان','شازند','تفرش','آشتیان','مأمونیه'],
+    'قم': ['قم','جعفریه','قنوات','کهک','دستجرد'],
+    'قزوین': ['قزوین','تاکستان','الوند','بوئین‌زهرا','آبیک','محمدیه','اقبالیه'],
+    'زنجان': ['زنجان','ابهر','خرمدره','قیدار','هیدج','صائین‌قلعه','ماهنشان'],
+    'سمنان': ['سمنان','شاهرود','دامغان','گرمسار','مهدی‌شهر','سرخه','ایوانکی'],
+    'گلستان': ['گرگان','گنبد کاووس','علی‌آباد کتول','بندر ترکمن','آق‌قلا','کردکوی','آزادشهر','کلاله','مینودشت','بندر گز','رامیان'],
+    'اردبیل': ['اردبیل','پارس‌آباد','مشگین‌شهر','خلخال','گرمی','بیله‌سوار','نمین','نیر','سرعین'],
+    'یزد': ['یزد','میبد','اردکان','بافق','مهریز','ابرکوه','تفت','زارچ','حمیدیا'],
+    'خراسان شمالی': ['بجنورد','شیروان','اسفراین','جاجرم','آشخانه','فاروج','گرمه'],
+    'خراسان جنوبی': ['بیرجند','قائن','فردوس','طبس','نهبندان','سربیشه','بشرویه','خوسف'],
+    'چهارمحال و بختیاری': ['شهرکرد','بروجن','فارسان','لردگان','فرخ‌شهر','هفشجان','بن','سامان','اردل'],
+    'کهگیلویه و بویراحمد': ['یاسوج','دوگنبدان','دهدشت','لیکک','سی‌سخت','چرام','لنده'],
+  };
+  const CITIES = [];
+  for (const [prov, list] of Object.entries(PROVINCES)) for (const c of list) CITIES.push({ c, prov });
+
+  // Normalise for matching: Arabic ي/ك, half-spaces, spaces, alef forms.
+  const norm = s => s.replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا').replace(/[‌\s]/g, '').trim();
+  CITIES.forEach(x => { x.n = norm(x.c); x.p = norm(x.prov); });
+
+  function findCities(q) {
+    const n = norm(q);
+    if (!n) return [];
+    const starts = [], inProv = [], contains = [];
+    for (const x of CITIES) {
+      if (x.n.startsWith(n)) starts.push(x);
+      else if (x.p.startsWith(n)) inProv.push(x);
+      else if (x.n.includes(n)) contains.push(x);
+    }
+    // Province capitals first among province matches (they are listed first in each province).
+    return [...starts, ...inProv, ...contains].slice(0, 6);
+  }
+
+  const city = document.getElementById('city'), cityField = document.getElementById('cityField'),
+        cityErr = document.getElementById('cityErr'), list = document.getElementById('citySuggest');
+  let results = [], active = -1;
+
+  const esc = s => s.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  function renderSuggestions() {
+    results = findCities(city.value);
+    active = results.length ? 0 : -1;
+    list.innerHTML = results.map((x, i) => {
+      const name = esc(x.c);
+      const prov = x.prov !== x.c ? `<small>${esc(x.prov)}</small>` : '';
+      return `<li role="option" id="opt${i}" aria-selected="${i === active}" data-i="${i}">${name}${prov}</li>`;
+    }).join('');
+    const open = results.length > 0 && document.activeElement === city &&
+                 !(results.length === 1 && norm(results[0].c) === norm(city.value));
+    cityField.classList.toggle('is-suggesting', open);
+    city.setAttribute('aria-expanded', open);
+    city.setAttribute('aria-activedescendant', open && active >= 0 ? 'opt' + active : '');
+  }
+  function closeSuggestions() { cityField.classList.remove('is-suggesting'); city.setAttribute('aria-expanded', 'false'); }
+  function pick(i) {
+    if (!results[i]) return;
+    city.value = results[i].c;
+    clearError(cityField);
+    closeSuggestions();
+  }
+  function moveActive(d) {
+    if (!results.length) return;
+    active = (active + d + results.length) % results.length;
+    [...list.children].forEach((li, i) => li.setAttribute('aria-selected', i === active));
+    city.setAttribute('aria-activedescendant', 'opt' + active);
+  }
+
+  city.addEventListener('input', () => { clearError(cityField); renderSuggestions(); });
+  city.addEventListener('focus', renderSuggestions);
+  city.addEventListener('blur', closeSuggestions);
+  city.addEventListener('keydown', e => {
+    const open = cityField.classList.contains('is-suggesting');
+    if (e.key === 'ArrowDown' && open) { e.preventDefault(); moveActive(1); }
+    else if (e.key === 'ArrowUp' && open) { e.preventDefault(); moveActive(-1); }
+    else if (e.key === 'Enter' && open && active >= 0) { e.preventDefault(); pick(active); }
+    else if (e.key === 'Escape') closeSuggestions();
+  });
+  // pointerdown keeps focus in the field, so the tap lands before blur closes the tray
+  list.addEventListener('pointerdown', e => {
+    const li = e.target.closest('li'); if (!li) return;
+    e.preventDefault(); pick(+li.dataset.i);
+  });
+
+  function cityError(v) {
+    if (!norm(v)) return 'محل سکونت را وارد کنید';
+    const exact = CITIES.find(x => x.n === norm(v));
+    if (!exact) return 'شهر را از فهرست پیشنهادها انتخاب کنید';
+    city.value = exact.c;
+    return '';
+  }
+
+  // ── Errors live on the fields only; the button is never disabled ──
+  function setError(field, el, msg) { el.textContent = msg; field.classList.add('has-error'); }
+  function clearError(field) { field.classList.remove('has-error'); }
+
+  const form = document.getElementById('creditForm');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (formPage.classList.contains('is-done')) { goHome(); return; }   // «شروع خرید»
+    closeSuggestions();
+    const e1 = nationalCodeError(nc.value), e2 = cityError(city.value);
+    e1 ? setError(ncField, ncErr, e1) : clearError(ncField);
+    e2 ? setError(cityField, cityErr, e2) : clearError(cityField);
+    if (e1) { nc.focus(); return; }
+    if (e2) { city.focus(); return; }
+    document.activeElement && document.activeElement.blur();
+    // Success happens on this page: fields shrink and fade, then the amount springs in with the confetti.
+    formPage.classList.add('is-done');
+    document.getElementById('doneMsg').textContent = '۱۰٬۰۰۰٬۰۰۰ تومان اعتبار خرید یلدایی به شما تعلق گرفت';
+    setTimeout(() => burst.beginElement(), 140);
+  });
+
+  function resetForm() {
+    formPage.classList.remove('is-done');
+    document.getElementById('doneMsg').textContent = '';
+    form.reset();
+    clearError(ncField); clearError(cityField); closeSuggestions();
+    formPage.querySelector('.page-body').scrollTop = 0;
+  }
+  // ── 2px caret ──
+  document.querySelectorAll('.control > .input').forEach(input => {
+    const control = input.parentElement;
+    const caret = document.createElement('span'); caret.className = 'caret'; caret.setAttribute('aria-hidden', 'true');
+    const mirror = document.createElement('div'); mirror.className = 'caret-mirror'; mirror.setAttribute('aria-hidden', 'true');
+    control.append(caret, mirror);
+    let raf = 0;
+    function place() {
+      raf = 0;
+      if (document.activeElement !== input || input.selectionStart !== input.selectionEnd) { control.classList.remove('has-caret'); return; }
+      mirror.style.width = input.offsetWidth + 'px';
+      mirror.textContent = input.value;
+      let x;
+      const node = mirror.firstChild, pos = input.selectionStart, cr = control.getBoundingClientRect();
+      if (!node || !input.value) {
+        x = input.offsetWidth - 2 - 14 - 1;                     // empty: right edge of the text area
+      } else {
+        const r = document.createRange();
+        r.setStart(node, pos); r.setEnd(node, pos);
+        let rect = r.getClientRects()[0];
+        if (!rect) {                                            // some engines give no box for a collapsed range
+          r.setStart(node, Math.max(0, pos - 1)); r.setEnd(node, Math.max(1, pos));
+          const b = r.getClientRects(); rect = b[b.length - 1];
+          rect = rect && { left: pos > 0 ? rect.left : rect.right };
+        }
+        x = (rect ? rect.left : cr.right) - mirror.getBoundingClientRect().left + input.scrollLeft - 1;
+      }
+      caret.style.transform = `translateX(${Math.round(x)}px)`;
+      control.classList.add('has-caret');
+      caret.style.animation = 'none'; void caret.offsetWidth; caret.style.animation = '';   // stay solid while typing
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(place); };
+    ['input', 'focus', 'blur', 'keydown', 'keyup', 'click', 'select', 'pointerup'].forEach(t => input.addEventListener(t, schedule));
+    document.addEventListener('selectionchange', schedule);
+    addEventListener('resize', schedule);
+  });
 </script>
 </body>
 </html>
