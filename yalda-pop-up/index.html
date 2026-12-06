@@ -776,12 +776,18 @@
     city.setAttribute('aria-activedescendant', open && active >= 0 ? 'opt' + active : '');
   }
   function closeSuggestions() { cityField.classList.remove('is-suggesting'); city.setAttribute('aria-expanded', 'false'); }
+  // Picking on a phone: the keyboard may still be composing the typed word. Blurring first lets it
+  // commit; anything it fires in that moment is ignored, then the chosen city is written in.
+  let picking = false;
   function pick(i) {
     if (!results[i]) return;
-    city.value = results[i].c;
-    clearError(cityField);
+    const chosen = results[i].c;
+    picking = true;
     closeSuggestions();
     city.blur();                     // done with this field: put the keyboard away
+    city.value = chosen;
+    clearError(cityField);
+    setTimeout(() => { city.value = chosen; closeSuggestions(); picking = false; }, 60);
   }
   function moveActive(d) {
     if (!results.length) return;
@@ -790,8 +796,8 @@
     city.setAttribute('aria-activedescendant', 'opt' + active);
   }
 
-  city.addEventListener('input', () => { clearError(cityField); renderSuggestions(); });
-  city.addEventListener('focus', renderSuggestions);
+  city.addEventListener('input', () => { if (picking) return; clearError(cityField); renderSuggestions(); });
+  city.addEventListener('focus', () => { if (!picking) renderSuggestions(); });
   city.addEventListener('blur', closeSuggestions);
   city.addEventListener('keydown', e => {
     const open = cityField.classList.contains('is-suggesting');
@@ -800,10 +806,13 @@
     else if (e.key === 'Enter' && open && active >= 0) { e.preventDefault(); pick(active); }
     else if (e.key === 'Escape') closeSuggestions();
   });
-  // pointerdown keeps focus in the field, so the tap lands before blur closes the tray
-  list.addEventListener('pointerdown', e => {
+  // pointerdown: stop the tap from moving focus (which would close the tray under the finger);
+  // the choice itself is made on click, once the tap is complete.
+  list.addEventListener('pointerdown', e => { if (e.target.closest('li')) e.preventDefault(); });
+  list.addEventListener('mousedown', e => { if (e.target.closest('li')) e.preventDefault(); });
+  list.addEventListener('click', e => {
     const li = e.target.closest('li'); if (!li) return;
-    e.preventDefault(); pick(+li.dataset.i);
+    pick(+li.dataset.i);
   });
 
   function cityError(v) {
