@@ -87,7 +87,7 @@ input{font-size:16px}
 <section class="vinfo" id="info" aria-label="اطلاعات فروشگاه">
   <div class="card">
     <div class="info">
-      <div class="col"><span class="rate"><span class="t-base-md">۴.۶</span><img src="img/star-fill.svg" width="16" height="16" alt=""></span><small class="t-sub-xs">۱۰۰۰+ نظر</small></div>
+      <div class="col"><span class="rate"><img src="img/star-fill.svg" width="16" height="16" alt=""><span class="t-base-md">۴.۶</span></span><small class="t-sub-xs">۱۰۰۰+ نظر</small></div>
       <i class="vd"></i>
       <div class="col"><span class="t-base-md">۴۰ دقیقه</span><small class="t-sub-xs">زمان ارسال</small></div>
       <i class="vd"></i>
@@ -167,14 +167,17 @@ input{font-size:16px}
 <style>
 /* ---------- کارت اطلاعات وندور ---------- */
 .vinfo{position:absolute;top:112px;inset-inline:0;z-index:2;padding:16px}
-.vinfo .card{border:1px solid #fff;border-radius:24px;overflow:hidden;padding:12px 0;background:linear-gradient(90deg,rgb(255 255 255 / .8),rgb(255 255 255 / .96))}
+/* Figma: fill = گرادیان خطی افقی سفید ۸۰٪ (چپ) → ۹۶٪ (راست)، stroke سفید ۱px از نوع inside.
+   stroke داخلی با inset box-shadow کشیده شده تا مثل فیگما اندازه‌ی کارت را تغییر ندهد (۳۵۸×۱۳۲). */
+.vinfo .card{border-radius:24px;overflow:hidden;padding:12px 0;background:linear-gradient(90deg,rgb(255 255 255 / .8),rgb(255 255 255 / .96));box-shadow:inset 0 0 0 1px #fff}
 .vinfo .info{display:flex;align-items:center;padding-bottom:4px}
 .vinfo .col{flex:1 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .vinfo .col small{color:var(--content-secondary)}
 .vinfo .vd{width:1px;height:16px;background:rgb(0 0 0 / .08);flex:none}
 .vinfo .rate{display:flex;gap:4px;align-items:center}
 .free{padding:0 4px;border-radius:999px;color:var(--lime-800);background:linear-gradient(90deg,rgb(178 250 14 / 0),rgb(178 250 14 / .24))}
-.hdiv{padding:8px 16px;display:block}
+.hdiv{height:16px;padding:0 16px;display:flex;align-items:center}
+.hdiv i{flex:1}
 .hdiv i{display:block;height:1px;background:linear-gradient(90deg,transparent,rgb(0 0 0 / .12) 47.1%,transparent)}
 .coupon{display:flex;align-items:center;gap:8px;padding:4px 16px}
 /* کوپن‌ها: اسکرول افقی خودکار، فقط با CSS — هر کوپن ۳ ثانیه، اسلاید چهارم کپی اولی است تا حلقه بی‌پرش باشد */
