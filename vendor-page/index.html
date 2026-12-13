@@ -58,6 +58,9 @@ input{font-size:16px}
 /* محتوا تا پایان «آجیل و خشکبار پُرتخفیف» (۲۷۶ + ۱۳۳۹ = ۱۶۱۵px)؛ حداقل تا وضعیت پایانی هدر (ارتفاع دید + ۳۰۴px) */
 .page{position:relative;display:flow-root;height:max(1615px,calc(100vh + 304px));height:max(1615px,calc(100dvh + 304px));overflow:clip}
 /* لایه‌های ثابت: کاور و اطلاعات وندور پشت شیت، TopNavigation روی آن */
+/* Safari 26 رنگ نوار وضعیت را از عنصر ثابت/چسبان بالای صفحه برمی‌دارد؛ کاور حالا چسبان است و نوار قهوه‌ای می‌شد.
+   این نوار ۱ پیکسلی مشکیِ ثابت، بالاترین عنصر ثابت صفحه است تا نوار وضعیت مشکی بماند. */
+.tint{position:fixed;top:0;left:0;right:0;height:1px;background:#000;z-index:100;pointer-events:none}
 .pin{position:sticky;top:0;height:0;transform:translateZ(0)}
 .vendor,.vinfo,.cover{backface-visibility:hidden}
 /* اسکرول مغناطیسی: بین ۰ تا ۳۰۴px صفحه یا به حالت اول برمی‌گردد یا به هدر سفید می‌چسبد.
@@ -70,6 +73,7 @@ input{font-size:16px}
 </style>
 </head>
 <body>
+<i class="tint" aria-hidden="true"></i>
 <div class="screen"><div class="page">
 <i class="snap snap-rest" aria-hidden="true"></i><i class="snap snap-docked" aria-hidden="true"></i>
 <div class="pin pin-back"><div class="cover" style="--cover-bg:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAIAAAACDbGyAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAATUlEQVQImQXBQQ6AMAgEQP7/uprQRozgBmxTDu3BFzhDX+aOWMD2+DJpuU+5RmtTZLnTVAtmlBLMqUr9NnC1coB5qNJrwClWG07pz/MDVBNBYfeDLZIAAAAASUVORK5CYII=) center / 125% 125% no-repeat" aria-hidden="true"></div>
