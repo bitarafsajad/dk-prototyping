@@ -56,19 +56,19 @@ input{font-size:16px}
   border-radius:24px 24px 0 0;clip-path:inset(0 round 24px 24px 0 0);background:var(--surface-inverse);container-type:inline-size}
 .screen::-webkit-scrollbar{display:none}
 /* محتوا تا پایان «آجیل و خشکبار پُرتخفیف» (۲۷۶ + ۱۳۳۹ = ۱۶۱۵px)؛ حداقل تا وضعیت پایانی هدر (ارتفاع دید + ۳۰۴px) */
-.page{position:relative;display:flow-root;height:max(1615px,calc(100vh + 304px));height:max(1615px,calc(100dvh + 304px));overflow:clip}
+.page{position:relative;display:flow-root;height:max(1615px,calc(100vh + 276px));height:max(1615px,calc(100dvh + 276px));overflow:clip}
 /* لایه‌های ثابت: کاور و اطلاعات وندور پشت شیت، TopNavigation روی آن */
 /* Safari 26 رنگ نوار وضعیت را از عنصر ثابت/چسبان بالای صفحه برمی‌دارد؛ کاور حالا چسبان است و نوار قهوه‌ای می‌شد.
    این نوار ۱ پیکسلی مشکیِ ثابت، بالاترین عنصر ثابت صفحه است تا نوار وضعیت مشکی بماند؛ صفحه ۱ پیکسل پایین‌تر شروع می‌شود تا گوشه‌های کاور زیر آن نروند. */
 .tint{position:fixed;top:0;left:0;right:0;height:1px;background:#000;z-index:100;pointer-events:none}
 .pin{position:sticky;top:0;height:0;transform:translateZ(0)}
 .vendor,.vinfo,.cover{backface-visibility:hidden}
-/* اسکرول مغناطیسی: بین ۰ تا ۳۰۴px صفحه یا به حالت اول برمی‌گردد یا به هدر سفید می‌چسبد.
-   نقطه‌ی دوم تا ته صفحه کشیده شده، پس بعد از ۳۰۴px اسکرول آزاد است. */
+/* اسکرول مغناطیسی: بین ۰ تا 276px صفحه یا به حالت اول برمی‌گردد یا شیت به بالای صفحه می‌چسبد.
+   نقطه‌ی دوم تا ته صفحه کشیده شده، پس بعد از آن اسکرول آزاد است. */
 .screen{scroll-snap-type:y mandatory}
 .snap{position:absolute;left:0;width:1px;scroll-snap-align:start;pointer-events:none;visibility:hidden}
 .snap-rest{top:0;height:1px}
-.snap-docked{top:304px;bottom:0}
+.snap-docked{top:276px;bottom:0}
 .pin-back{z-index:1}.pin-front{z-index:10}
 </style>
 </head>
@@ -119,14 +119,21 @@ input{font-size:16px}
 .header>*{position:relative}
 .header .back{pointer-events:auto}
 .htitle{pointer-events:none}
-.header::before{content:"";position:absolute;inset:0;background:var(--surface-primary);border-radius:24px 24px 0 0;opacity:0}
-.header::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:#e8e8e8;opacity:0}
-.htitle{flex:1 0 0;height:40px;display:flex;flex-direction:column;justify-content:center;opacity:0;white-space:nowrap;color:#000}
+/* حالت docked: شیت به بالا رسیده */
+.docked .header::before{transform:none;transition-delay:0s}
+.docked .header::after{transform:none;opacity:1;transition-delay:0s}
+.docked .glass-btn.spill{opacity:1;transform:none;pointer-events:auto;transition-delay:.04s}
+.docked .htitle{opacity:1;transform:none;transition:opacity .3s ease .22s,transform .42s cubic-bezier(.2,.8,.2,1) .22s}
+.docked .glass-btn.back{color:#000;background-color:#f5f5f5;box-shadow:inset 0 4px 8px rgb(255 255 255 / .7),inset 0 0 0 1px #d6d6d6}
+
+.header::before{content:"";position:absolute;inset:0;background:var(--surface-primary);border-radius:24px 24px 0 0;transform:translateY(-100%);transition:transform .34s cubic-bezier(.2,.8,.2,1) .06s}
+.header::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:#e8e8e8;transform:translateY(-76px);opacity:0;transition:transform .34s cubic-bezier(.2,.8,.2,1) .06s,opacity .12s .06s}
+.htitle{flex:1 0 0;height:40px;display:flex;flex-direction:column;justify-content:center;opacity:0;white-space:nowrap;color:#000;transform:translateY(14px);transition:opacity .16s ease,transform .16s ease}
 .htitle b,.htitle span{overflow:hidden;text-overflow:ellipsis}
 .htitle span{color:var(--content-secondary)}
 .htitle b{line-height:24px;margin-top:-2px}
 .htitle span{color:var(--content-secondary)}
-.glass-btn.spill{width:64px;opacity:0;pointer-events:none;color:#000;background:var(--surface-secondary);
+.glass-btn.spill{width:64px;opacity:0;pointer-events:none;transform:translateY(-24px);transition:opacity .18s ease,transform .34s cubic-bezier(.2,.8,.2,1);color:#000;background:var(--surface-secondary);
   box-shadow:inset 0 4px 8px rgb(255 255 255 / .7),inset 0 0 0 1px var(--border-secondary)}
 /* دکمه‌ی بازگشت: Button ghost/medium/circle با override‌های این صفحه
    fill ‎#F5F5F5 @16٪، stroke داخلی ۱px ‎#D6D6D6 @24٪، inner shadow 0 4 8 ‎#FFFFFF @8٪.
@@ -135,7 +142,7 @@ input{font-size:16px}
 .glass-btn{position:relative;width:44px;height:44px;border-radius:999px;display:grid;place-items:center;flex:none;
   background:rgb(245 245 245 / .16);
   box-shadow:inset 0 4px 8px rgb(255 255 255 / .08),inset 0 0 0 1px rgb(214 214 214 / .24);
-  transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),background-color .25s ease,box-shadow .25s ease}
 .glass-btn svg{width:24px;height:24px;flex:none}
 /* hover: لایه‌ی ‎#000 @4٪ روی fill (طبق state=hover) */
 .glass-btn:hover{background:linear-gradient(rgb(0 0 0 / .04),rgb(0 0 0 / .04)),rgb(245 245 245 / .16)}
@@ -211,34 +218,23 @@ input{font-size:16px}
 /* ---------- شیت ---------- */
 .sheet{position:relative;z-index:4;margin-top:276px;background:var(--surface-primary);border-radius:24px 24px 0 0;box-shadow:0 -4px 16px rgb(0 0 0 / .08);padding-bottom:16px;overflow:hidden}
 .searchbar{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 16px}
-/* ---------- مدل اسکرول (فقط CSS، Scroll-driven animations) ----------
-   فاصله‌ها از فیگما (Scrolling Logic): وضعیت A بعد از ۱۹۲px، وضعیت B بعد از ۳۰۴px اسکرول.
-   مرورگری که پشتیبانی نکند، صفحه را در حالت اول و بدون این حرکت‌ها نشان می‌دهد. */
+/* ---------- مدل اسکرول ----------
+   ۱) شیت تا بالای صفحه می‌رود (۰ → 276px اسکرول) و روی کاور، لوگو و کارت اطلاعات را می‌پوشاند؛
+      خود آن‌ها ثابت و بدون تغییر می‌مانند. فلش بازگشت وقتی شیت از رویش رد شد مشکی می‌شود.
+   ۲) وقتی شیت به بالا رسید (کلاس docked)، هدر سفید از بالا پایین می‌آید
+      و چند صدم ثانیه بعد تایتل از پایین به بالا ظاهر می‌شود (transition زمانی، نه وابسته به اسکرول). */
 @supports (animation-timeline: scroll()) {
   .screen{scroll-timeline:--pg block}
-  .cover::after{animation:fadeOut linear both;animation-timeline:--pg;animation-range:0px 192px}
-  .cover::before{animation:wash linear both;animation-timeline:--pg;animation-range:0px 260px}
-  .vendor{animation:liftOut linear both;animation-timeline:--pg;animation-range:0px 140px}
-  .vinfo{animation:liftOut linear both;animation-timeline:--pg;animation-range:0px 170px}
-  /* نام وندور: مشکی، شفافیت ۰ → ۱۰۰ */
-  .htitle{animation:fadeIn linear both;animation-timeline:--pg;animation-range:120px 260px}
-  .header::before{animation:fadeIn linear both;animation-timeline:--pg;animation-range:192px 260px}
-  .header::after{animation:fadeIn linear both;animation-timeline:--pg;animation-range:276px 304px}
-  /* فلش بازگشت: از شروع اسکرول کم‌کم سفید → مشکی؛ زمینه‌ی دکمه از ۱۹۲px */
-  .glass-btn.back{animation:arrowInk linear both,ghost linear both;animation-timeline:--pg,--pg;animation-range:0px 260px,192px 260px}
-  .searchbar .search{animation:searchOut ease-in both;animation-timeline:--pg;animation-range:210px 250px}
-  .glass-btn.spill{animation:spillIn cubic-bezier(.2,.8,.2,1) both;animation-timeline:--pg;animation-range:236px 300px}
-  .sheet{animation:flatten linear both;animation-timeline:--pg;animation-range:270px 304px}
+  /* فلش بازگشت سفید می‌ماند و فقط وقتی لبه‌ی شیت از روی دکمه (y=16 تا 60) رد می‌شود سیاه می‌شود */
+  .glass-btn.back{animation:arrowInk linear both;animation-timeline:--pg;animation-range:216px 260px}
+  .searchbar .search{animation:searchOut ease-in both;animation-timeline:--pg;animation-range:220px 268px}
 }
 @keyframes fadeOut{to{opacity:0}}
 @keyframes fadeIn{to{opacity:1}}
-@keyframes wash{73.85%{opacity:.54}to{opacity:1}}
+@keyframes wash{69.6%{opacity:.54}to{opacity:1}}
 @keyframes liftOut{from{transform:translate3d(0,0,0)}to{opacity:0;transform:translate3d(0,-12px,0)}}
 @keyframes arrowInk{to{color:#000}}
-@keyframes ghost{to{background-color:#f5f5f5;box-shadow:inset 0 4px 8px rgb(255 255 255 / .7),inset 0 0 0 1px #d6d6d6}}
 @keyframes searchOut{to{opacity:0;transform:scale(.92) translateY(-6px)}}
-@keyframes spillIn{from{opacity:0;transform:translateY(14px) scale(.6)}to{opacity:1;transform:none;pointer-events:auto}}
-@keyframes flatten{to{border-radius:0}}
 
 .grabber{width:32px;height:6px;border-radius:999px;background:var(--surface-terra-tertiary)}
 .search{position:relative;width:100%;height:52px;display:flex;align-items:center;gap:4px;padding:12px 4px;border-radius:999px;background:var(--surface-secondary);
@@ -358,6 +354,14 @@ input{font-size:16px}
 </div></div>
 
 
+<script>
+/* فقط تشخیص «شیت به بالا رسید»؛ حرکت‌ها همه با CSS است */
+{
+const sc=document.querySelector('.screen');let on=null;
+const upd=()=>{const d=sc.scrollTop>=274;if(d!==on){on=d;sc.classList.toggle('docked',d)}};
+sc.addEventListener('scroll',upd,{passive:true});upd();
+}
+</script>
 <script>
 /* فقط برای تعویض لوگو: باقی صفحه بدون JavaScript کار می‌کند.
    کاور با همان الگوریتم سرویس ساخته می‌شود (بلور فیگما، شبکه‌ی ۵×۵)؛ اوورلی ۳۲٪ در CSS است. */
