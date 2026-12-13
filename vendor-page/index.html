@@ -51,7 +51,7 @@ html,body,*{touch-action:manipulation}
 input{font-size:16px}
 /* قاب صفحه: گوشه‌های بالای ۲۴ همیشه ثابت می‌ماند و محتوا داخل آن clip و اسکرول می‌شود.
    محتوا تا ۱۶ پیکسل زیر تصویرهای ردیف اول «شگفت انگیز» ادامه دارد. */
-.screen{position:relative;width:100%;max-width:430px;margin:0 auto;height:100vh;height:100dvh;
+.screen{position:relative;width:100%;max-width:430px;margin:1px auto 0;height:calc(100vh - 1px);height:calc(100dvh - 1px);
   overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   border-radius:24px 24px 0 0;clip-path:inset(0 round 24px 24px 0 0);background:var(--surface-inverse);container-type:inline-size}
 .screen::-webkit-scrollbar{display:none}
@@ -59,7 +59,7 @@ input{font-size:16px}
 .page{position:relative;display:flow-root;height:max(1615px,calc(100vh + 304px));height:max(1615px,calc(100dvh + 304px));overflow:clip}
 /* لایه‌های ثابت: کاور و اطلاعات وندور پشت شیت، TopNavigation روی آن */
 /* Safari 26 رنگ نوار وضعیت را از عنصر ثابت/چسبان بالای صفحه برمی‌دارد؛ کاور حالا چسبان است و نوار قهوه‌ای می‌شد.
-   این نوار ۱ پیکسلی مشکیِ ثابت، بالاترین عنصر ثابت صفحه است تا نوار وضعیت مشکی بماند. */
+   این نوار ۱ پیکسلی مشکیِ ثابت، بالاترین عنصر ثابت صفحه است تا نوار وضعیت مشکی بماند؛ صفحه ۱ پیکسل پایین‌تر شروع می‌شود تا گوشه‌های کاور زیر آن نروند. */
 .tint{position:fixed;top:0;left:0;right:0;height:1px;background:#000;z-index:100;pointer-events:none}
 .pin{position:sticky;top:0;height:0;transform:translateZ(0)}
 .vendor,.vinfo,.cover{backface-visibility:hidden}
