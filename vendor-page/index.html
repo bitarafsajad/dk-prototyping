@@ -51,32 +51,35 @@ html,body,*{touch-action:manipulation}
 input{font-size:16px}
 /* قاب صفحه: گوشه‌های بالای ۲۴ همیشه ثابت می‌ماند و محتوا داخل آن clip و اسکرول می‌شود.
    محتوا تا ۱۶ پیکسل زیر تصویرهای ردیف اول «شگفت انگیز» ادامه دارد. */
-.screen{position:relative;width:100%;max-width:430px;margin:1px auto 0;height:calc(100vh - 1px);height:calc(100dvh - 1px);
-  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
-  border-radius:24px 24px 0 0;clip-path:inset(0 round 24px 24px 0 0);background:var(--surface-inverse);container-type:inline-size}
-.screen::-webkit-scrollbar{display:none}
+/* قاب ثابت صفحه (خودش اسکرول نمی‌شود). کاور و هدر داخل قاب با position:absolute ثابت‌اند و هیچ عنصر fixed/sticky رنگی در بالای صفحه نیست؛
+   Safari 26 رنگ نوار وضعیت را از چنین عنصری یا از پس‌زمینه‌ی body می‌گیرد، پس با این ساختار مشکیِ body را برمی‌دارد. */
+.screen{position:relative;width:100%;max-width:430px;margin:1px auto 0;height:calc(100vh - 1px);height:calc(100dvh - 1px);overflow:hidden;
+  border-radius:24px 24px 0 0;clip-path:inset(0 round 24px 24px 0 0);background:var(--surface-inverse);container-type:inline-size;timeline-scope:--pg}
+.back{position:absolute;inset:0 0 auto;z-index:1}
+.front{position:absolute;inset:0 0 auto;z-index:10}
+/* فقط همین لایه اسکرول می‌شود: شیت داخل آن روی کاور بالا می‌آید */
+.scroller{position:absolute;inset:0;z-index:4;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+/* لوگو پشت لایه‌ی اسکرول است؛ این ناحیه‌ی شفاف روی آن کلیک را به همان input تعویض لوگو می‌دهد */
+.logo-hit{position:absolute;top:16px;left:0;right:0;margin-inline:auto;width:44px;height:44px;border-radius:50%;cursor:pointer;z-index:1}
 /* محتوا تا پایان «آجیل و خشکبار پُرتخفیف» (۲۷۶ + ۱۳۳۹ = ۱۶۱۵px)؛ حداقل تا وضعیت پایانی هدر (ارتفاع دید + ۳۰۴px) */
 .page{position:relative;display:flow-root;height:max(1615px,calc(100vh + 276px));height:max(1615px,calc(100dvh + 276px));overflow:clip}
 /* لایه‌های ثابت: کاور و اطلاعات وندور پشت شیت، TopNavigation روی آن */
 /* Safari 26 رنگ نوار وضعیت را از عنصر ثابت/چسبان بالای صفحه برمی‌دارد؛ کاور حالا چسبان است و نوار قهوه‌ای می‌شد.
    این نوار ۱ پیکسلی مشکیِ ثابت، بالاترین عنصر ثابت صفحه است تا نوار وضعیت مشکی بماند؛ صفحه ۱ پیکسل پایین‌تر شروع می‌شود تا گوشه‌های کاور زیر آن نروند. */
 .tint{position:fixed;top:0;left:0;right:0;height:1px;background:#000;z-index:100;pointer-events:none}
-.pin{position:sticky;top:0;height:0;transform:translateZ(0)}
-.vendor,.vinfo,.cover{backface-visibility:hidden}
 /* اسکرول مغناطیسی: بین ۰ تا 276px صفحه یا به حالت اول برمی‌گردد یا شیت به بالای صفحه می‌چسبد.
    نقطه‌ی دوم تا ته صفحه کشیده شده، پس بعد از آن اسکرول آزاد است. */
-.screen{scroll-snap-type:y mandatory}
+.scroller{scroll-snap-type:y mandatory}
 .snap{position:absolute;left:0;width:1px;scroll-snap-align:start;pointer-events:none;visibility:hidden}
 .snap-rest{top:0;height:1px}
 .snap-docked{top:276px;bottom:0}
-.pin-back{z-index:1}.pin-front{z-index:10}
 </style>
 </head>
 <body>
 <i class="tint" aria-hidden="true"></i>
-<div class="screen"><div class="page">
-<i class="snap snap-rest" aria-hidden="true"></i><i class="snap snap-docked" aria-hidden="true"></i>
-<div class="pin pin-back"><div class="cover" style="--cover-bg:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAIAAAACDbGyAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAATUlEQVQImQXBQQ6AMAgEQP7/uprQRozgBmxTDu3BFzhDX+aOWMD2+DJpuU+5RmtTZLnTVAtmlBLMqUr9NnC1coB5qNJrwClWG07pz/MDVBNBYfeDLZIAAAAASUVORK5CYII=) center / 125% 125% no-repeat" aria-hidden="true"></div>
+<div class="screen">
+<div class="back"><div class="cover" style="--cover-bg:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAIAAAACDbGyAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAATUlEQVQImQXBQQ6AMAgEQP7/uprQRozgBmxTDu3BFzhDX+aOWMD2+DJpuU+5RmtTZLnTVAtmlBLMqUr9NnC1coB5qNJrwClWG07pz/MDVBNBYfeDLZIAAAAASUVORK5CYII=) center / 125% 125% no-repeat" aria-hidden="true"></div>
 <div class="vendor">
   <label class="logo" title="تغییر لوگو"><input id="logo-file" type="file" accept="image/*" hidden><img src="data:image/webp;base64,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" alt=""></label>
   <div class="txt">
@@ -100,11 +103,14 @@ input{font-size:16px}
     </div>
   </div>
 </section></div>
-<div class="pin pin-front"><div class="header">
+<div class="front"><div class="header">
   <button class="glass-btn back" aria-label="بازگشت"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.16 18.735L20.21 12.705C20.39 12.525 20.5 12.275 20.5 11.995C20.5 11.715 20.39 11.465 20.21 11.285L14.16 5.265C13.77 4.875 13.14 4.875 12.75 5.265C12.36 5.655 12.36 6.295 12.75 6.675L17.08 10.995H4.5C3.95 10.995 3.5 11.445 3.5 11.995C3.5 12.545 3.95 12.995 4.5 12.995H17.08L12.75 17.315C12.55 17.515 12.46 17.765 12.46 18.025C12.46 18.285 12.56 18.535 12.75 18.735C13.14 19.125 13.77 19.125 14.17 18.735H14.16Z" fill="currentColor"/></svg></button>
   <div class="htitle" aria-hidden="true"><b class="t-base-md">یاران‌دریان میدان ونک</b><span class="t-sub-sm">برزیل شرقی</span></div>
   <button class="glass-btn spill" aria-label="جستجو" tabindex="-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21.4887 20.29L18.7587 17.57C20.2187 15.87 21.0487 13.68 21.0487 11.42C21.0487 6.22005 16.8187 2.00005 11.6287 2.00005C6.43874 2.00005 2.20874 6.22005 2.20874 11.42C2.20874 16.62 6.42874 20.84 11.6287 20.84C13.6887 20.84 15.6687 20.17 17.2987 18.94L20.0787 21.71C20.2787 21.9 20.5287 22 20.7887 22C21.0487 22 21.2987 21.9 21.4987 21.71C21.8887 21.32 21.8887 20.69 21.4987 20.3L21.4887 20.29ZM16.6787 16.85C15.2987 18.13 13.5087 18.83 11.6387 18.83C7.54874 18.83 4.21874 15.5 4.21874 11.41C4.21874 7.32005 7.54874 3.99005 11.6387 3.99005C15.7287 3.99005 19.0587 7.32005 19.0587 11.41C19.0587 13.46 18.1987 15.44 16.6887 16.84L16.6787 16.85ZM16.5087 10.35C16.4287 10.37 16.3587 10.39 16.2787 10.39C15.9587 10.39 15.6687 10.19 15.5687 9.87005C15.1987 8.71005 14.2787 7.81005 13.1087 7.46005C12.7087 7.34005 12.4887 6.92005 12.6087 6.52005C12.7287 6.12005 13.1487 5.90005 13.5487 6.02005C15.1787 6.52005 16.4687 7.78005 16.9987 9.41005C17.1287 9.80005 16.9087 10.23 16.5187 10.35H16.5087Z" fill="currentColor"/></svg></button>
 </div></div>
+<div class="scroller"><div class="page">
+<i class="snap snap-rest" aria-hidden="true"></i><i class="snap snap-docked" aria-hidden="true"></i>
+<label class="logo-hit" for="logo-file" title="تغییر لوگو"></label>
 
 
 <style>
@@ -227,7 +233,7 @@ input{font-size:16px}
    ۲) وقتی شیت به بالا رسید (کلاس docked)، هدر سفید از بالا پایین می‌آید
       و چند صدم ثانیه بعد تایتل از پایین به بالا ظاهر می‌شود (transition زمانی، نه وابسته به اسکرول). */
 @supports (animation-timeline: scroll()) {
-  .screen{scroll-timeline:--pg block}
+  .scroller{scroll-timeline:--pg block}
   /* فلش بازگشت سفید می‌ماند و فقط وقتی لبه‌ی شیت از روی دکمه (y=16 تا 60) رد می‌شود سیاه می‌شود */
   .glass-btn.back{animation:arrowInk linear both;animation-timeline:--pg;animation-range:216px 260px}
   .searchbar .search{animation:searchOut ease-in both;animation-timeline:--pg;animation-range:220px 268px}
@@ -355,13 +361,14 @@ input{font-size:16px}
 </section>
 </main>
 </div></div>
+</div>
 
 
 <script>
 /* فقط تشخیص «شیت به بالا رسید»؛ حرکت‌ها همه با CSS است */
 {
-const sc=document.querySelector('.screen');let on=null;
-const upd=()=>{const d=sc.scrollTop>=274;if(d!==on){on=d;sc.classList.toggle('docked',d)}};
+const sc=document.querySelector('.scroller'),scr=document.querySelector('.screen');let on=null;
+const upd=()=>{const d=sc.scrollTop>=274;if(d!==on){on=d;scr.classList.toggle('docked',d)}};
 sc.addEventListener('scroll',upd,{passive:true});upd();
 }
 </script>
