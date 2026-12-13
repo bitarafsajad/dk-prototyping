@@ -1,54 +1,46 @@
 import { useEffect, useRef } from "react";
 import "./SettingsSheet.css";
 
-const WEATHER = [
-  { id: "rain", label: "بارانی", hint: "ابر و باران" },
-  { id: "sunny", label: "آفتابی", hint: "صبح، آسمان صاف" },
-];
-const LAYOUT = [
-  { id: "search", label: "جستجو در بالا", hint: "نسخهٔ جدید" },
-  { id: "weather", label: "آب‌وهوا", hint: "نسخهٔ قبلی" },
-];
-const CATEGORY = [
-  { id: "row", label: "ردیفی", hint: "نسخهٔ جدید" },
-  { id: "v1", label: "نسخه ۱", hint: "کارت‌های بزرگ" },
-  { id: "v2", label: "نسخه ۲", hint: "تصاویر کج" },
-  { id: "v3", label: "نسخه ۳", hint: "رنگی، دو کارت پهن" },
-];
-
-function Check() {
+/** One settings row: title (+ optional hint) and an iOS-style switch. */
+function SwitchRow({ label, hint, checked, onChange, disabled }) {
   return (
-    <span className="set__check" aria-hidden="true">
-      <svg viewBox="0 0 16 16"><path d="M6.6 11.4 3.4 8.2l1.1-1.1 2.1 2.1 4.9-4.9 1.1 1.1z" fill="#fff" /></svg>
-    </span>
+    <label className={`set__row${disabled ? " is-disabled" : ""}`}>
+      <span className="set__rowText">
+        <span className="set__rowLabel">{label}</span>
+        {hint && <span className="set__rowHint">{hint}</span>}
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        className="set__switch"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+    </label>
   );
 }
 
-function Option({ selected, onSelect, label, hint, children }) {
-  return (
-    <button type="button" role="radio" aria-checked={selected} className={`set__opt${selected ? " is-on" : ""}`} onClick={onSelect}>
-      <span className="set__preview">{children}{selected && <Check />}</span>
-      <span className="set__label">{label}</span>
-      <span className="set__hint">{hint}</span>
-    </button>
-  );
-}
-
-/** Small schematic previews (pure CSS) */
-const WeatherPreview = ({ id }) => <span className={`set__sky set__sky--${id}`}><i /><i /><i /></span>;
-const LayoutPreview = ({ id }) => <span className={`set__lay set__lay--${id}`}><i /><i /><i /></span>;
-const CategoryPreview = ({ id }) => (
-  <span className={`set__cat set__cat--${id}`}>
-    {Array.from({ length: id === "row" ? 5 : id === "v3" ? 4 : id === "v2" ? 6 : 4 }, (_, i) => <i key={i} />)}
-  </span>
-);
+const CATEGORIES = [
+  { id: "row", label: "دسته‌بندی ردیفی" },
+  { id: "v1", label: "دسته‌بندی نسخه ۱" },
+  { id: "v2", label: "دسته‌بندی نسخه ۲" },
+  { id: "v3", label: "دسته‌بندی نسخه ۳" },
+];
 
 /**
  * SettingsSheet — bottom sheet opened from the Pillars grid button.
- *  weather / onWeather     "rain" | "sunny"
- *  category / onCategory   "v1" | "v2" | "v3"
+ * Plain rows: title + switch.
+ *  theme "dark" | "light"   · layout "search" | "weather"
+ *  weather "rain" | "sunny" · category "row" | "v1" | "v2" | "v3"
  */
-export default function SettingsSheet({ open, onClose, weather, onWeather, category, onCategory, layout = "search", onLayout }) {
+export default function SettingsSheet({
+  open, onClose,
+  theme = "dark", onTheme,
+  layout = "search", onLayout,
+  weather, onWeather,
+  category, onCategory,
+}) {
   const sheetRef = useRef(null);
   useEffect(() => {
     if (!open) return;
@@ -57,6 +49,8 @@ export default function SettingsSheet({ open, onClose, weather, onWeather, categ
     const t = setTimeout(() => sheetRef.current?.focus({ preventScroll: true }), 50);
     return () => { window.removeEventListener("keydown", onKey); clearTimeout(t); };
   }, [open, onClose]);
+
+  const weatherHeader = layout === "weather";
 
   return (
     <div className={`set${open ? " is-open" : ""}`} aria-hidden={!open || undefined} inert={open ? undefined : ""}>
@@ -71,36 +65,43 @@ export default function SettingsSheet({ open, onClose, weather, onWeather, categ
         </div>
 
         <section className="set__group">
-          <h3 className="set__gtitle">سربرگ</h3>
-          <div className="set__opts set__opts--2" role="radiogroup" aria-label="سربرگ">
-            {LAYOUT.map((l) => (
-              <Option key={l.id} selected={layout === l.id} onSelect={() => onLayout?.(l.id)} label={l.label} hint={l.hint}>
-                <LayoutPreview id={l.id} />
-              </Option>
-            ))}
-          </div>
+          <h3 className="set__gtitle">ظاهر</h3>
+          <SwitchRow
+            label="حالت تیره"
+            hint={weatherHeader ? "فقط با سربرگ جستجو" : "پیلار تیره و صفحه‌ی مشکی"}
+            checked={theme === "dark"}
+            disabled={weatherHeader}
+            onChange={(on) => onTheme?.(on ? "dark" : "light")}
+          />
         </section>
 
-        <section className={`set__group${layout === "weather" ? "" : " is-muted"}`}>
-          <h3 className="set__gtitle">پس‌زمینهٔ آب‌وهوا <span className="set__note">{layout === "weather" ? "" : "(برای سربرگ آب‌وهوا)"}</span></h3>
-          <div className="set__opts set__opts--2" role="radiogroup" aria-label="پس‌زمینهٔ سربرگ">
-            {WEATHER.map((w) => (
-              <Option key={w.id} selected={weather === w.id} onSelect={() => onWeather(w.id)} label={w.label} hint={w.hint}>
-                <WeatherPreview id={w.id} />
-              </Option>
-            ))}
-          </div>
+        <section className="set__group">
+          <h3 className="set__gtitle">سربرگ</h3>
+          <SwitchRow
+            label="سربرگ آب‌وهوا"
+            hint="نسخه‌ی قبلی"
+            checked={weatherHeader}
+            onChange={(on) => onLayout?.(on ? "weather" : "search")}
+          />
+          <SwitchRow
+            label="پس‌زمینه‌ی آفتابی"
+            hint={weatherHeader ? "خاموش: بارانی" : "فقط با سربرگ آب‌وهوا"}
+            checked={weather === "sunny"}
+            disabled={!weatherHeader}
+            onChange={(on) => onWeather?.(on ? "sunny" : "rain")}
+          />
         </section>
 
         <section className="set__group">
           <h3 className="set__gtitle">نوع دسته‌بندی</h3>
-          <div className="set__opts set__opts--4" role="radiogroup" aria-label="نوع دسته‌بندی">
-            {CATEGORY.map((c) => (
-              <Option key={c.id} selected={category === c.id} onSelect={() => onCategory(c.id)} label={c.label} hint={c.hint}>
-                <CategoryPreview id={c.id} />
-              </Option>
-            ))}
-          </div>
+          {CATEGORIES.map((c) => (
+            <SwitchRow
+              key={c.id}
+              label={c.label}
+              checked={category === c.id}
+              onChange={(on) => onCategory?.(on ? c.id : "row")}
+            />
+          ))}
         </section>
 
         <button type="button" className="set__done" onClick={onClose}>تأیید</button>

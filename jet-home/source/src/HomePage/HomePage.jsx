@@ -242,6 +242,16 @@ export default function HomePage({
 
   const [weather, setWeather] = useState(() => load("jet.weather", "rain", ["rain", "sunny"]));
   const [category, setCategory] = useState(() => load("jet.category", "row", ["row", "v1", "v2", "v3"]));
+  // dark home (Figma 2810:7709) is the default; it applies to the search-first header
+  const [theme, setTheme] = useState(() => load("jet.theme", "dark", ["dark", "light"]));
+  const dark = theme === "dark" && layout === "search";
+  // browser chrome follows the page: black status bar / page behind in dark
+  useEffect(() => {
+    const color = dark ? "#000000" : "#ffffff";
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", color));
+    document.documentElement.style.background = color;
+    document.body.style.background = color;
+  }, [dark]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const openSettings = useCallback(() => setSettingsOpen(true), []);
   const closeSettings = useCallback(() => setSettingsOpen(false), []);
@@ -250,8 +260,9 @@ export default function HomePage({
       localStorage.setItem("jet.weather", weather);
       localStorage.setItem("jet.category", category);
       localStorage.setItem("jet.topnav", layout);
+      localStorage.setItem("jet.theme", theme);
     } catch { /* private mode */ }
-  }, [weather, category, layout]);
+  }, [weather, category, layout, theme]);
   // switching layouts starts from the top
   useEffect(() => { scrollerRef.current?.scrollTo({ top: 0 }); }, [layout]);
   // iOS home-screen apps report navigator.standalone (older iOS lacks display-mode)
@@ -276,6 +287,7 @@ export default function HomePage({
       className={`home ${className}`.trim()}
       data-mode={mode}
       data-layout={layout}
+      data-theme={dark ? "dark" : "light"}
       data-collapsed={layout === "search" && collapsed ? "" : undefined}
       data-leaving={leaving}
       data-standalone={standalone ? "" : undefined}
@@ -287,10 +299,10 @@ export default function HomePage({
         <div className="home__chromeBg" />
         <div ref={pillarsRef}>
           <div className="home__pillars home__pillars--default" aria-hidden={mode !== "top"} inert={mode !== "top" ? "" : undefined}>
-            <MemoPillars collapsed={false} activeId={venture} onChange={setVenture} onAllClick={openSettings} />
+            <MemoPillars collapsed={false} theme={dark ? "dark" : "light"} activeId={venture} onChange={setVenture} onAllClick={openSettings} />
           </div>
           <div className="home__pillars home__pillars--compact" aria-hidden={mode !== "up"} inert={mode !== "up" ? "" : undefined}>
-            <MemoPillars collapsed activeId={venture} onChange={setVenture} onAllClick={openSettings} />
+            <MemoPillars collapsed theme={dark ? "dark" : "light"} activeId={venture} onChange={setVenture} onAllClick={openSettings} />
           </div>
         </div>
         {layout === "search" && <div className="home__headerBg" aria-hidden="true" />}
@@ -320,6 +332,8 @@ export default function HomePage({
       <SettingsSheet
         open={settingsOpen}
         onClose={closeSettings}
+        theme={theme}
+        onTheme={setTheme}
         weather={weather}
         onWeather={setWeather}
         category={category}

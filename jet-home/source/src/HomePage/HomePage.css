@@ -411,3 +411,49 @@
   pointer-events: none;
 }
 .home__searchBlock::before, .home__searchBlock::after { content: none; display: none; }
+
+/* =====================================================================
+   Theme = Dark (Figma 2810:7709) — search layout only.
+   Black page and status bar; dark Pillars on black; the white content sheet
+   is a container with 24px top corners that rides up with the Pillars rules
+   (top: under the Pillars · up: under the compact Pillars · down: right under
+   the status bar). The page scrolls INSIDE it, and the header forms inside it.
+   ===================================================================== */
+.home[data-layout="search"][data-theme="dark"] { background: #000; }
+
+/* the content sheet: same positions as the search block (--blk-y) */
+.home[data-layout="search"][data-theme="dark"] .home__card {
+  height: calc(100% - var(--safe-top));
+  transform: translate3d(0, var(--blk-y), 0);
+  transition: transform var(--t) var(--ease);
+}
+.home[data-layout="search"][data-theme="dark"] .home__scroller {
+  border-radius: 24px 24px 0 0;
+  clip-path: inset(0 round 24px 24px 0 0);       /* real clip, also for composited children */
+}
+.home[data-layout="search"][data-theme="dark"] .home__spacer { height: 136px; }   /* 8 + header 128 */
+.home[data-layout="search"][data-theme="dark"] .home__narrow.nbanner { padding: 8px 16px 0; }
+
+/* header: sits 8px into the sheet, on a white top piece with the same 24px corners;
+   collapsed, the piece shrinks to 8 + 64 and the content shows below it */
+.home[data-layout="search"][data-theme="dark"] .home__searchBlock { transform: translate3d(0, calc(var(--blk-y) + 8px), 0); }
+.home[data-layout="search"][data-theme="dark"] .home__headerBg {
+  height: 136px;
+  border-radius: 24px 24px 0 0;
+  transform: translate3d(0, var(--blk-y), 0);
+  clip-path: inset(0 0 calc(128px - var(--blk-h)) 0 round 24px 24px 0 0);
+  transition: transform var(--t) var(--ease), clip-path 360ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.home[data-layout="search"][data-theme="dark"] .home__chrome { height: calc(var(--safe-top) + 230px); }
+
+/* dark, scrolling up: compact Pillars right under the status bar — tiles end at 36,
+   leaving 8px above the sheet (which starts at 44) */
+.home[data-layout="search"][data-theme="dark"][data-mode="up"] .home__pillars--compact { transform: translate3d(0, 0, 0); }
+
+/* dark: the Pillars (and the active tile's glow) sit BEHIND the sheet; the header
+   pieces stay above it. The top bar must not form its own stacking context here. */
+.home[data-layout="search"][data-theme="dark"] .home__chrome { z-index: auto; transform: none; }
+.home[data-layout="search"][data-theme="dark"] .home__pillars { z-index: 1; }
+.home[data-layout="search"][data-theme="dark"] .home__card { z-index: 2; }
+.home[data-layout="search"][data-theme="dark"] .home__headerBg,
+.home[data-layout="search"][data-theme="dark"] .home__searchBlock { z-index: 3; }

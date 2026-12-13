@@ -8,6 +8,7 @@ import goldImg from "./assets/gold.webp";
 import supermarketImg from "./assets/supermarket.webp";
 import digikalaImg from "./assets/digikala.webp";
 import allImg from "./assets/all.webp";
+import allDarkImg from "./assets/all-dark.webp";
 
 /**
  * Each icon sits in a 32×32 slot. `w/h/x/y` reproduce the exact
@@ -49,6 +50,7 @@ export default function Pillars({
   onChange,
   onAllClick,
   collapsed,
+  theme = "light",
   collapseOnScroll = false,
   collapseOffset = 8,
   directionThreshold = 6,
@@ -123,7 +125,7 @@ export default function Pillars({
   return (
     <nav
       ref={navRef}
-      className={`pillars${isCollapsed ? " pillars--collapsed" : ""}${isHidden ? " pillars--hidden" : ""} ${className}`.trim()}
+      className={`pillars${theme === "dark" ? " pillars--dark" : ""}${isCollapsed ? " pillars--collapsed" : ""}${isHidden ? " pillars--hidden" : ""} ${className}`.trim()}
       aria-hidden={isHidden || undefined}
       aria-label="ventures"
       {...rest}
@@ -136,7 +138,7 @@ export default function Pillars({
           onClick={onAllClick}
         >
           <span className="pillars__icon" aria-hidden="true">
-            <img src={allImg} alt="" style={{ width: 32, height: 32, left: 0, top: 0 }} />
+            <img src={theme === "dark" ? allDarkImg : allImg} alt="" style={{ width: 32, height: 32, left: 0, top: 0 }} />
           </span>
         </button>
 

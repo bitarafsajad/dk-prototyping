@@ -163,3 +163,17 @@
   .pillars__item,
   .pillars__icon { transition: none; }
 }
+
+/* ---- Theme = Dark (Figma DK Pillar 1390:5668) ----
+   black bar, items white 24% + 1px white 24% inside stroke, white labels,
+   radius 12 (topPage) / 8 (scrollToTop), active #ED1944 with a #FF3355 glow (0 4 28) */
+.pillars--dark {
+  --pillars-surface: rgba(255, 255, 255, 0.24);
+  --pillars-border: rgba(255, 255, 255, 0.24);
+  --pillars-text: #ffffff;
+  --pillars-on-brand: #ffffff;
+  --pillars-radius: 12px;
+  background: #000;
+}
+.pillars--dark.pillars--collapsed { --pillars-radius: 8px; }
+.pillars--dark .pillars__item.is-active { box-shadow: 0 4px 28px 0 #ff3355; }

@@ -19,14 +19,14 @@ const HEAD = (title, desc) => `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${title}</title>
 <meta name="description" content="${desc}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<!-- "default": iOS places the app BELOW its own (white) status bar and gives it the full
+<!-- "black" (dark home is the default): iOS places the app BELOW its own solid status bar and gives it the full
      remaining height. "black-translucent" drew the page from the top of the screen but
      kept it one status-bar shorter, so the bottom of the screen (navigation labels)
      was never painted. -->
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="دیجی‌کالا جت">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">

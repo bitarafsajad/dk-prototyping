@@ -119,10 +119,22 @@ white cards in two rows that scroll together — 640 px in total, measured equal
 
 The previous versions are kept and selectable in Settings.
 
+### Dark home (default, Figma 2810:7709)
+
+Black page and status bar (`theme-color` #000, home-screen app status bar `black`), Pillars
+**Theme = Dark** (Figma 1390:5668: items white 24 % with a white 24 % inside stroke, white labels,
+radius 12 / 8 compact, active #ED1944 with a #FF3355 glow). The white content sheet has 24 px top
+corners and is clipped: the page scrolls inside it and the header forms inside it. The sheet follows
+the Pillars rules — top: under the Pillars · scrolling up: under the compact Pillars · scrolling
+down: right under the status bar. The previous (light) home is a switch in Settings.
+
 ### Settings (grid button in the Pillars)
 
 The first Pillar (the grid icon) opens a bottom sheet **تنظیمات** with:
 
+Plain rows, each a title and a switch:
+
+- **حالت تیره** — dark home (default on).
 - **سربرگ** — header: **جستجو در بالا** (new, default) or **آب‌وهوا** (previous weather header).
 - **پس‌زمینهٔ آب‌وهوا** — for the weather header: **بارانی** (rain) or **آفتابی** (sunny morning).
 - **نوع دسته‌بندی** — **ردیفی** (CategoryRow, new, default) or the previous **V1 / V2 / V3**.
