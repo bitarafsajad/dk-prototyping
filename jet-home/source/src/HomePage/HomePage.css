@@ -509,3 +509,11 @@
 .home[data-mode="up"] .home__pillars--compact {
   transition: transform var(--t) var(--ease), opacity 140ms ease-out;
 }
+
+/* ---- arriving at the top (search layout): the Pillars now start opening ~120px before
+   the top (see REVEAL in useScrollMode), on a quick, smooth rhythm — tiles grow, the
+   sheet moves down with them, and the icons fade/rise in one after another ---- */
+.home[data-layout="search"][data-mode="top"] {
+  --t: 420ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* quick but smooth: no slow start, soft landing */
+}

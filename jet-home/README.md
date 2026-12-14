@@ -324,3 +324,5 @@ Scrolling performance (fix for blinking / lag while scrolling):
 | Counter · Thumbnail · Price · Badge | Components | 0:1 · 6:2687 · 438:6121 · 43:494 |
 
 Files: `Home-Page` = `msNqpdoPG1kqVBpKNoMVt9`, `Components` = `cS9U9qcCJZGv2RdBE5iNUr`.
+
+- **Arriving at the top (search layout):** scrolling up, the full Pillars start opening within the last 120px (`REVEAL` in `useScrollMode`) instead of at scrollTop 0, on a quick 420ms rhythm; icons fade and rise in one after another.

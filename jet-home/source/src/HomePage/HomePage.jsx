@@ -43,6 +43,7 @@ function useScrollMode(ref, headerRef, { topOffset = 4, threshold = 6, layout = 
     // Header geometry from Figma: location row 76px, search field at 84 (56 tall),
     // compact header search at 8 → the field reaches it at scrollTop 76.
     const FIELD = 84, PARK = 8, MORPH = 60;
+    const REVEAL = 120;                                 // search layout: Pillars open from here up
     let isCollapsed = false;
     const paint = (y) => {
       if (!classic) {
@@ -71,6 +72,9 @@ function useScrollMode(ref, headerRef, { topOffset = 4, threshold = 6, layout = 
       if (y <= topOffset) { setMode("top"); last = y; return; }
       const dy = y - last;
       if (Math.abs(dy) < threshold) return;       // ignore jitter, keep the anchor
+      // search layout: heading back up, the full Pillars start opening (tiles grow,
+      // icons fade in) on the way — within the last REVEAL px — not at scrollTop 0
+      if (dy < 0 && !classic && y <= REVEAL) { setMode("top"); last = y; return; }
       setMode(dy > 0 ? "down" : "up");
       last = y;
     };
@@ -251,8 +255,14 @@ export default function HomePage({
   useEffect(() => {
     const color = dark ? "#000000" : "#ffffff";
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", color));
-    document.documentElement.style.background = color;
-    document.body.style.background = color;
+    // phones (touch): Safari's bottom toolbar is translucent and shows the page canvas
+    // behind it — keep the canvas black only at the top (status bar) and white below,
+    // so the bottom of the screen reads white under the BottomNavigation
+    const phone = window.matchMedia?.("(hover: none) and (pointer: coarse)").matches;
+    document.documentElement.style.background = dark && phone
+      ? "#fff linear-gradient(#000, #000) 0 0 / 100% 50% no-repeat"
+      : color;
+    document.body.style.background = dark && phone ? "transparent" : color;
   }, [dark]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const openSettings = useCallback(() => setSettingsOpen(true), []);
