@@ -48,7 +48,7 @@
   --ease: cubic-bezier(0.45, 0, 0.2, 1);           /* gentle start, eased landing: Pillars and content move as one */
   --chrome-h: calc(var(--safe-top) + 8px);         /* safe area only: 52 */
   --chrome-r: 0px;
-  --pillars-y: calc(-100% - var(--safe-top));      /* slides up, out of the frame */
+  --pillars-y: calc(-82px - var(--safe-top));      /* slides up, out of the frame */
   --card-y: calc(var(--safe-top) + 8px);           /* 52 */
   --card-r: 0px;
 }
@@ -120,10 +120,14 @@
 
 /* scrolling down: whichever layer is showing slides up out of the frame,
    solid while it moves, fading only at the very end */
+/* px only (layer height + safe area): Safari/WebKit does not interpolate a translate that
+   mixes % and px in calc(), so a "calc(-100% - safe-top)" end-point made the compact
+   Pillars snap in (no slide) when scrolling back up on iPhone */
 .home[data-mode="down"] .home__pillars {
-  transform: translate3d(0, calc(-100% - var(--safe-top)), 0);
+  transform: translate3d(0, calc(-82px - var(--safe-top)), 0);       /* default: 82 tall */
   transition: transform var(--t) var(--ease), opacity 240ms ease 480ms;
 }
+.home[data-mode="down"] .home__pillars--compact { transform: translate3d(0, calc(-44px - var(--safe-top)), 0); }   /* compact: 44 tall */
 .home[data-mode="down"][data-leaving="default"] .home__pillars--default,
 .home[data-mode="down"][data-leaving="compact"] .home__pillars--compact { opacity: 0; }
 .home[data-mode="down"][data-leaving="default"] .home__pillars--compact,
@@ -492,3 +496,16 @@
 
 /* compact header has 8px more bottom padding (64 → 72): its divider sits on the new bottom edge */
 .home__searchBlock .sh__divider { top: 71px; }
+
+/* ---- scrolling back up: the compact Pillars must visibly SLIDE IN from above (like they
+   slide out going down). The page curve (fast-out) did ~80% of the travel in the first
+   100ms while the layer was still fading in, so on iPhone it read as a plain pop-in.
+   "up" gets its own, softer rhythm — the sheet/card use the same --t/--ease, so they stay
+   in lockstep (8px gap held) — and the incoming layer is opaque almost at once. ---- */
+.home[data-mode="up"] {
+  --t: 600ms;
+  --ease: cubic-bezier(0.3, 0, 0.2, 1);     /* gentle start, eased landing — like the way out */
+}
+.home[data-mode="up"] .home__pillars--compact {
+  transition: transform var(--t) var(--ease), opacity 140ms ease-out;
+}
