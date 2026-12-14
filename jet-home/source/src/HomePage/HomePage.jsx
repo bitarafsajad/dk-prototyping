@@ -358,10 +358,9 @@ export default function HomePage({
         onLayout={setLayout}
       />
 
-      {/* iPhone Safari (iOS 26) tints its glass bars from an opaque, full-width, FIXED
-          element touching each screen edge: black strip at the top, white at the bottom */}
-      {dark && <div className="home__edge home__edge--top" aria-hidden="true" />}
-      {dark && <div className="home__edge home__edge--bottom" aria-hidden="true" />}
+      {/* iPhone Safari (iOS 26) tints its glass bottom toolbar from the opaque FIXED box it
+          hit-tests at the bottom edge: a white strip there → white band under the navigation */}
+      {dark && <div className="home__edge" aria-hidden="true" />}
 
       <BottomNavigation
         variant="simple"

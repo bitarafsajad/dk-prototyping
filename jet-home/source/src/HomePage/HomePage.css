@@ -518,13 +518,15 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* quick but smooth: no slow start, soft landing */
 }
 
-/* ---- iPhone Safari (iOS 26) toolbar tint. Safari colours its glass status bar and bottom
-   toolbar from a position:fixed element at each screen edge (≤ 3–4px away, ≥ 80% wide,
-   opaque background-color; pseudo-elements and translucent/blurred boxes are ignored),
-   else from the body colour (black here). Dark page: a black strip on the top edge keeps
-   the status bar black, a white strip on the bottom edge turns the band under the
-   BottomNavigation white. 12px tall, 8px of it off-screen → only 4px on screen, over
-   areas that are already black (top) / white (bottom navigation). iOS Safari only. ---- */
+/* ---- iPhone Safari (iOS 26) bottom-toolbar tint. Safari hit-tests points along the
+   bottom edge of the page and colours its glass toolbar with the background-color of the
+   opaque position:fixed box it finds there (≥ 80% wide, ≤ ~3px from the edge); otherwise it
+   falls back to the body colour (black on the dark page). The BottomNavigation bar is 90%
+   white (translucent) → ignored → black band. A white strip on the very bottom edge, ABOVE
+   the navigation and hit-testable (no pointer-events:none — hit-testing skips such boxes),
+   gives Safari a white to use. 8px visible, inside the navigation's white bottom padding.
+   No top strip: in a Safari tab the page starts below the status bar, so anything there
+   would sit on the sheet; the status bar keeps the black body colour. iOS Safari only. ---- */
 .home__edge { display: none; }
 @supports (-webkit-touch-callout: none) {
   @media (hover: none) and (pointer: coarse) {
@@ -533,11 +535,10 @@
       position: fixed;
       left: 0;
       right: 0;
-      min-height: 12px;
-      z-index: 6;               /* topmost at the edge, above the BottomNavigation (4) */
-      pointer-events: none;
+      bottom: -4px;
+      height: 12px;
+      background-color: #fff;
+      z-index: 6;               /* above the BottomNavigation (4): the box Safari hits first */
     }
-    .home__edge--top { top: -8px; background-color: #000; }
-    .home__edge--bottom { bottom: -8px; background-color: #fff; }
   }
 }
