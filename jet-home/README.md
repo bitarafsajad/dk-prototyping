@@ -326,3 +326,41 @@ Scrolling performance (fix for blinking / lag while scrolling):
 Files: `Home-Page` = `msNqpdoPG1kqVBpKNoMVt9`, `Components` = `cS9U9qcCJZGv2RdBE5iNUr`.
 
 - **Arriving at the top (search layout):** scrolling up, the full Pillars start opening within the last 120px (`REVEAL` in `useScrollMode`) instead of at scrollTop 0, on a quick 420ms rhythm; icons fade and rise in one after another.
+
+### Supermarket list page (Figma Vendor-Page 4068:14344)
+
+`src/VendorList` — black page, white sheet (32px top corners) under the status bar; sticky
+TopNavigation (SearchField «جستجوی فروشگاه» + 52px back button with arrow-right),
+ChipGroup (همه · سوپرمارکت · سوپر دیجی‌کالا · زنجیره‌ای; tap selects, scrolls sideways),
+SectionHeading «۴۲ فروشگاه» + «مرتب‌سازی», and full-width VendorCards (358 × 96, #F6F4F1,
+radius 16, 16px apart; the existing `VendorCard` with `className="vcard--list"`).
+
+Opening: tapping the «سوپرهای محل» category tile (`HomePage onCategorySelect`) goes to
+`#supermarkets`; the page is pushed in from the left (RTL push) over the home page, which stays
+mounted and keeps its scroll. The back button, the browser back gesture and a direct link all work.
+
+### Vendor page (store page)
+
+`src/VendorPage` — the standalone vendor page, ported onto this project's components.
+Tapping a store in the supermarket list opens `#supermarkets/<vendorId>` with that store's
+**logo and name**; the cover gradient is rebuilt from the logo (blurred 5 × 5 sample + 32 % overlay).
+
+- back layer: cover · logo (tap to try another image) + name + chevron + address · info card
+  (rating · delivery time · free delivery) with offers sliding automatically (1/3 → 3/3)
+- header: glass back button (inks black as the sheet passes it); when the sheet docks a white bar
+  drops in, the name/address rise in and a search pill appears
+- sheet: grabber + search with rotating placeholder, then the home page's `Carousel`s —
+  previous purchases, amazing (+ this store's deals and visual), nuts, and the remaining sections;
+  steppers and the product modal (`ProductModalHost`) work as on the home page
+- magnetic scroll: rests at 0 or docks the sheet at 276px, free after that
+- no Pillars on the list or vendor pages; back button / swipe-back pop one level (vendor → list → home)
+
+Store info per vendor (rating, review count, delivery time, delivery fee) is picked at random from
+fixed lists with a seeded generator, so each store keeps the same values and its card and page
+agree. Info-card states (Figma Components 1950:1410): paid fee «۵۵٬۰۰۰ ت»; free «رایگان» (lime);
+fast delivery ≤ 30 min (red + lightning); Plus free delivery (violet + Plus icon, `vendor.plus`).
+
+Tags per store: «زنجیره‌ای» only for the Digikala and Yaran Daryan stores; «n کوپن» with n = 1–3 for most stores (2 of 16 have none,
+no tag then) and the store page shows exactly n offers (2 → 6s loop with 1/2, 1 → no indicator,
+0 → info card without the offers row); third badge «تخفیف ویژه» or «کالابرگ».
+Without offers the info card is 64px shorter, so the sheet starts 16px under it (dock 212px instead of 276px).

@@ -155,7 +155,7 @@ const CompactHeader = memo(function CompactHeader({ headerRef, place, address, o
  *                  Safari: top only; home-screen app: top + bottom)
  */
 /** Everything inside the scrolling card — memoised so scroll-state changes never re-render it. */
-const PageContent = memo(function PageContent({ sections, place, address, onLocationClick, onSearchClick, weather, category, layout }) {
+const PageContent = memo(function PageContent({ sections, place, address, onLocationClick, onSearchClick, onCategorySelect, weather, category, layout }) {
   return (
     <div className="home__inner">
       {layout === "search" ? (
@@ -172,7 +172,7 @@ const PageContent = memo(function PageContent({ sections, place, address, onLoca
         background={WEATHER_BACKGROUNDS[weather] || WEATHER_BACKGROUNDS.rain}
       />
       )}
-      <Category variant={category} />
+      <Category variant={category} onSelect={onCategorySelect} />
       <Banner />
       {sections.map(({ id, ...s }) => <Carousel key={id} {...s} />)}
       <Vendor />
@@ -202,6 +202,7 @@ export default function HomePage({
   safeBottom,
   onLocationClick,
   onSearchClick,
+  onCategorySelect,                       // (item) category tile tapped — e.g. «سوپرهای محل»
   className = "",
   style,
 }) {
@@ -339,7 +340,7 @@ export default function HomePage({
           <CompactHeader headerRef={headerRef} place={place} address={address} onLocationClick={onLocationClick} onSearchClick={onSearchClick} />
         )}
         <div className="home__scroller" ref={scrollerRef}>
-          <PageContent sections={sections} place={place} address={address} onLocationClick={onLocationClick} onSearchClick={onSearchClick} weather={weather} category={category} layout={layout} />
+          <PageContent sections={sections} place={place} address={address} onLocationClick={onLocationClick} onSearchClick={onSearchClick} onCategorySelect={onCategorySelect} weather={weather} category={category} layout={layout} />
         </div>
       </div>
 

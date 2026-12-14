@@ -18,3 +18,5 @@ export { default as NarrowBanner } from "./NarrowBanner";
 export { default as Vendor, VendorCard, VENDORS } from "./Vendor";
 export { default as Aisle, AisleCard, AISLES } from "./Aisle";
 export { ProductModalHost, useProductModal, toModalProduct, createProductModal } from "./ProductModal";
+export { default as VendorList, VENDOR_LIST, VENDOR_CHIPS } from "./VendorList";
+export { default as VendorPage, VENDOR_DATA } from "./VendorPage";

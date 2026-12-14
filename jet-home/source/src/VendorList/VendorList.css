@@ -1,0 +1,233 @@
+/* VendorList — supermarket list page (Figma Vendor-Page 4068:14344) */
+.vlist {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  position: relative;
+  width: 100%;
+  max-width: 720px;                        /* same column as the home page */
+  height: 100%;
+  margin: 0 auto;
+  background: #000;                        /* surface/inverse: behind the status bar */
+  direction: rtl;
+  font-family: "Digikala", system-ui, sans-serif;
+  letter-spacing: 0;
+  color: #000;
+  overflow: hidden;
+}
+.vlist button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; font-family: inherit; }
+
+/* contentFrame: white, 32px top corners, right under the status bar; the page scrolls inside */
+.vlist__sheet {
+  position: absolute;
+  top: var(--safe-top);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 32px 32px 0 0;
+  overflow: hidden;
+  clip-path: inset(0 round 32px 32px 0 0);
+}
+.vlist__scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.vlist__scroller::-webkit-scrollbar { display: none; }
+/* top-of-content marker for the header line (visible ⇔ list at the very top) */
+.vlist__mark { display: block; height: 1px; margin-bottom: -1px; pointer-events: none; }
+
+/* ---------- TopNavigation: 8 (sheet) + headerFrame 8 · 16 · 12 → field at y16, 72 tall ---------- */
+.vlist__top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 12px;                 /* 8 sheet inset + 8 headerFrame top */
+  background: #fff;
+}
+/* scroll divider — same as the home header: full width, 1px #DAD7D3, fades in once scrolled */
+.vlist__top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: #dad7d3;
+  opacity: 0;
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+.vlist__top.is-scrolled::after { opacity: 1; }
+
+/* SearchField: 52 tall, #F5F5F5, 1px #D6D6D6 inside stroke, inner white glow (Action - Outline) */
+.vlist__field {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 52px;
+  border-radius: 999px;
+  background: #f5f5f5;
+  box-shadow: inset 0 0 0 1px #d6d6d6, inset 0 4px 8px 0 rgba(255, 255, 255, 0.7);
+}
+.vlist__fieldHit {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.vlist__fieldHit:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; }
+/* search icon: naked 44 button at the right (4px in) → icon 14px from the edge */
+.vlist__fieldIcon {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 24px;
+  height: 24px;
+  color: #999;
+  pointer-events: none;
+}
+.vlist__fieldIcon svg { display: block; width: 24px; height: 24px; }
+/* placeholder: right edge 4 + 44 + 4 = 52, Base/Medium 15 · #737373, fixed text (no ticker) */
+.vlist__placeholder {
+  position: absolute;
+  right: 52px;
+  top: 12px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 28px;
+  color: #737373;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.vlist__mic {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.vlist__mic svg { width: 24px; height: 24px; display: block; }
+.vlist__mic:focus-visible { outline: 2px solid #ed1944; outline-offset: -2px; }
+
+/* back: Button elevated large circle 52, arrow-right 24 */
+.vlist__back {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #f5f5f5;
+  box-shadow: inset 0 0 0 1px #d6d6d6, inset 0 4px 8px 0 rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.vlist__back:active { transform: scale(0.96); }
+.vlist__back:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; }
+.vlist__back svg { width: 24px; height: 24px; display: block; }
+
+/* ---------- ChipGroup: padding 8 · 16, gap 12, scrolls sideways ---------- */
+.vlist__chips {
+  display: flex;
+  gap: 12px;
+  padding: 8px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.vlist__chips::-webkit-scrollbar { display: none; }
+.vlist__chip {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  height: 44px;
+  min-width: 80px;
+  padding: 0 16px;                          /* chip 8 + textFrame 8 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #f5f5f5;
+  box-shadow: inset 0 0 0 1px #d6d6d6, inset 0 4px 8px 0 rgba(255, 255, 255, 0.7);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 24px;
+  color: #000;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow 160ms ease;
+}
+.vlist__chip.is-selected { box-shadow: inset 0 0 0 2px #000; }   /* border/selected 2px, no glow */
+.vlist__chip:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; }
+
+/* ---------- SectionHeading: 16 · 16 · 8, min-height 48 → 56 ---------- */
+.vlist__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 16px 16px 8px;
+  box-sizing: border-box;
+}
+.vlist__title {                             /* Prominent/Medium 19/30 */
+  margin: 0;
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 30px;
+  white-space: nowrap;
+}
+.vlist__sort {                              /* Button naked small: h32, px 6 · text px 6, icon 20 */
+  all: unset;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+  color: #000;
+  cursor: pointer;
+}
+.vlist__sort span { padding: 0 6px; }
+.vlist__sort svg { width: 20px; height: 20px; display: block; flex: none; }
+.vlist__sort:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; }
+
+/* ---------- VendorCards: full width (358 @ 390), 16px apart ---------- */
+.vlist__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 16px calc(24px + var(--safe-bottom));
+}
+.vcard.vcard--list {
+  width: auto;
+  height: 96px;
+  border-radius: 16px;
+  background: #f6f4f1;                      /* surface/terra - secondary */
+}

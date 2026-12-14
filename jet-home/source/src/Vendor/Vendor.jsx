@@ -20,12 +20,12 @@ export const VENDORS = [
 ];
 
 /** VendorCard — isCompact=False, hasBackground=True (Figma 1483:4073) · 288 × 96 */
-export function VendorCard({ vendor, onSelect }) {
+export function VendorCard({ vendor, onSelect, className = "" }) {
   const { name, logo, rate, fee, eta, tags = [] } = vendor;
   return (
     <a
       href={vendor.href || "#"}
-      className="vcard"
+      className={`vcard ${className}`.trim()}
       onClick={(e) => { if (!vendor.href) e.preventDefault(); onSelect?.(vendor); }}
       draggable={false}
     >
