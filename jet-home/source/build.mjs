@@ -27,7 +27,7 @@ const HEAD = (title, desc) => `<meta charset="utf-8">
      kept it one status-bar shorter, so the bottom of the screen (navigation labels)
      was never painted. -->
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="دیجی‌کالا جت">
+<meta name="apple-mobile-web-app-title" content="Digikala Supermarket">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}">
 <meta property="og:image" content="icons/og-image.png">
@@ -51,8 +51,8 @@ const common = {
 };
 
 const PAGES = [
-  { entry: "preview/home.jsx", html: "index.html", title: "دیجی‌کالا جت — خانه", desc: "Digikala Jet home page — pixel-perfect React implementation from Figma." },
-  { entry: "preview/main.jsx", html: "components.html", title: "Digikala Jet — components", desc: "Every component and state of the Digikala Jet home page kit." },
+  { entry: "preview/home.jsx", html: "index.html", title: "Digikala Supermarket", desc: "Digikala Supermarket home page — pixel-perfect React implementation from Figma." },
+  { entry: "preview/main.jsx", html: "components.html", title: "Digikala Supermarket — components", desc: "Every component and state of the Digikala Supermarket home page kit." },
 ];
 
 for (const p of PAGES) {

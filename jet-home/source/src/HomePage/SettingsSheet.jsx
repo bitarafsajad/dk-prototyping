@@ -37,6 +37,7 @@ const CATEGORIES = [
 export default function SettingsSheet({
   open, onClose,
   theme = "dark", onTheme,
+  grabber = true, onGrabber,
   layout = "search", onLayout,
   weather, onWeather,
   category, onCategory,
@@ -72,6 +73,13 @@ export default function SettingsSheet({
             checked={theme === "dark"}
             disabled={weatherHeader}
             onChange={(on) => onTheme?.(on ? "dark" : "light")}
+          />
+          <SwitchRow
+            label="Grabber"
+            hint={theme === "dark" && !weatherHeader ? "دستگیره‌ی بالای شیت" : "فقط در حالت تیره"}
+            checked={grabber}
+            disabled={theme !== "dark" || weatherHeader}
+            onChange={(on) => onGrabber?.(on)}
           />
         </section>
 

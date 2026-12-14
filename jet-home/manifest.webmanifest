@@ -1,7 +1,7 @@
 {
-  "name": "دیجی‌کالا جت",
-  "short_name": "Jet",
-  "description": "Digikala Jet home page — pixel-perfect React implementation from Figma.",
+  "name": "Digikala Supermarket",
+  "short_name": "Digikala Supermarket",
+  "description": "Digikala Supermarket home page — pixel-perfect React implementation from Figma.",
   "lang": "fa",
   "dir": "rtl",
   "start_url": "./",

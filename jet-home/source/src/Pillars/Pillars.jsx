@@ -142,7 +142,7 @@ export default function Pillars({
           </span>
         </button>
 
-        {items.map(({ id, title, icon, wide }) => {
+        {items.map(({ id, title, icon, wide }, i) => {
           const active = id === current;
           return (
             <button
@@ -152,6 +152,7 @@ export default function Pillars({
               role="tab"
               aria-selected={active}
               className={`pillars__item${wide ? " pillars__item--wide" : ""}${active ? " is-active" : ""}`}
+              style={{ "--i": i + 1 }}
               onClick={() => select(id)}
             >
               <span className="pillars__icon" aria-hidden="true">

@@ -245,6 +245,8 @@ export default function HomePage({
   // dark home (Figma 2810:7709) is the default; it applies to the search-first header
   const [theme, setTheme] = useState(() => load("jet.theme", "dark", ["dark", "light"]));
   const dark = theme === "dark" && layout === "search";
+  // grabber on top of the dark sheet (Figma 2817:7633) — on by default
+  const [grabber, setGrabber] = useState(() => load("jet.grabber", "on", ["on", "off"]) === "on");
   // browser chrome follows the page: black status bar / page behind in dark
   useEffect(() => {
     const color = dark ? "#000000" : "#ffffff";
@@ -261,8 +263,9 @@ export default function HomePage({
       localStorage.setItem("jet.category", category);
       localStorage.setItem("jet.topnav", layout);
       localStorage.setItem("jet.theme", theme);
+      localStorage.setItem("jet.grabber", grabber ? "on" : "off");
     } catch { /* private mode */ }
-  }, [weather, category, layout, theme]);
+  }, [weather, category, layout, theme, grabber]);
   // switching layouts starts from the top
   useEffect(() => { scrollerRef.current?.scrollTo({ top: 0 }); }, [layout]);
   // iOS home-screen apps report navigator.standalone (older iOS lacks display-mode)
@@ -288,6 +291,7 @@ export default function HomePage({
       data-mode={mode}
       data-layout={layout}
       data-theme={dark ? "dark" : "light"}
+      data-grabber={dark && grabber ? "" : undefined}
       data-collapsed={layout === "search" && collapsed ? "" : undefined}
       data-leaving={leaving}
       data-standalone={standalone ? "" : undefined}
@@ -298,14 +302,20 @@ export default function HomePage({
       <div className="home__chrome">
         <div className="home__chromeBg" />
         <div ref={pillarsRef}>
+          {/* while hidden it waits in the compact shape, so arriving at the top it grows
+              from the compact tiles and the icons appear with an animation (no jump) */}
           <div className="home__pillars home__pillars--default" aria-hidden={mode !== "top"} inert={mode !== "top" ? "" : undefined}>
-            <MemoPillars collapsed={false} theme={dark ? "dark" : "light"} activeId={venture} onChange={setVenture} onAllClick={openSettings} />
+            <MemoPillars collapsed={mode === "up" || (mode === "down" && leaving === "compact")} theme={dark ? "dark" : "light"} activeId={venture} onChange={setVenture} onAllClick={openSettings} />
           </div>
           <div className="home__pillars home__pillars--compact" aria-hidden={mode !== "up"} inert={mode !== "up" ? "" : undefined}>
             <MemoPillars collapsed theme={dark ? "dark" : "light"} activeId={venture} onChange={setVenture} onAllClick={openSettings} />
           </div>
         </div>
-        {layout === "search" && <div className="home__headerBg" aria-hidden="true" />}
+        {layout === "search" && (
+          <div className="home__headerBg" aria-hidden="true">
+            {dark && grabber && <span className="home__grabber" />}
+          </div>
+        )}
         {layout === "search" && (
           <div className="home__searchBlock">
             <SearchHeader
@@ -334,6 +344,8 @@ export default function HomePage({
         onClose={closeSettings}
         theme={theme}
         onTheme={setTheme}
+        grabber={grabber}
+        onGrabber={setGrabber}
         weather={weather}
         onWeather={setWeather}
         category={category}

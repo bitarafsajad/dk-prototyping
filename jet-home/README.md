@@ -1,6 +1,6 @@
-# Digikala Jet — Home page (Figma → React)
+# Digikala Supermarket — Home page (Figma → React)
 
-A pixel-perfect, production-style implementation of the **Digikala Jet home page** and the
+A pixel-perfect, production-style implementation of the **Digikala Supermarket home page** and the
 component kit it is built from, translated from the Figma design files into React + plain CSS.
 
 - **Live page:** `index.html` (GitHub Pages → `https://<user>.github.io/<repo>/jet-home/`)
@@ -195,6 +195,8 @@ Standalone mode is detected with `@media (display-mode: standalone)` **and**
 Everything is fluid up to **720 px**; wider screens centre a 720 px column. The Category block
 scales up (CSS `zoom`) to fill wide containers and never shrinks below the Figma size; banners stay
 within Figma's 328–360 px card limits.
+
+- **Grabber** (Figma 2817:7633): a 32×6 `#efeeeb` handle 8px under the dark sheet's top edge, 12px above the search field (field at 26 instead of 16). It fades out with the expanded header when the header collapses. Settings › Grabber (on by default, dark mode only) removes it and its 10px.
 
 ## Components
 

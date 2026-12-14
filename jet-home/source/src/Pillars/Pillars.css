@@ -177,3 +177,22 @@
 }
 .pillars--dark.pillars--collapsed { --pillars-radius: 8px; }
 .pillars--dark .pillars__item.is-active { box-shadow: 0 4px 28px 0 #ff3355; }
+
+/* ---- icons coming back (compact → default) ----
+   The tile grows first; each icon then rises out of the tile, scaling and fading in on a
+   soft ease-out, one tile after another (right → left). Going compact stays quick. */
+.pillars:not(.pillars--collapsed) .pillars__icon {
+  transition:
+    height var(--pillars-duration) var(--pillars-ease),
+    opacity calc(var(--pillars-duration) * 0.7) cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--pillars-duration) * 0.18 + var(--i, 0) * 28ms),
+    transform calc(var(--pillars-duration) * 1.1) cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--pillars-duration) * 0.12 + var(--i, 0) * 28ms);
+}
+.pillars--collapsed .pillars__icon {
+  transform: translate3d(0, 6px, 0) scale(0.6);
+  transition:
+    height var(--pillars-duration) var(--pillars-ease),
+    opacity 120ms ease,
+    transform var(--pillars-duration) var(--pillars-ease);
+}

@@ -400,7 +400,7 @@
 /* one real white sheet behind status bar + Pillars + search block (no pseudo layers):
    its bottom edge always sits on the block's bottom edge */
 .home[data-layout="search"] { --blk-h: 128px; }
-.home[data-layout="search"][data-collapsed] { --blk-h: 64px; }
+.home[data-layout="search"][data-collapsed] { --blk-h: 72px; }   /* compact header: 64 + 8px more bottom padding */
 .home__headerBg {
   position: absolute;
   left: 0; right: 0; top: 0;
@@ -428,20 +428,20 @@
   transition: transform var(--t) var(--ease);
 }
 .home[data-layout="search"][data-theme="dark"] .home__scroller {
-  border-radius: 24px 24px 0 0;
-  clip-path: inset(0 round 24px 24px 0 0);       /* real clip, also for composited children */
+  border-radius: 32px 32px 0 0;
+  clip-path: inset(0 round 32px 32px 0 0);       /* real clip, also for composited children */
 }
 .home[data-layout="search"][data-theme="dark"] .home__spacer { height: 136px; }   /* 8 + header 128 */
 .home[data-layout="search"][data-theme="dark"] .home__narrow.nbanner { padding: 8px 16px 0; }
 
-/* header: sits 8px into the sheet, on a white top piece with the same 24px corners;
+/* header: sits 8px into the sheet, on a white top piece with the same 32px corners;
    collapsed, the piece shrinks to 8 + 64 and the content shows below it */
 .home[data-layout="search"][data-theme="dark"] .home__searchBlock { transform: translate3d(0, calc(var(--blk-y) + 8px), 0); }
 .home[data-layout="search"][data-theme="dark"] .home__headerBg {
   height: 136px;
-  border-radius: 24px 24px 0 0;
+  border-radius: 32px 32px 0 0;
   transform: translate3d(0, var(--blk-y), 0);
-  clip-path: inset(0 0 calc(128px - var(--blk-h)) 0 round 24px 24px 0 0);
+  clip-path: inset(0 0 calc(128px - var(--blk-h)) 0 round 32px 32px 0 0);
   transition: transform var(--t) var(--ease), clip-path 360ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 .home[data-layout="search"][data-theme="dark"] .home__chrome { height: calc(var(--safe-top) + 230px); }
@@ -457,3 +457,38 @@
 .home[data-layout="search"][data-theme="dark"] .home__card { z-index: 2; }
 .home[data-layout="search"][data-theme="dark"] .home__headerBg,
 .home[data-layout="search"][data-theme="dark"] .home__searchBlock { z-index: 3; }
+
+/* dark sheet: 32px top corners (2810:7709) — also for the 1px white top stroke */
+.home[data-layout="search"][data-theme="dark"] .home__card::after { border-radius: 32px 32px 0 0; height: 40px; }
+
+/* ---- Grabber (Figma 2817:7633): 32×6 pill, 8px under the sheet's top edge, 12px above
+   the search field. Figma: headerFrame now starts at the sheet's edge with 8px top padding
+   (grabber 8–14, field at 26) instead of 8px down (field at 16) → the expanded header grows 10px. It belongs to the
+   expanded header: when the header collapses, it fades out and the compact header
+   keeps its 8 + 64 geometry. Settings › Grabber off removes it and the 10px. ---- */
+.home[data-layout="search"][data-theme="dark"] { --grab: 0px; --grab-now: 0px; }
+.home[data-layout="search"][data-theme="dark"][data-grabber] { --grab: 10px; --grab-now: 10px; }
+.home[data-layout="search"][data-theme="dark"][data-grabber][data-collapsed] { --grab-now: 0px; }
+.home[data-layout="search"][data-theme="dark"] .home__spacer { height: calc(136px + var(--grab)); }
+.home[data-layout="search"][data-theme="dark"] .home__searchBlock {
+  transform: translate3d(0, calc(var(--blk-y) + 8px + var(--grab-now)), 0);
+}
+.home[data-layout="search"][data-theme="dark"] .home__headerBg {
+  height: calc(136px + var(--grab));
+  clip-path: inset(0 0 calc(128px + var(--grab) - var(--blk-h) - var(--grab-now)) 0 round 32px 32px 0 0);
+}
+.home__grabber {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 32px;
+  height: 6px;
+  margin-left: -16px;
+  border-radius: 999px;
+  background: #efeeeb;                       /* surface/terra - tertiary */
+  transition: opacity 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.home[data-collapsed] .home__grabber { opacity: 0; }
+
+/* compact header has 8px more bottom padding (64 → 72): its divider sits on the new bottom edge */
+.home__searchBlock .sh__divider { top: 71px; }
