@@ -255,14 +255,8 @@ export default function HomePage({
   useEffect(() => {
     const color = dark ? "#000000" : "#ffffff";
     document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", color));
-    // phones (touch): Safari's bottom toolbar is translucent and shows the page canvas
-    // behind it — keep the canvas black only at the top (status bar) and white below,
-    // so the bottom of the screen reads white under the BottomNavigation
-    const phone = window.matchMedia?.("(hover: none) and (pointer: coarse)").matches;
-    document.documentElement.style.background = dark && phone
-      ? "#fff linear-gradient(#000, #000) 0 0 / 100% 50% no-repeat"
-      : color;
-    document.body.style.background = dark && phone ? "transparent" : color;
+    document.documentElement.style.background = color;
+    document.body.style.background = color;
   }, [dark]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const openSettings = useCallback(() => setSettingsOpen(true), []);
@@ -363,6 +357,11 @@ export default function HomePage({
         layout={layout}
         onLayout={setLayout}
       />
+
+      {/* iPhone Safari (iOS 26) tints its glass bars from an opaque, full-width, FIXED
+          element touching each screen edge: black strip at the top, white at the bottom */}
+      {dark && <div className="home__edge home__edge--top" aria-hidden="true" />}
+      {dark && <div className="home__edge home__edge--bottom" aria-hidden="true" />}
 
       <BottomNavigation
         variant="simple"

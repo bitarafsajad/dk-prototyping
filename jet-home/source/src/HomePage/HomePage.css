@@ -518,21 +518,26 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* quick but smooth: no slow start, soft landing */
 }
 
-/* ---- iPhone Safari (iOS 26): the glass toolbar under the page takes the colour of the
-   OPAQUE fixed box at the bottom edge. The BottomNavigation bar is 90 % white, so Safari
-   skipped it and used the black page → a black band under the bar. An opaque white layer
-   right behind the bar (same height, under it) makes that band white; the top stays black.
-   Phones only, dark only (light pages are white anyway). ---- */
-@media (hover: none) and (pointer: coarse) {
-  .home[data-theme="dark"]::after {
-    content: "";
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(64px + max(21px, calc(var(--safe-bottom) - 13px)));
-    background: #fff;
-    z-index: 3;                 /* above the sheet (2), below the BottomNavigation (4) */
-    pointer-events: none;
+/* ---- iPhone Safari (iOS 26) toolbar tint. Safari colours its glass status bar and bottom
+   toolbar from a position:fixed element at each screen edge (≤ 3–4px away, ≥ 80% wide,
+   opaque background-color; pseudo-elements and translucent/blurred boxes are ignored),
+   else from the body colour (black here). Dark page: a black strip on the top edge keeps
+   the status bar black, a white strip on the bottom edge turns the band under the
+   BottomNavigation white. 12px tall, 8px of it off-screen → only 4px on screen, over
+   areas that are already black (top) / white (bottom navigation). iOS Safari only. ---- */
+.home__edge { display: none; }
+@supports (-webkit-touch-callout: none) {
+  @media (hover: none) and (pointer: coarse) {
+    .home__edge {
+      display: block;
+      position: fixed;
+      left: 0;
+      right: 0;
+      min-height: 12px;
+      z-index: 6;               /* topmost at the edge, above the BottomNavigation (4) */
+      pointer-events: none;
+    }
+    .home__edge--top { top: -8px; background-color: #000; }
+    .home__edge--bottom { bottom: -8px; background-color: #fff; }
   }
 }
