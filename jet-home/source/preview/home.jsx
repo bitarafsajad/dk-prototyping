@@ -20,7 +20,6 @@ html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: non
   z-index: 10;
   transform: translate3d(-100%, 0, 0);
   transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
-  box-shadow: 0 0 32px rgba(0, 0, 0, 0.25);
 }
 .app[data-page="vendors"] .app-page--vendors,
 .app[data-page="vendor"] .app-page--vendors { transform: none; }
@@ -30,7 +29,6 @@ html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: non
   z-index: 20;
   transform: translate3d(-100%, 0, 0);
   transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
-  box-shadow: 0 0 32px rgba(0, 0, 0, 0.25);
 }
 .app[data-page="vendor"] .app-page--vendor { transform: none; }
 /* search: pushed over home the same way as the supermarket list */
@@ -38,7 +36,6 @@ html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: non
   z-index: 10;
   transform: translate3d(-100%, 0, 0);
   transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
-  box-shadow: 0 0 32px rgba(0, 0, 0, 0.25);
 }
 .app[data-page="search"] .app-page--search { transform: none; }
 .app[data-page="search"] .app-page--home { transform: translate3d(24%, 0, 0); }
