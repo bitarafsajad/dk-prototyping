@@ -17,9 +17,9 @@
 /* placeImage: inset 12px, FILL (cover) */
 .thumb__img {
   position: absolute;
-  inset: 12px;
-  width: calc(100% - 24px);
-  height: calc(100% - 24px);
+  inset: var(--thumb-inset, 12px);
+  width: calc(100% - 2 * var(--thumb-inset, 12px));
+  height: calc(100% - 2 * var(--thumb-inset, 12px));
   object-fit: cover;
   display: block;
   -webkit-user-drag: none;

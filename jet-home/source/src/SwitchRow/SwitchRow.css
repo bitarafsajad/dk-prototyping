@@ -1,0 +1,28 @@
+/* SwitchRow — title + switch */
+.swrow {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; padding: 6px 0; box-sizing: border-box;
+  border-bottom: 1px solid #f0f0f0; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  direction: rtl;
+  font-family: "Digikala", system-ui, sans-serif;
+}
+.swrow.is-disabled { cursor: default; }
+.swrow.is-disabled .swrow__label { color: #bdbdbd; }
+.swrow__text { display: flex; flex-direction: column; min-width: 0; }
+.swrow__label { font-weight: 500; font-size: 15px; line-height: 24px; color: #000; }
+.swrow__hint { font-weight: 400; font-size: 11px; line-height: 16px; color: #999; }
+.swrow__switch {
+  -webkit-appearance: none; appearance: none; margin: 0; flex: none;
+  position: relative; width: 51px; height: 31px; border-radius: 999px;
+  background: #e5e5ea; cursor: pointer; transition: background-color 200ms ease;
+}
+.swrow__switch::after {
+  content: ""; position: absolute; top: 2px; right: 2px; width: 27px; height: 27px; border-radius: 50%;
+  background: #fff; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16);
+  transition: transform 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.swrow__switch:checked { background: #ed1944; }
+.swrow__switch:checked::after { transform: translateX(-20px); }   /* RTL: on = knob to the left */
+.swrow__switch:disabled { opacity: 0.4; cursor: default; }
+.swrow__switch:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; }

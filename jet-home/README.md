@@ -205,7 +205,7 @@ within Figma's 328–360 px card limits.
 | **Pillars** | Default ↔ compact variants with animated height; active pill `#ED1944`; horizontal RTL scroll; keeps the active pill in view. |
 | **TopNavigation** | Two live backgrounds — rain (below) and **sunny morning** (sun glow, slow rays, flare, motes) — selectable at runtime. Live code-drawn rain sky (canvas): randomized cloud "conveyor belts" in 3 depth layers + rain streaks; Figma overlay gradient; glass search field (68 % white, 6 px backdrop blur, gradient 1 px inside stroke, inner + drop shadow); swappable `background` prop for other weather. |
 | **Category** | V1 (96×96), V2 (72×80, tilted art) and **V3** (64×80 pastel tiles + 136×80 wide "سوپر‌های محل" / "هایپر مارکت" tiles) with per-card image geometry from Figma; both rows in one scroller; scales to fill wide screens. The home page uses **V3**. |
-| **ProductModal** | Product details pop-up (Figma 2610:49650, components 1629:20382) — a line-by-line port of the `modal-pdp` prototype driven by real card data: tap a product **image** (not the Counter) → the **whole product card** becomes the modal (container transform: the card's box grows into the 342×513 modal while the card's content fades out and the modal's fades in, no reflow) (y = H − 85 − 40 − 513), with the section's products as an RTL carousel (peeking neighbours, swipe / arrows / indicator strip). Drag or scroll up → full screen (expanded, full description); pull down at the top → back to the modal, keep pulling → close; ✕ / Esc close. It always closes back into the card of the product being shown. Trackpad / wheel: one physical gesture = one step (the momentum tail can't trigger a second move). Title, image, price, previous price, discount badge and text badge are exactly the card's; descriptions are added per category (`ProductModal/descriptions.js`). |
+| **ProductModal** | Product details pop-up (Figma 2610:49650, components 1629:20382) — a line-by-line port of the `modal-pdp` prototype driven by real card data: tap a product **image** (not the Counter) → the **whole product card** becomes the modal (container transform: the card's box grows into the 342×513 modal while the card's content fades out and the modal's fades in, no reflow) (y = H − 85 − 40 − 513), with the section's products as an RTL carousel (peeking neighbours, swipe / arrows / indicator strip). Drag or scroll up → full screen (expanded, full description); pull down at the top → back to the modal, keep pulling → close; ✕ / Esc close. It always closes back into the card of the product being shown. Trackpad / wheel: one physical gesture = one step (the momentum tail can't trigger a second move); a new swipe made while the previous one's momentum is still fading is recognised by its deltas growing again, so quick repeated swipes each move one product. Title, image, price, previous price, discount badge and text badge are exactly the card's; descriptions are added per category (`ProductModal/descriptions.js`). |
 | **Aisle** | AisleGrid (Figma 1540:9091) at the end of the home: «دسته‌بندی‌های پرفروش», 3-column grid of AisleCards (fixed 114 px height, width fills the column, every gap 8 px) (#F5F5F5, 1px #EFEEEB inside, radius 24, art 56, label 11/16 Medium, max 2 lines) — 22 aisles, 1078 px at 390, measured equal to Figma. |
 | **Vendor** | ShopCarousel line=2 (Figma 1483:4073): #EFEEEB band, «فروشگاه‌های محبوب», two rows of 288×96 VendorCards (logo 44 r12, rating + star, delivery fee · time, tags) in one scroller — 290 px, measured equal to Figma. |
 | **NarrowBanner** | Banner / Narrow: one animated GIF (358×55, radius 16), fluid width with a fixed 358:55 ratio, optional link / tap handler. |
@@ -339,6 +339,16 @@ Opening: tapping the «سوپرهای محل» category tile (`HomePage onCatego
 `#supermarkets`; the page is pushed in from the left (RTL push) over the home page, which stays
 mounted and keeps its scroll. The back button, the browser back gesture and a direct link all work.
 
+Smooth slide on phones (`preview/home.jsx`):
+- the list is built while home sits idle, and a store page is built before it slides in, so a
+  slide never waits on a render (the first open used to stall, then jump a third of the way);
+- pages are not re-rendered on navigation (memoized), and each keeps its own GPU layer (`will-change`);
+- the page pushed back is dimmed by a 30 % black veil (same pixels as `brightness(0.7)`; opacity is
+  composited, the filter re-rendered the whole page every frame); the veil also takes the taps;
+- `inert` (boolean — Preact ignores `inert=""`) follows the page the app has *settled* on, 460 ms
+  later, so restyling a whole page never lands on a slide's first frame. A parked page pauses its
+  looping animations (ticker, nav, coupons) and the banner stops auto-sliding.
+
 ### Vendor page (store page)
 
 `src/VendorPage` — the standalone vendor page, ported onto this project's components.
@@ -364,3 +374,57 @@ Tags per store: «زنجیره‌ای» only for the Digikala and Yaran Daryan s
 no tag then) and the store page shows exactly n offers (2 → 6s loop with 1/2, 1 → no indicator,
 0 → info card without the offers row); third badge «تخفیف ویژه» or «کالابرگ».
 Without offers the info card is 64px shorter, so the sheet starts 16px under it (dock 212px instead of 276px).
+
+### Search page (Figma Search Page 865:45215)
+
+`src/SearchPage` — opened by the home search field (`#search`), pushed over home like the
+supermarket list, on the same frame (`PageSheet`: black status bar, white sheet with 32px corners,
+sticky TopNavigation with the back button and the search field). The states follow the Figma frames:
+
+| Frame | When | What shows |
+|---|---|---|
+| 01 landing | field empty, keyboard down | recent searches (small chips, **Chip - Pop**), «خریدهای قبلی», «دسته‌بندی‌های پرفروش» |
+| 02 landing + keyboard | field tapped (the page opens unfocused — no caret) | same as 01; the field shows a 2px black stroke while focused |
+| 03 is typing | text in the field | clear button instead of the mic; query chips under the field (**Chip - Pop**, new ones only); product suggestions (44 thumbnails), divider, store suggestions |
+| 04 word applied | Enter / a chip / a suggestion tapped | keyboard down, the word stays; tabs; results by store (VendorRow · featured band · compact) |
+
+- The field is a real input: on a phone the system keyboard is used (nothing is drawn). The
+  text is 15px but the input is laid out at 16px and scaled, so iOS doesn't zoom on focus.
+  The page opens with the field unfocused; tapping it focuses it (2px black stroke, as a
+  selected chip). Scrolling puts the keyboard away.
+- Results tabs (`TabBar`): the underline is one bar that slides to the chosen tab (320ms, iOS
+  sheet curve), and a tab out of view is scrolled into view.
+- Chip - Pop (Foundation 263:2): scale 0.1 → 1 on a spring (stiffness 560, damping 20, mass 0.7,
+  peak ×1.14) in 460ms, opacity in 120ms, each chip after a random 60–330ms; reduced motion →
+  fade only. CSS `linear()` easing, with a cubic-bezier overshoot where it isn't supported.
+  On opening, the pop waits until the page has slid in (animations are paused on an inert page).
+- The search is a demo (`searchData.js`): every query gets chips, suggestions and results —
+  matches first (titles of the products on the home and store pages), related items after,
+  stable per query. «پنیر» shows exactly the Figma results. Each opening starts fresh.
+
+### Building blocks (components made for the new pages)
+
+Every element made for the supermarket list, the vendor page, the settings sheet and the search page is its own
+component in `source/src/<Name>/` (JSX + CSS + index.js), exported from `source/src/index.js` and
+shown with its states in `components.html`. The pages are compositions of them.
+
+| Component | What it is | Used in |
+|---|---|---|
+| `SearchField`, `SearchTicker` | THE search field (live mode: 2px black stroke while focused) — the home page's (same surface, geometry, rotating suggestion); fixed `placeholder` or `suggestions`; `shadow` on/off (off in the list and search); optional real input (`inputId`); live mode (`value`, `onValueChange`, `onSubmit`, `onClear`): visible input + clear button | home (SearchHeader), list, vendor page, search |
+| `PageSheet` | frame of a pushed page: black page, white sheet (32px corners), sticky TopNavigation (back + `bar`, `below`), scroll line | list, search |
+| `TabBar` | text tabs with a 2px underline that slides between tabs, sideways scroll | search results |
+| `VendorRow` | a store above its products: logo 48 / 42 (`compact`), name, ★ rate · time · fee | search results |
+| `CircleButton` | round icon button — outline 52 (search-field surface) / glass 44 (on covers) | list (back), vendor header |
+| `ChipGroup`, `Chip` | 44 chips (or `size="small"` 32), 12 apart, sideways scroll or `wrap`; selected = 2px black stroke, or `selectable={false}` action chips; `pop` → Chip - Pop motion | list, search |
+| `ListHeading` | list title + small action («مرتب‌سازی» + chevron) | list |
+| `Grabber` | 32 × 6 sheet handle | vendor sheet, dark home sheet |
+| `SwitchRow` | settings row: title + hint + iOS switch (RTL) | settings |
+| `VendorHero` | cover tinted from the logo + logo + name + location | vendor page |
+| `VendorHeader` | header over the cover; `docked` → white bar, title, search pill | vendor page |
+| `VendorInfo` | rating · reviews · delivery time · fee (+ offers) | vendor page |
+| `DeliveryTimeBadge`, `DeliveryPriceBadge` | paid · free · fast (≤ 30 min) · Plus | VendorInfo |
+| `CouponSlider`, `Coupon`, `Indicator` | 1–3 offers sliding by themselves, n/total + dots | VendorInfo |
+| `Thumbnail` (`radius`, `inset`) · `Carousel` (`heading`, `cardWidth`) | existing components, extended: 44px thumbnail 12 · 6; a custom heading (VendorRow) and 128 cards in a promotion band | search |
+| `useLogoCover`, `coverFrom` | logo → cover gradient (blurred 5 × 5 sample) | VendorHero |
+| `shared/surface.css` | the action surface, defined once: `--action-bg` #F5F5F5, `--action-inset` (white inner shadow over the 1px #D6D6D6 border), `--action-drop` | search fields, back buttons, chips |
+| `icons` | shared icon paths (arrow, search, mic, star, chevrons, lightning, Plus…) | all of the above |

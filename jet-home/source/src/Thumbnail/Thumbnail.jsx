@@ -7,12 +7,15 @@ import "./Thumbnail.css";
  *  src, alt
  *  hasBackground  true  → white squircle + soft radial gray + 1px #EFEEEB inner stroke
  *                 false → white squircle only (used on white cards)
+ *  radius, inset  corner radius / image inset — 24 · 12 (Default 110, Medium 86);
+ *                 the 44px search-suggestion thumbnail is 12 · 6 (image 32)
  */
-export default function Thumbnail({ src, alt = "", hasBackground = true, className = "", style, children }) {
+export default function Thumbnail({ src, alt = "", hasBackground = true, radius = 24, inset = 12, className = "", style, children }) {
   const ref = useRef(null);
   const { w, h } = useSize(ref);
   const id = useId();
-  const d = squirclePath(w, h, 24, 0.6);
+  const d = squirclePath(w, h, radius, 0.6);
+  if (inset !== 12) style = { "--thumb-inset": `${inset}px`, ...style };
 
   return (
     <div ref={ref} className={`thumb ${className}`.trim()} style={style}>

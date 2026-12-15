@@ -1,3 +1,5 @@
+import { SearchTicker } from "../SearchField";
+import "../shared/surface.css";
 import "./SearchHeader.css";
 
 const SEARCH =
@@ -26,17 +28,12 @@ export default function SearchHeader({
   className = "",
   style,
 }) {
-  const list = [...suggestions, suggestions[0]];       // last = first → seamless loop
   return (
     <div className={`sh${collapsed ? " is-collapsed" : ""} ${className}`.trim()} style={style}>
       {/* SearchField → circle (one shape, width/height animate) */}
       <button type="button" className="sh__field" onClick={onSearchClick} aria-label="جستجو" />
       <div className="sh__placeholder" aria-hidden="true">
-        <span className="sh__ticker">
-          <span className="sh__track" style={{ "--n": suggestions.length }}>
-            {list.map((t, i) => <span key={i}>{t}</span>)}
-          </span>
-        </span>
+        <SearchTicker suggestions={suggestions} />
         <span>جستجوی</span>
       </div>
       <button type="button" className="sh__mic" onClick={onVoiceClick} aria-label="جستجوی صوتی" tabIndex={collapsed ? -1 : undefined}>

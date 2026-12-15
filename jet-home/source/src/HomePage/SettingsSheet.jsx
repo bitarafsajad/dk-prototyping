@@ -1,25 +1,6 @@
 import { useEffect, useRef } from "react";
+import SwitchRow from "../SwitchRow";
 import "./SettingsSheet.css";
-
-/** One settings row: title (+ optional hint) and an iOS-style switch. */
-function SwitchRow({ label, hint, checked, onChange, disabled }) {
-  return (
-    <label className={`set__row${disabled ? " is-disabled" : ""}`}>
-      <span className="set__rowText">
-        <span className="set__rowLabel">{label}</span>
-        {hint && <span className="set__rowHint">{hint}</span>}
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        className="set__switch"
-        checked={checked}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-    </label>
-  );
-}
 
 const CATEGORIES = [
   { id: "row", label: "دسته‌بندی ردیفی" },

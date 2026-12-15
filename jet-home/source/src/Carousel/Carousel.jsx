@@ -18,6 +18,8 @@ import "./Carousel.css";
  *  line         "single" | "double" (two rows that scroll together)
  *  isPriceOnly  hide titles (Figma's double variant shows price-only cards)
  *  onQuantityChange(q, product)
+ *  heading      a node shown instead of the SectionHeading (e.g. a VendorRow in search results)
+ *  cardWidth    ProductCard width (default 128; promotion 136)
  */
 const TOP = "M26 3.00031V2.00012C20 2.00012 19 0 13 0C7 0 6 2.00012 0 2.00012V3.00031H26Z";
 const BOTTOM = "M26 0V1.00019C20 1.00019 19 3.00031 13 3.00031C7 3.00031 6 1.00019 0 1.00019V0H26Z";
@@ -64,13 +66,15 @@ export default function Carousel({
   line = "single",
   isPriceOnly = false,
   onQuantityChange,
+  heading: customHeading,
+  cardWidth,
   className = "",
   style,
 }) {
   const promo = appearance === "promotion";
   const modal = useProductModal();
   const sectionRef = useRef(null);
-  const heading = (
+  const heading = customHeading !== undefined ? customHeading : (
     <SectionHeading
       title={title}
       description={description}
@@ -86,7 +90,7 @@ export default function Carousel({
       key={p.id ?? i}
       product={p}
       appearance={promo ? "whiteBackground" : "noBackground"}
-      width={promo ? 136 : 128}
+      width={cardWidth ?? (promo ? 136 : 128)}
       isPriceOnly={priceOnly}
       fill={promo}
       onOpen={modal ? (el) => modal.open(products, i, el, sectionRef.current) : undefined}

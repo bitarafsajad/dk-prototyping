@@ -1,0 +1,10 @@
+/* Action surface — defined once, from the home search field (Figma «Action - Outline / Elevated»):
+   #F5F5F5 fill, 1px #D6D6D6 inside border, and the 0 4 8 white 70% inner shadow painted OVER
+   that border. Used by SearchField / SearchHeader, CircleButton (outline), Chip, the docked
+   vendor-header buttons. Elevated adds the 0 4 16 black 10% drop shadow (search fields). */
+:root {
+  --action-bg: #f5f5f5;
+  --action-inset: inset 0 4px 8px rgba(255, 255, 255, 0.7), inset 0 0 0 1px #d6d6d6;
+  --action-drop: 0 4px 16px 0 rgba(0, 0, 0, 0.1);
+  --action-drop-none: 0 4px 16px 0 rgba(0, 0, 0, 0);
+}

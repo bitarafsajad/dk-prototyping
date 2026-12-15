@@ -1,0 +1,56 @@
+.cslider { --cs-red: #ed1944; display: flex; align-items: center; gap: 8px; padding: 4px 16px; box-sizing: border-box; direction: rtl; font-family: "Digikala", Tahoma, sans-serif; color: #000; }
+.cslider * { box-sizing: border-box; }
+/* offers: auto-slide, CSS only — 3s each; the last slide copies the 1st so the loop never jumps */
+.cslider__vp { flex: 1 0 0; min-width: 0; overflow: hidden; margin-inline-start: -2px; }
+.cslider__track { display: flex; width: 400%; animation: cs-3 9s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.cslider__slide, .cslider__clone { width: 25%; flex: none; display: flex; align-items: center; gap: 8px; padding-inline-start: 2px; min-width: 0; }
+.cslider__clone > .cslider__slide { padding-inline-start: 0; width: 100%; }
+@keyframes cs-3 { 0%, 26.7% { transform: translateX(0); } 33.3%, 60% { transform: translateX(25%); } 66.7%, 93.3% { transform: translateX(50%); } 100% { transform: translateX(75%); } }
+/* 1 offer: still · 2 offers: 6s loop */
+.cslider--1 .cslider__track { width: 100%; animation: none; }
+.cslider--1 .cslider__slide { width: 100%; }
+.cslider--2 .cslider__track { width: 300%; animation-name: cs-2; animation-duration: 6s; }
+.cslider--2 .cslider__slide, .cslider--2 .cslider__clone { width: 33.3333%; }
+.cslider--2 .cslider__clone > .cslider__slide { width: 100%; }
+@keyframes cs-2 { 0%, 40% { transform: translateX(0); } 50%, 90% { transform: translateX(33.3333%); } 100% { transform: translateX(66.6667%); } }
+
+.cslider__ic { position: relative; width: 40px; height: 40px; flex: none; }
+.cslider__ic img { display: block; }
+.cslider__ic img.art { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+.cslider__ic img.pic { position: absolute; left: 2px; top: 2px; width: 36px; height: 36px; object-fit: cover; }
+.cslider__ic svg { position: absolute; right: -1.5px; bottom: -1.5px; }
+.cslider__slide.is-locked .cslider__ic img { opacity: 0.56; }
+.cslider__slide.is-locked .cslider__ct b { color: #737373; }
+.cslider__slide.is-locked .cslider__ct small { color: #999; }
+.cslider__ct { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cslider__ct b, .cslider__ct small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cslider__ct b { font-weight: 700; font-size: 13px; line-height: 20px; }
+.cslider__ct small { font-weight: 400; font-size: 11px; line-height: 16px; color: #525252; }
+
+/* indicator: n/total + dots */
+.cindicator { min-width: 32px; height: 32px; padding: 0 4px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--cs-red, #ed1944); flex: none; font-family: "Digikala", Tahoma, sans-serif; }
+.cindicator__n { direction: ltr; unicode-bidi: isolate; display: flex; align-items: center; font-size: 13px; line-height: 12px; font-weight: 700; }
+.cindicator__n i { font-style: normal; font-weight: 200; font-size: 12px; }
+.cindicator__num { display: flex; }
+.cindicator__num b { font-size: 0; animation: 9s infinite step-end; }
+.cindicator__num b:nth-child(1) { animation-name: cs-n1; }
+.cindicator__num b:nth-child(2) { animation-name: cs-n2; }
+.cindicator__num b:nth-child(3) { animation-name: cs-n3; }
+@keyframes cs-n1 { 0% { font-size: 13px; } 30% { font-size: 0; } 96.7% { font-size: 13px; } }
+@keyframes cs-n2 { 0% { font-size: 0; } 30% { font-size: 13px; } 63.3% { font-size: 0; } }
+@keyframes cs-n3 { 0% { font-size: 0; } 63.3% { font-size: 13px; } 96.7% { font-size: 0; } }
+.cindicator__dots { display: flex; gap: 4px; align-items: center; padding: 2px 0; direction: ltr; }
+.cindicator__dots span { width: 4px; height: 4px; border-radius: 999px; background: rgb(0 0 0 / 0.16); animation: cs-dot 9s infinite; }
+.cindicator__dots span:nth-child(2) { animation-delay: -6s; }
+.cindicator__dots span:nth-child(3) { animation-delay: -3s; }
+@keyframes cs-dot { 0%, 26.7% { width: 6px; height: 6px; background: var(--cs-red, #ed1944); } 33.3%, 93.3% { width: 4px; height: 4px; background: rgb(0 0 0 / 0.16); } 100% { width: 6px; height: 6px; background: var(--cs-red, #ed1944); } }
+/* 2 offers: 6s, two numbers / dots */
+.cslider--2 .cindicator__num b { animation-duration: 6s; }
+.cslider--2 .cindicator__num b:nth-child(1) { animation-name: cs-m1; }
+.cslider--2 .cindicator__num b:nth-child(2) { animation-name: cs-m2; }
+@keyframes cs-m1 { 0% { font-size: 13px; } 45% { font-size: 0; } 95% { font-size: 13px; } }
+@keyframes cs-m2 { 0% { font-size: 0; } 45% { font-size: 13px; } 95% { font-size: 0; } }
+.cslider--2 .cindicator__dots span { animation-name: cs-dot2; animation-duration: 6s; }
+.cslider--2 .cindicator__dots span:nth-child(2) { animation-delay: -3s; }
+@keyframes cs-dot2 { 0%, 40% { width: 6px; height: 6px; background: var(--cs-red, #ed1944); } 50%, 90% { width: 4px; height: 4px; background: rgb(0 0 0 / 0.16); } 100% { width: 6px; height: 6px; background: var(--cs-red, #ed1944); } }
+@media (prefers-reduced-motion: reduce) { .cslider__track, .cindicator__num b, .cindicator__dots span { animation: none !important; } .cindicator__num b:nth-child(1) { font-size: 13px; } }

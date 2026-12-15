@@ -1,1 +1,1 @@
-export { default, VendorCard, VENDORS } from "./Vendor";
+export { default, VendorCard, VendorRow, VENDORS } from "./Vendor";

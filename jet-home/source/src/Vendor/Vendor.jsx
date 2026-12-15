@@ -54,6 +54,37 @@ export function VendorCard({ vendor, onSelect, className = "" }) {
 }
 
 /**
+ * VendorRow — a store above its products (search results; Figma VendorRow / VendorCard, 865:43850 / 865:43868).
+ *  [logo 48 r12] [title 15/24 Bold, ellipsis · 8 · ★ rate · eta · fee 11/16]  padding 16 · 16 · 8, gap 12
+ *  compact → logo 42, title 13/20 Bold, 6 apart
+ */
+export function VendorRow({ vendor, compact = false, onSelect, className = "" }) {
+  const { name, logo, rate, fee, eta } = vendor;
+  const Tag = onSelect ? "button" : "div";
+  return (
+    <Tag
+      {...(onSelect ? { type: "button", onClick: () => onSelect(vendor) } : null)}
+      className={`vrow${compact ? " vrow--compact" : ""} ${className}`.trim()}
+    >
+      <img className="vrow__logo" src={logo} alt="" width={compact ? 42 : 48} height={compact ? 42 : 48} draggable={false} decoding="async" />
+      <span className="vrow__text">
+        <span className="vrow__title">{name}</span>
+        <span className="vrow__desc">
+          <span className="vrow__rate" aria-label={`امتیاز ${fa(rate)}`}>
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d={STAR} fill="#F4B82D" fillRule="evenodd" /></svg>
+            <span>{fa(rate)}</span>
+          </span>
+          <span className="vcard__dot" aria-hidden="true" />
+          <span className="vcard__meta">{eta}</span>
+          <span className="vcard__dot" aria-hidden="true" />
+          <span className="vcard__meta">{fee === "رایگان" ? "ارسال رایگان" : `ارسال ${fee}ت`}</span>
+        </span>
+      </span>
+    </Tag>
+  );
+}
+
+/**
  * Vendor section — ShopCarousel line=2 (Figma 1483:4073; home 2469:2446).
  * #EFEEEB band, SectionHeading «فروشگاه‌های محبوب», two rows of VendorCards in
  * ONE horizontal scroller (both rows move together).

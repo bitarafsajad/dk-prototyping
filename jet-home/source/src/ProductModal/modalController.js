@@ -531,25 +531,35 @@ export function createProductModal(device) {
 
   /* ---------- wheel / trackpad ----------
      One physical gesture = one step. A trackpad swipe sends a long stream of wheel
-     events (finger + momentum); the stream counts as ONE gesture until it has been
-     quiet for 220 ms, so the momentum tail can never trigger a second step. */
-  let wheelAcc = 0, wheelX = 0, lastWheel = 0, wheelUsed = false;
+     events (finger + momentum); the momentum tail must never trigger a second step.
+     A new gesture starts after 220 ms of quiet — OR when the deltas grow again while the
+     tail is still fading: macOS momentum lasts well over a second, and a second swipe made
+     during it used to be swallowed as part of the first (after a swipe or two the trackpad
+     seemed dead until you waited). The tail only ever shrinks; a new swipe ramps up. */
+  let wheelAcc = 0, wheelX = 0, lastWheel = 0, wheelUsed = false, usedAt = 0, prevAbs = 0, rising = 0;
   const WHEEL_GAP = 220;
+  const newGesture = () => { wheelUsed = false; wheelAcc = 0; wheelX = 0; rising = 0; };
   modal.addEventListener("wheel", (e) => {
     if (state === "closed" || state === "closing") return;
     const now = performance.now();
-    if (now - lastWheel > WHEEL_GAP) { wheelUsed = false; wheelAcc = 0; wheelX = 0; }   // a new gesture
+    const abs = Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY));
+    if (now - lastWheel > WHEEL_GAP) newGesture();                  // quiet → a new gesture
+    else if (wheelUsed) {
+      rising = abs > prevAbs + 1 && abs >= 4 ? rising + 1 : 0;      // growing again → a new swipe
+      if (rising >= 2 && now - usedAt > 120) newGesture();
+    }
+    prevAbs = abs;
     lastWheel = now;
     if (state === "card") {
       e.preventDefault();
       if (wheelUsed) return;                                  // this gesture already moved once
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
         wheelX += e.deltaX;
-        if (Math.abs(wheelX) > 50) { wheelUsed = true; goTo(Math.round(pos) + (wheelX < 0 ? 1 : -1)); }
+        if (Math.abs(wheelX) > 50) { wheelUsed = true; usedAt = now; goTo(Math.round(pos) + (wheelX < 0 ? 1 : -1)); }
       } else {
         wheelAcc += e.deltaY;
-        if (wheelAcc < -30) { wheelUsed = true; close(); }
-        else if (wheelAcc > 30) { wheelUsed = true; expand(); }
+        if (wheelAcc < -30) { wheelUsed = true; usedAt = now; close(); }
+        else if (wheelAcc > 30) { wheelUsed = true; usedAt = now; expand(); }
       }
     } else if (state === "expanded") {
       const sc = activeScroll();
@@ -557,7 +567,7 @@ export function createProductModal(device) {
       if (sc.scrollTop > 0.5 || e.deltaY >= 0) { wheelAcc = 0; return; }
       // at the top and still scrolling up: the same gesture returns to the modal (once)
       wheelAcc += e.deltaY;
-      if (wheelAcc < -12) { wheelUsed = true; collapse(); }
+      if (wheelAcc < -12) { wheelUsed = true; usedAt = now; collapse(); }
     }
   }, { passive: false });
 

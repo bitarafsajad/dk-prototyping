@@ -117,7 +117,8 @@ export default function Banner({
   const visibleRef = useRef(true);
   useEffect(() => {
     if (n < 2 || !(interval > 0) || dragging) return;
-    const id = setInterval(() => { if (visibleRef.current && !document.hidden) go(1); }, interval);
+    // also paused while its page is pushed back (hidden / inert), e.g. under the supermarket list
+    const id = setInterval(() => { if (visibleRef.current && !document.hidden && !viewportRef.current?.closest('[inert], [aria-hidden="true"]')) go(1); }, interval);
     return () => clearInterval(id);
   }, [n, interval, dragging, go, cur]);
   useEffect(() => {

@@ -11,6 +11,7 @@ import Carousel, { SECTIONS } from "../Carousel";
 import BottomNavigation from "../BottomNavigation";
 import { WEATHER_BACKGROUNDS, SearchHeader } from "../TopNavigation";
 import SettingsSheet from "./SettingsSheet";
+import Grabber from "../Grabber";
 import "./HomePage.css";
 
 const CHEVRON =
@@ -318,7 +319,7 @@ export default function HomePage({
         </div>
         {layout === "search" && (
           <div className="home__headerBg" aria-hidden="true">
-            {dark && grabber && <span className="home__grabber" />}
+            {dark && grabber && <Grabber className="home__grabber" />}
           </div>
         )}
         {layout === "search" && (

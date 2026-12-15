@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Counter, Thumbnail, Price, DiscountBadge, TextBadge, ProductCard, BottomNavigation, Carousel, SECTIONS, Category, Banner, Pillars, TopNavigation, SearchHeader, CategoryRow, NarrowBanner, Vendor, DEFAULT_TABS, Aisle } from "../src";
+import { Counter, Thumbnail, Price, DiscountBadge, TextBadge, ProductCard, BottomNavigation, Carousel, SECTIONS, Category, Banner, Pillars, TopNavigation, SearchHeader, CategoryRow, NarrowBanner, Vendor, DEFAULT_TABS, Aisle,
+  SearchField, CircleButton, ChipGroup, ListHeading, Grabber, SwitchRow, VendorHero, VendorHeader, VendorInfo, CouponSlider, DeliveryTimeBadge, DeliveryPriceBadge,
+  VENDOR_COUPONS, VENDOR_LIST, VENDOR_CHIPS, VendorCard, VendorRow, TabBar, RECENT_SEARCHES, SEARCH_TABS, icons } from "../src";
 import sunscreen from "../src/assets/product-sunscreen.webp";
 import shampoo from "../src/assets/product-shampoo.webp";
 import cereal from "../src/assets/product-cereal.webp";
@@ -64,9 +66,122 @@ function Phone({ variant }) {
   );
 }
 
+
+function SearchBlocks({ dk, yd }) {
+  const [q, setQ] = useState("");
+  const [pop, setPop] = useState(0);
+  return (
+    <div className="pv-home">
+      <div style={{ padding: 16 }}>
+        <SearchField shadow={false} suggestions={["شیر کم‌چرب", "پنیر", "تن‌ماهی", "روغن سرخ‌کردنی", "بستنی"]} inputId="pv-live"
+          value={q} onValueChange={setQ} onClear={() => setQ("")} onSubmit={() => {}} />
+      </div>
+      <div style={{ display: "flex", alignItems: "flex-start" }}>
+        <ChipGroup key={pop} className="pv-recent" items={RECENT_SEARCHES.map((t) => ({ id: t, title: t }))} size="small" wrap selectable={false} pop label="جستجوهای اخیر" />
+        <button type="button" onClick={() => setPop((n) => n + 1)} style={{ margin: 16, font: "inherit" }}>↻</button>
+      </div>
+      <TabBar items={SEARCH_TABS} label="دسته‌بندی نتایج" />
+      <VendorRow vendor={dk} />
+      <VendorRow vendor={yd} compact />
+    </div>
+  );
+}
+
+/* ---------- new building blocks: supermarket list · vendor page · settings ---------- */
+function NewBlocks() {
+  const [sw, setSw] = useState({ a: true, b: false });
+  const dk = VENDOR_LIST.find((v) => /دیجی/.test(v.store)) || VENDOR_LIST[0];
+  const yd = VENDOR_LIST.find((v) => /یاران/.test(v.store)) || VENDOR_LIST[1];
+  return (
+    <>
+      <section className="pv-section">
+        <h2>SearchField — the home search field: fixed placeholder, shadow off · rotating suggestion, shadow on (real input)</h2>
+        <div className="pv-home" style={{ padding: 16, display: "grid", gap: 16 }}>
+          <SearchField placeholder="جستجوی فروشگاه" shadow={false} onClick={() => {}} />
+          <SearchField suggestions={["شیر کم‌چرب", "پنیر", "تن‌ماهی", "روغن سرخ‌کردنی", "بستنی"]} inputId="pv-q" />
+        </div>
+      </section>
+      <section className="pv-section">
+        <h2>CircleButton — outline 52 (search-field surface) · glass 44 (on a cover)</h2>
+        <div className="pv-row">
+          <Cell label="outline"><CircleButton variant="outline" label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.ARROW} fill="#000" /></svg></CircleButton></Cell>
+          <Cell label="glass">
+            <div style={{ background: "#6b3a5a", padding: 12, borderRadius: 16, display: "flex", gap: 12 }}>
+              <CircleButton variant="glass" label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.ARROW} fill="currentColor" /></svg></CircleButton>
+              <CircleButton variant="glass" label="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons.SEARCH} fill="currentColor" /></svg></CircleButton>
+            </div>
+          </Cell>
+        </div>
+      </section>
+      <section className="pv-section">
+        <h2>ChipGroup · ListHeading · VendorCard (list)</h2>
+        <div className="pv-home">
+          <ChipGroup items={VENDOR_CHIPS} label="نوع فروشگاه" />
+          <ListHeading title="۱۶ فروشگاه" actionLabel="مرتب‌سازی" />
+          <div style={{ display: "grid", gap: 16, padding: "0 16px 16px" }}>
+            <VendorCard vendor={dk} className="vcard--list" />
+            <VendorCard vendor={yd} className="vcard--list" />
+          </div>
+        </div>
+      </section>
+      <section className="pv-section">
+        <h2>VendorInfo — paid · free · fast · Plus · 0 / 1 / 2 / 3 offers</h2>
+        <p className="pv-note">Fast = delivery ≤ 30 min. Plus = free delivery for Plus members. Without offers the card is 64px shorter.</p>
+        <div className="pv-home" style={{ background: "#7a5a64", padding: 16, display: "grid", gap: 16 }}>
+          <VendorInfo rate={4.8} reviews="۸۶۶" eta="۶۰ دقیقه" fee="۴۶٬۰۰۰" coupons={[]} />
+          <VendorInfo rate={4.3} reviews="۲۵۰۰+" eta="۴۵ دقیقه" fee="رایگان" coupons={VENDOR_COUPONS.slice(0, 1)} />
+          <VendorInfo rate={4.6} reviews="۱۰۰۰+" eta="۲۵ دقیقه" fee="۵۵٬۰۰۰" coupons={VENDOR_COUPONS.slice(0, 2)} />
+          <VendorInfo rate={4.2} reviews="۱۱۶" eta="۴۰ دقیقه" fee="رایگان" plus coupons={VENDOR_COUPONS} />
+        </div>
+      </section>
+      <section className="pv-section">
+        <h2>DeliveryTimeBadge · DeliveryPriceBadge · CouponSlider</h2>
+        <div className="pv-row">
+          <Cell label="time"><DeliveryTimeBadge eta="۴۵ دقیقه" /></Cell>
+          <Cell label="time · fast"><DeliveryTimeBadge eta="۲۵ دقیقه" fast /></Cell>
+          <Cell label="fee"><DeliveryPriceBadge fee="۵۵٬۰۰۰ ت" /></Cell>
+          <Cell label="fee · free"><DeliveryPriceBadge fee="رایگان" free /></Cell>
+          <Cell label="fee · Plus"><DeliveryPriceBadge fee="رایگان" free plus /></Cell>
+        </div>
+        <div className="pv-home" style={{ marginTop: 12, padding: "8px 0" }}><CouponSlider coupons={VENDOR_COUPONS} /></div>
+      </section>
+      <section className="pv-section">
+        <h2>VendorHero + VendorHeader — cover from the logo · docked header</h2>
+        <div className="pv-row" style={{ justifyContent: "center" }}>
+          {[dk, yd].map((v) => (
+            <div key={v.id} style={{ position: "relative", width: 390, height: 300, overflow: "hidden", borderRadius: 32, background: "#000", containerType: "inline-size" }}>
+              <VendorHero name={v.store} address={v.area} logo={v.logo} />
+              <VendorHeader name={v.store} address={v.area} />
+            </div>
+          ))}
+          <Cell label="VendorHeader · docked (sheet at the top)">
+            <div style={{ position: "relative", width: 390, height: 76, overflow: "hidden", borderRadius: "32px 32px 0 0", background: "#fff" }}>
+              <VendorHeader name={yd.store} address={yd.area} docked />
+            </div>
+          </Cell>
+        </div>
+      </section>
+      <section className="pv-section">
+        <h2>Search page blocks — SearchField (live: type, clear) · small chips with Chip - Pop (tap ↻) · TabBar · VendorRow (row · compact)</h2>
+        <SearchBlocks dk={dk} yd={yd} />
+      </section>
+      <section className="pv-section">
+        <h2>Grabber · SwitchRow</h2>
+        <div className="pv-home" style={{ padding: 16 }}>
+          <div style={{ display: "flex", justifyContent: "center", paddingBottom: 12 }}><Grabber /></div>
+          <SwitchRow label="حالت تیره" hint="پس‌زمینه‌ی مشکی و شیت سفید" checked={sw.a} onChange={(a) => setSw({ ...sw, a })} />
+          <SwitchRow label="Grabber" checked={sw.b} onChange={(b) => setSw({ ...sw, b })} />
+          <SwitchRow label="غیرفعال" hint="فقط در حالت تیره" checked={false} disabled />
+        </div>
+      </section>
+    </>
+  );
+}
+
 function App() {
   return (
     <div className="pv">
+      <NewBlocks />
       <section className="pv-section">
         <h2>TopNavigation — homePage ⇄ homePageScroll</h2>
         <p className="pv-note">Expanded and collapsed states of the new search-first header.</p>

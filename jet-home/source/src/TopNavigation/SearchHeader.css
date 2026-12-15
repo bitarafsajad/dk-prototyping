@@ -24,14 +24,14 @@
   width: calc(100cqw - 32px);
   height: 52px;
   border-radius: 999px;
-  background: #f5f5f5;
-  /* Action - Elevated: drop X0 Y4 Blur16 #000 10% + inner X0 Y4 Blur8 #fff 70%, 1px #d6d6d6 border */
-  box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.1), inset 0 4px 8px rgba(255, 255, 255, 0.7), inset 0 0 0 1px #d6d6d6;
+  /* the shared action surface (shared/surface.css) + Elevated drop shadow — same as SearchField */
+  background: var(--action-bg);
+  box-shadow: var(--action-drop), var(--action-inset);
   cursor: pointer;
   transition: width var(--sh-d) var(--sh-ease), height var(--sh-d) var(--sh-ease), transform var(--sh-d) var(--sh-ease), box-shadow var(--sh-d) var(--sh-ease);
 }
 /* collapsed ghost circle has no drop shadow — it fades out with the shrink */
-.is-collapsed .sh__field { width: 64px; height: 44px; transform: translateY(2px); box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0), inset 0 4px 8px rgba(255, 255, 255, 0.7), inset 0 0 0 1px #d6d6d6; }   /* 64×44 at y10 */
+.is-collapsed .sh__field { width: 64px; height: 44px; transform: translateY(2px); box-shadow: var(--action-drop-none), var(--action-inset); }   /* 64×44 at y10 */
 .sh__field:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; }
 
 /* placeholder: right edge 16 + 4 + 44 + 4 = 68, text 15/28 Medium tertiary */
@@ -57,26 +57,7 @@
   transform: translateX(calc(96px - 100cqw));
   transition: transform var(--sh-d) var(--sh-ease), opacity 80ms linear;
 }
-.sh__ticker { position: relative; width: 99px; height: 18px; overflow: hidden; direction: rtl; }
-.sh__track {
-  position: absolute; right: 0; top: -6px; width: 99px;
-  display: flex; flex-direction: column; gap: 8px; text-align: right;
-  animation: sh-ticker 10250ms infinite;
-}
-.sh__track span { display: block; height: 28px; line-height: 28px; }
-@keyframes sh-ticker {
-  0%       { transform: translate3d(0,0,0);      animation-timing-function: linear; }
-  7.8049%  { transform: translate3d(0,0,0);      animation-timing-function: cubic-bezier(.22,1,.36,1); }
-  20%      { transform: translate3d(0,-36px,0);  animation-timing-function: linear; }
-  27.8049% { transform: translate3d(0,-36px,0);  animation-timing-function: cubic-bezier(.22,1,.36,1); }
-  40%      { transform: translate3d(0,-72px,0);  animation-timing-function: linear; }
-  47.8049% { transform: translate3d(0,-72px,0);  animation-timing-function: cubic-bezier(.22,1,.36,1); }
-  60%      { transform: translate3d(0,-108px,0); animation-timing-function: linear; }
-  67.8049% { transform: translate3d(0,-108px,0); animation-timing-function: cubic-bezier(.22,1,.36,1); }
-  80%      { transform: translate3d(0,-144px,0); animation-timing-function: linear; }
-  87.8049% { transform: translate3d(0,-144px,0); animation-timing-function: cubic-bezier(.22,1,.36,1); }
-  100%     { transform: translate3d(0,-180px,0); }
-}
+/* the rotating suggestion is SearchTicker (SearchField.css) */
 
 /* mic: Button naked medium circle at field x4 → left 20, top 12 */
 .sh__mic {
@@ -164,5 +145,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sh { --sh-d: 1ms; }
-  .sh__track { animation: none; }
 }

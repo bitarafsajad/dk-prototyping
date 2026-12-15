@@ -1,0 +1,84 @@
+/* SearchField — the home search field (same surface, geometry and ticker as SearchHeader) */
+.sfield {
+  position: relative; box-sizing: border-box;
+  width: 100%; height: 52px; border-radius: 999px;
+  background: var(--action-bg);
+  box-shadow: var(--action-drop), var(--action-inset);
+  direction: rtl; font-family: "Digikala", system-ui, sans-serif; letter-spacing: 0;
+}
+/* shadow={false}: the same surface without the drop shadow */
+.sfield--flat { box-shadow: var(--action-inset); }
+.sfield__hit { all: unset; position: absolute; inset: 0; border-radius: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sfield__hit:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; }
+.sfield__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; opacity: 0; cursor: text; font-size: 16px; }
+/* placeholder: right edge 4 + 44 + 4 = 52, text 15/28 Medium #737373 */
+.sfield__ph {
+  position: absolute; right: 52px; top: 12px; height: 28px;
+  display: flex; align-items: center; gap: 4px;
+  font-weight: 500; font-size: 15px; line-height: 28px; color: #737373;
+  white-space: nowrap; pointer-events: none;
+  direction: ltr;                         /* [ticker][4][«جستجوی»] → reads «جستجوی شیر کم‌چرب» */
+}
+/* search icon: naked 44 button at the right edge (4 in) → icon at 14 */
+.sfield__icon { position: absolute; right: 14px; top: 14px; width: 24px; height: 24px; pointer-events: none; }
+.sfield__icon svg { display: block; width: 24px; height: 24px; }
+/* mic: naked medium circle 44 at x4 */
+.sfield__mic {
+  all: unset; box-sizing: border-box; position: absolute; left: 4px; top: 4px; z-index: 1;
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.sfield__mic svg { width: 24px; height: 24px; display: block; }
+.sfield__mic:focus-visible { outline: 2px solid #ed1944; outline-offset: -2px; }
+
+/* rotating suggestion (home page ticker) */
+.sfield__ticker { position: relative; width: 99px; height: 18px; overflow: hidden; direction: rtl; }
+.sfield__track {
+  position: absolute; right: 0; top: -6px; width: 99px;
+  display: flex; flex-direction: column; gap: 8px; text-align: right;
+  animation: sfield-ticker 10250ms infinite;
+}
+.sfield__track span { display: block; height: 28px; line-height: 28px; }
+@keyframes sfield-ticker {
+  0%       { transform: translate3d(0,0,0);      animation-timing-function: linear; }
+  7.8049%  { transform: translate3d(0,0,0);      animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  20%      { transform: translate3d(0,-36px,0);  animation-timing-function: linear; }
+  27.8049% { transform: translate3d(0,-36px,0);  animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  40%      { transform: translate3d(0,-72px,0);  animation-timing-function: linear; }
+  47.8049% { transform: translate3d(0,-72px,0);  animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  60%      { transform: translate3d(0,-108px,0); animation-timing-function: linear; }
+  67.8049% { transform: translate3d(0,-108px,0); animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  80%      { transform: translate3d(0,-144px,0); animation-timing-function: linear; }
+  87.8049% { transform: translate3d(0,-144px,0); animation-timing-function: cubic-bezier(.22,1,.36,1); }
+  100%     { transform: translate3d(0,-180px,0); }
+}
+@media (prefers-reduced-motion: reduce) { .sfield__track { animation: none; } }
+
+/* ---------- live mode (search page): a visible input, clear button once there is text ----------
+   textFrame between two 44 buttons (4 in, 4 apart) → text box from 52 to 52, 15/24 Medium,
+   vertically centred (top 14). The input is laid out at 16px and scaled to 15 (0.9375): iOS
+   zooms the page into any input under 16px when it gets focus. */
+.sfield--live { display: block; margin: 0; }
+.sfield__live {
+  -webkit-appearance: none; appearance: none;
+  position: absolute; top: 14px; right: 52px;
+  width: calc((100% - 104px) / 0.9375); height: calc(24px / 0.9375);
+  transform: scale(0.9375); transform-origin: top right;
+  box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0; border-radius: 0;
+  background: transparent; color: #000;
+  font-family: inherit; font-weight: 500; font-size: 16px; line-height: calc(24px / 0.9375);
+  letter-spacing: 0; text-align: right; direction: rtl;
+  caret-color: #ed1944;                     /* content/brand cursor */
+  -webkit-tap-highlight-color: transparent;
+}
+.sfield__live::-webkit-search-decoration,
+.sfield__live::-webkit-search-cancel-button,
+.sfield__live::-webkit-search-results-button { -webkit-appearance: none; display: none; }
+.sfield__live::-ms-clear { display: none; }
+/* empty: the whole field focuses the input (placeholder + icons don't take the tap) */
+.sfield--live:not(.is-filled) .sfield__live { width: calc((100% - 52px) / 0.9375); }
+.sfield__clear svg { width: 24px; height: 24px; display: block; }
+/* focused (live): the 1px #D6D6D6 border becomes a 2px black stroke — border/selected, exactly
+   as on a selected chip (no white glow over it). The page opens unfocused; this shows on tap. */
+.sfield--live { transition: box-shadow 160ms ease; }
+.sfield--live.is-focused { box-shadow: inset 0 0 0 2px #000; }

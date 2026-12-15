@@ -1,0 +1,73 @@
+/* PageSheet — frame of the pushed pages (Figma Vendor-Page 4068:14344, Search 865:43374) */
+.psheet {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  position: relative;
+  width: 100%;
+  max-width: 720px;                        /* same column as the home page */
+  height: 100%;
+  margin: 0 auto;
+  background: #000;                        /* surface/inverse: behind the status bar */
+  direction: rtl;
+  font-family: "Digikala", system-ui, sans-serif;
+  letter-spacing: 0;
+  color: #000;
+  overflow: hidden;
+}
+.psheet button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; font-family: inherit; }
+
+/* contentFrame: white, 32px top corners, right under the status bar; the page scrolls inside */
+.psheet__sheet {
+  position: absolute;
+  top: var(--safe-top);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 32px 32px 0 0;
+  overflow: hidden;
+  clip-path: inset(0 round 32px 32px 0 0);
+}
+.psheet__scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.psheet__scroller::-webkit-scrollbar { display: none; }
+/* top-of-content marker for the header line (visible ⇔ content at the very top) */
+.psheet__mark { display: block; height: 1px; margin-bottom: -1px; pointer-events: none; }
+
+/* ---------- TopNavigation: 8 (sheet) + headerFrame 8 · 16 · 12 → field at y16, 72 tall ---------- */
+.psheet__top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+.psheet__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 16px 12px;                 /* 8 sheet inset + 8 headerFrame top */
+}
+/* scroll divider — same as the home header: full width, 1px #DAD7D3, fades in once scrolled */
+.psheet__top::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: #dad7d3;
+  opacity: 0;
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+.psheet__top.is-scrolled::after { opacity: 1; }
+
+/* a search field fills the bar next to the back button */
+.psheet__bar .sfield { flex: 1 1 0; min-width: 0; width: auto; }

@@ -1,0 +1,75 @@
+/* SearchPage — Figma Search Page 865:45215; frame, header and back button: PageSheet */
+.srch { position: relative; width: 100%; height: 100%; }
+
+/* ---------- 01/02 landing: Discovery Content, 16 apart ---------- */
+.srch__discovery {
+  display: flex; flex-direction: column; gap: 16px;
+  padding-bottom: var(--safe-bottom);
+}
+/* Search History: 16 all round, chips 12 apart both ways (108 tall with two lines) */
+.chipgroup.srch__recent { padding: 16px; }
+/* Product Thumbnail Carousel: 8 · heading 54 · 8 · thumbnails 86 · 16 */
+.srch__prev { padding: 8px 0 16px; }
+.srch__thumbs {
+  margin-top: 8px;
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.srch__thumbs::-webkit-scrollbar { display: none; }
+.srch__track { display: flex; gap: 12px; width: max-content; padding: 0 16px; }
+.srch__thumb {
+  all: unset; display: block; flex: none; width: 86px; height: 86px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform 120ms ease-out;
+}
+.srch__thumb:active { transform: scale(0.96); }
+.srch__thumb:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; border-radius: 24px; }
+/* Popular Aisles: heading 54 + grid 16 · rows 114, 8 apart · 16 (no extra band padding here) */
+.aisle.srch__aisles { padding: 0; }
+
+/* ---------- 03 is typing: query chips under the field, then the suggestion lists ---------- */
+/* chips 16 under the bar, 32 tall (4px room above/below so the pop overshoot isn't clipped) */
+.chipgroup.srch__qchips { margin-top: 12px; padding: 4px 16px; }
+.srch__qchips:empty { display: none; }
+/* Suggestion Lists: 32 under the chips (header 4 + 28), groups and rows 16 apart */
+.srch__lists {
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 28px 0 calc(24px + var(--safe-bottom));
+}
+.srch__group { display: flex; flex-direction: column; gap: 16px; }
+/* Product Suggestion: [Thumbnail 44, r12, image 32] 12 [title 13/20 · 4 · shelf 11/16 #737373] */
+.srch__prow, .srch__srow {
+  all: unset; box-sizing: border-box;
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 0 16px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.srch__prow:focus-visible, .srch__srow:focus-visible { outline: 2px solid #ed1944; outline-offset: -2px; }
+.thumb.srch__pthumb { width: 44px; height: 44px; flex: none; }
+.srch__ptext { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; gap: 4px; text-align: right; }
+.srch__ptitle {
+  font-weight: 500; font-size: 13px; line-height: 20px; color: #000;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.srch__pshelf {
+  font-weight: 500; font-size: 11px; line-height: 16px; color: #737373;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Divider thin: 0.5px border/terra-secondary, 16 in from both sides */
+.srch__divider { display: block; height: 0.5px; margin: 0 16px; background: #dad7d3; }
+/* Vendor Suggestion: [logo 42 r12] 12 [name 13/20] */
+.srch__slogo { flex: none; display: block; width: 42px; height: 42px; border-radius: 12px; object-fit: cover; }
+.srch__sname {
+  flex: 1 1 0; min-width: 0; text-align: right;
+  font-weight: 500; font-size: 13px; line-height: 20px; color: #000;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ---------- 04 word applied: tabs, then results by store (16 under the tabs) ---------- */
+.srch__results { padding: 16px 0 calc(24px + var(--safe-bottom)); }
+/* VendorRow 72 · cards 8 · 230 · 8 · 16 */
+.carousel.srch__res--row { padding: 0 0 16px; }
+/* featured band: wave 3 · VendorRow 72 · cards 8 · 230 · 16 · wave 3 */
+.carousel.srch__res--featured .carousel__content { padding: 0; }
+.carousel.srch__res--featured .carousel__track { padding: 8px 16px 16px; }
+/* compact VendorCard: 8 · 66 · cards 8 · 230 · 8 · 16 */
+.carousel.srch__res--compact { padding: 8px 0 16px; }

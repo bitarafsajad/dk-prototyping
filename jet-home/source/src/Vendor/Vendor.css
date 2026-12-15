@@ -68,3 +68,29 @@
   font-weight: 400; font-size: 11px; line-height: 16px; color: #525252; white-space: nowrap;
   display: flex; align-items: center;
 }
+
+/* ---------- VendorRow (search results) — Figma VendorRow 865:43850 / VendorCard 865:43868 ---------- */
+.vrow {
+  all: unset; box-sizing: border-box;
+  display: flex; align-items: flex-start; gap: 12px;
+  width: 100%; padding: 16px 16px 8px;
+  direction: rtl; font-family: "Digikala", system-ui, sans-serif; letter-spacing: 0; color: #000;
+  -webkit-tap-highlight-color: transparent;
+}
+button.vrow { cursor: pointer; }
+.vrow__logo { flex: none; display: block; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+.vrow__text { flex: 1 1 0; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.vrow__title {                                   /* Prominent/Small 15/24 */
+  font-weight: 700; font-size: 15px; line-height: 24px; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.vrow__desc { display: flex; align-items: center; gap: 4px; height: 16px; }
+.vrow__rate {                                    /* RateBadge: ★ 12 + 11/16 Medium, 2 apart */
+  display: flex; align-items: center; gap: 2px; height: 16px;
+  font-weight: 500; font-size: 11px; line-height: 16px; white-space: nowrap;
+}
+.vrow__rate svg { width: 12px; height: 12px; flex: none; display: block; }
+/* compact (VendorCard): logo 42, title 13/20, 6 apart */
+.vrow--compact .vrow__logo { width: 42px; height: 42px; }
+.vrow--compact .vrow__text { justify-content: flex-start; gap: 6px; }
+.vrow--compact .vrow__title { font-size: 13px; line-height: 20px; }

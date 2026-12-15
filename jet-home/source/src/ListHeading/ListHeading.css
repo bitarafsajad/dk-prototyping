@@ -1,0 +1,15 @@
+.lheading {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 48px; padding: 16px 16px 8px; box-sizing: border-box;
+  direction: rtl; font-family: "Digikala", system-ui, sans-serif; color: #000;
+}
+.lheading__title { margin: 0; font-weight: 700; font-size: 19px; line-height: 30px; white-space: nowrap; }
+.lheading__action {                       /* Button naked small: h32, px 6 · text px 6, icon 20 */
+  all: unset; box-sizing: border-box;
+  height: 32px; padding: 0 6px; display: flex; align-items: center; border-radius: 999px;
+  font-family: inherit; font-weight: 500; font-size: 13px; line-height: 20px; color: #000;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.lheading__action span { padding: 0 6px; }
+.lheading__action svg { width: 20px; height: 20px; display: block; flex: none; }
+.lheading__action:focus-visible { outline: 2px solid #ed1944; outline-offset: 2px; }
