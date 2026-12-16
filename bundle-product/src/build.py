@@ -71,7 +71,7 @@ def unit_price(n): return 43000 if n == 1 else 40000 if n == 2 else 38000
 def card_of(n): return 1 if n <= 1 else 2 if n == 2 else 3
 
 def radio(card_no, n):
-    # quantity radio: also the card's invisible "window" (as wide as the row) and its snap point: start / centre / end
+    # quantity radio (hidden state holder, kept inside its card)
     chk = " checked" if n == 0 else ""
     return f'<input class="qt qt--{card_no}" type="radio" name="qty" id="q{n}" tabindex="-1" aria-hidden="true"{chk}>'
 def card(q, unit, pct, bw):
@@ -81,14 +81,12 @@ def card(q, unit, pct, bw):
         badges = (f'<span class="bundle bundle--more d-new" aria-hidden="true"><span>بیشتر از</span><b>x{fa(q)}</b></span>'
                   f'<span class="bundle d-old" aria-hidden="true">x{fa(q)}</span>')
         keep = "".join(f'<label class="hit hit--keep hit--q{m}" for="q{m}" aria-hidden="true"></label>' for m in range(q + 1, MAX + 1))
-        targets = "".join(radio(q, m) for m in range(q, MAX + 1))
     else:
         num = f'<span>{fa(q)}</span>'
         badges = f'<span class="bundle" aria-hidden="true">x{fa(q)}</span>'
         keep = ""
-        targets = (radio(q, 0) if q == 1 else "") + radio(q, q)
     return f'''<div class="pcard pcard--white pcard--pad8 qcard qcard--{q}">
-{targets}<label class="hit" for="q{q}" aria-label="{"بیشتر از " if last else ""}{fa(q)} عدد"></label>{keep}
+<label class="hit" for="q{q}" aria-label="{"بیشتر از " if last else ""}{fa(q)} عدد"></label>{keep}
 <div class="pcard__media">
 <div class="thumb">
 <svg class="thumb__svg" viewBox="0 0 120 120" aria-hidden="true"><path d="{THUMB}" fill="#fff"/></svg>
@@ -185,7 +183,9 @@ def counter():
     return f'<div class="counter counter--fixed counter--added qty">{minus}<span class="counter__quantity">{qty}</span>{plus}</div>'
 
 def inputs():
-    return ('  <input class="qradio" type="radio" name="design" id="dsg-new" checked>'
+    # quantity radios sit outside the scrolling row, so no browser can scroll the row when one is focused
+    return ("".join("\n  " + radio(card_of(n), n) for n in range(0, MAX + 1)) +
+            '\n  <input class="qradio" type="radio" name="design" id="dsg-new" checked>'
             '\n  <input class="qradio" type="radio" name="design" id="dsg-old">'
             '\n  <input class="qradio" type="radio" name="badge" id="bdg-fixed" checked>'
             '\n  <input class="qradio" type="radio" name="badge" id="bdg-grow">'
@@ -204,6 +204,8 @@ def state_css():
         out.append(f"{s} .qb-{N}{{display:flex}}")
         out.append(f"{s} .c3n--{max(N, len(CARDS))}{{display:inline}}")
         out.append(f"{s} .qtyodo .odo__strip{{--k:{N - 1}}}")
+        shift = {1: "0px", 2: "max(0px, (440px - 100cqw) / 2)", 3: "max(0px, 440px - 100cqw)"}[c]
+        out.append(f"{s} .carousel__track{{--shift:{shift}}}")
         for k, place in ((3, 1000), (4, 10000), (5, 100000)):
             out.append(f"{s} .total .odo__c{k}{{--w:{DIGW[(v // place) % 10]}px}}")
         out.append(f"{s} .total .odo__c3 .odo__strip{{--k:{v // 1000}}}")

@@ -196,27 +196,14 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .screen:has(#dsg-old:checked) .d-new{display:none!important}
 .screen:not(:has(#dsg-old:checked)) .qcard .price__prev{opacity:0}
 
-/* tapping a card scrolls the row (smooth) so the chosen card is fully in view; the row also scrolls by touch */
-/* Each card carries an invisible "window" exactly as wide as the row (100cqw): the quantity radio itself, placed so that
-   snapping to it shows x۱ → row start, x۲ → card centred, last card → row end. These windows are the row's snap points,
-   so a swipe settles on one of these three positions. State lives only in the radios (no links, no URL hash), so the
-   page keeps working when the viewer swaps in a new version. */
-.carousel__scroller{margin-bottom:-12px;container-type:inline-size;scroll-behavior:smooth;scroll-snap-type:none}
-/* snapping starts only after the first choice, so nothing moves on page load (mobile Safari otherwise re-snaps the RTL row on load) */
-.screen:has(.qt:checked:not(#q0)) .carousel__scroller{scroll-snap-type:x mandatory}
-.qt{position:absolute;top:0;bottom:0;height:auto;width:100cqw;margin:0;padding:0;border:0;opacity:0;outline:none;-webkit-appearance:none;appearance:none;pointer-events:none;scroll-margin:0;scroll-snap-align:start;scroll-snap-stop:normal}
-.qt--1{right:-16px}
-.qt--2{left:50%;margin-left:-50cqw}
-.qt--3{left:-16px}
-/* Auto-scroll without links or script: for a moment after a card is chosen, only that card's windows stay snap points,
-   so the row (mandatory snapping, smooth) has to glide to it; then the other windows come back and swiping works again. */
-@keyframes nosnap1{from,to{scroll-snap-align:none;display:none}}
-@keyframes nosnap2{from,to{scroll-snap-align:none;display:none}}
-@keyframes nosnap3{from,to{scroll-snap-align:none;display:none}}
-.screen:has(.qt--1:checked:not(#q0)) .qt:not(.qt--1){animation:nosnap1 .6s}
-.screen:has(.qt--2:checked) .qt:not(.qt--2){animation:nosnap2 .6s}
-.screen:has(.qt--3:checked) .qt:not(.qt--3){animation:nosnap3 .6s}
-@media (prefers-reduced-motion:reduce){.carousel__scroller{scroll-behavior:auto}.settings__sheet{transition:none}}
+/* Auto-scroll (no script): the row does not scroll natively; tapping a card or changing the counter slides the whole
+   track with a GPU transform, so the motion is smooth and lands exactly on every phone:
+   x۱ → row start, x۲ → card centred, last card → row end (sizes from container query units, set per quantity below). */
+.carousel__scroller{overflow:hidden;margin-bottom:-12px;container-type:inline-size;touch-action:pan-y}
+.carousel__track{--shift:0px;transform:translate3d(var(--shift),0,0);transition:transform .5s cubic-bezier(.22,.8,.24,1);will-change:transform;backface-visibility:hidden}
+/* quantity radios: hidden state holders inside their cards */
+.qt{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;-webkit-appearance:none;appearance:none}
+@media (prefers-reduced-motion:reduce){.carousel__track,.settings__sheet{transition:none}}
 
 /* ── profit text: a green light passes right → left; each letter swells and glows as it passes, then stays green.
    The text is never split into letters (Persian joins stay intact on every browser): every letter is animated
