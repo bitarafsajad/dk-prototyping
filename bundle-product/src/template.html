@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Bundle Product</title>
 <meta name="claude:search" content="A clickable bottom-sheet prototype for choosing a product quantity in a grocery app, built in plain HTML and CSS. Three product cards (x1, x2, x3) can be selected; the cart footer updates its total and a savings line whose letters swell and turn green one by one as a light passes, ending in a burst of small sparkles and dots. Persian right-to-left UI.">
 <style>
@@ -12,10 +15,12 @@
 
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
+html{background:#000}
+body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
+@media (min-width:600px) and (hover:hover){html,body{background:#ededed}}
 
 /* ── Screen (no device frame, square corners, no status bar) ── */
-.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:hidden;overscroll-behavior:none;background:#767474}
+.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:hidden;overscroll-behavior:none;background:#000}
 /* home page behind the sheet: the supermarket home artifact rendered at 3×, dimmed by the library's modal scrim */
 .backdrop{position:absolute;inset:0;background:#fff url(data:image/jpeg;base64,%%BG%%) top center/390px auto no-repeat}
 .backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000003d,#737373f0)}

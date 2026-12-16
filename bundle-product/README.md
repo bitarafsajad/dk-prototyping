@@ -45,6 +45,10 @@ pip install pillow uharfbuzz fonttools brotli
 python3 src/build.py   # writes ../index.html
 ```
 
+## Status bar
+
+On iPhone Safari the status bar is black (`theme-color` meta, black page background; `apple-mobile-web-app-status-bar-style` for home-screen use). This applies when the page is opened directly (file or GitHub Pages) — inside the claude.ai artifact viewer the status bar belongs to claude.ai.
+
 ## GitHub Pages
 
 Settings → Pages → Deploy from branch → `main` / root. `index.html` is served as is.
