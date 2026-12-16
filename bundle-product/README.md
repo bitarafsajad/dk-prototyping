@@ -6,7 +6,7 @@ A clickable prototype of the **"انتخاب تعداد"** (choose quantity) bot
 
 ![qty 1](docs/screenshot-x1.png) ![qty 5](docs/screenshot-x5.png)
 
-- Safari colouring (same pattern as the supermarket home artifact): `viewport-fit=cover`, a white page base and a transparent fixed screen layer (a coloured full-screen fixed layer would set both Safari bars) so the area under Safari's bottom bar / home indicator is white, and a black status bar kept by `theme-color` #000, `apple-mobile-web-app-status-bar-style` black, a black strip behind the top safe area and a fixed black tint at the top edge. The sheet and settings sheet sit above the bottom safe area; on phones the screen spans the full width.
+- Safari colouring (as the supermarket home artifact does it in its dark mode): `viewport-fit=cover`, a black page base and `theme-color` #000 so the status bar is black, a transparent fixed screen layer (a coloured full-screen fixed layer would set both Safari bars), and a white fixed bar touching the bottom edge (the 8px under the sheet plus the bottom safe area) so the bottom of the device is white. The sheet and settings sheet sit above it; on phones the screen spans the full width.
 
 ## What it does
 
