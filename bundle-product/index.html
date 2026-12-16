@@ -53,7 +53,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 /* carousel — library carousel scroller */
 .carousel__scroller{position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .carousel__scroller::-webkit-scrollbar{display:none}
-.carousel__track{display:flex;align-items:flex-start;gap:12px;width:max-content;min-width:100%;padding:8px 16px}
+.carousel__track{display:flex;align-items:flex-start;gap:12px;width:max-content;min-width:100%;padding:8px 16px 20px}  /* extra bottom room so the selected card's shadow is not clipped (the row pulls back 12px below) */
 
 /* thumb */
 .thumb{position:relative;width:100%;aspect-ratio:1/1;flex:none}
@@ -88,7 +88,10 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .pcard__text>.price{align-self:flex-start}
 
 /* ── overrides for this design ── */
-.qcard{border-radius:28px;user-select:none;-webkit-user-select:none}
+/* card surface and selected shadow from Figma 941-24068: white → #ffffffe6 from 49.6%, drop shadow 0 4 12 #00000014 */
+.qcard{border-radius:28px;user-select:none;-webkit-user-select:none;background:linear-gradient(180deg,#fff 49.6%,#ffffffe6);box-shadow:0 4px 12px #0000;transition:box-shadow .2s ease}
+.screen{--card-shadow:0 4px 12px #00000014}
+.screen:has(#dsg-old:checked){--card-shadow:0 4px 12px #0000}
 .qcard::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px transparent;pointer-events:none;transition:box-shadow .18s ease}
 .qcard .hit{display:block;position:absolute;inset:0;z-index:4;border-radius:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .qcard .hit--keep{display:none}
@@ -149,14 +152,15 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .foot{border-top:1px solid #e8e8e8}
 .price-row{display:flex;justify-content:flex-start;padding:12px 24px 0;background:#fff}
 .price-row .pdp-priceCol{flex:none}
-.fab-new{height:101px;padding:16px 16px 33px}
-.cnt-col{flex:1 0 0;min-width:1px;display:flex;justify-content:flex-start}
+.fab-new{height:101px;padding:16px 16px 33px;gap:16px}
+.fab-new .pdp-cart{flex:1 0 0}   /* the add button fills the row; the counter keeps its 138px */
+.cnt-col{flex:none;display:flex}
 
 /* counter — library counter (fixed), large size; border 0.5px with the white inner shadow painted over it, like the close button */
 .counter{position:relative;display:flex;align-items:center;box-sizing:border-box;direction:ltr;font-family:Digikala,system-ui,sans-serif;letter-spacing:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .counter--fixed{height:36px;border-radius:999px;background:#f5f5f5;box-shadow:inset 0 0 0 .5px #d6d6d6,inset 0 4px 8px #ffffffb3;color:#000}
 .counter--fixed.qty{width:138px;height:52px;padding:0 16px;justify-content:space-between;box-shadow:inset 0 4px 8px #ffffffb3,inset 0 0 0 .5px #d6d6d6}
-.counter__btn{position:relative;display:none;color:inherit;text-decoration:none;align-items:center;justify-content:center;width:20px;height:20px;flex:none;cursor:pointer;transition:transform .12s ease-out}
+.counter__btn{position:relative;display:none;color:inherit;text-decoration:none;align-items:center;justify-content:center;width:24px;height:24px;flex:none;cursor:pointer;transition:transform .12s ease-out}
 .counter__btn::before{content:"";position:absolute;inset:-16px}
 .counter__btn:active{transform:scale(.88)}
 .counter__btn.is-off{cursor:default}
@@ -193,8 +197,23 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .screen:not(:has(#dsg-old:checked)) .qcard .price__prev{opacity:0}
 
 /* tapping a card scrolls the row (smooth) so the chosen card is fully in view; the row also scrolls by touch */
-.carousel__scroller{scroll-behavior:smooth;scroll-padding-inline:16px}
-.qt{position:absolute;inset:0;pointer-events:none;scroll-margin:0}
+/* Each card carries an invisible "window" exactly as wide as the row (100cqw): the quantity radio itself, placed so that
+   snapping to it shows x۱ → row start, x۲ → card centred, last card → row end. These windows are the row's snap points,
+   so a swipe settles on one of these three positions. State lives only in the radios (no links, no URL hash), so the
+   page keeps working when the viewer swaps in a new version. */
+.carousel__scroller{margin-bottom:-12px;container-type:inline-size;scroll-behavior:smooth;scroll-snap-type:x mandatory}
+.qt{position:absolute;top:0;bottom:0;height:auto;width:100cqw;margin:0;padding:0;border:0;opacity:0;outline:none;-webkit-appearance:none;appearance:none;pointer-events:none;scroll-margin:0;scroll-snap-align:start;scroll-snap-stop:normal}
+.qt--1{right:-16px}
+.qt--2{left:50%;margin-left:-50cqw}
+.qt--3{left:-16px}
+/* Auto-scroll without links or script: for a moment after a card is chosen, only that card's windows stay snap points,
+   so the row (mandatory snapping, smooth) has to glide to it; then the other windows come back and swiping works again. */
+@keyframes nosnap1{from,to{scroll-snap-align:none;display:none}}
+@keyframes nosnap2{from,to{scroll-snap-align:none;display:none}}
+@keyframes nosnap3{from,to{scroll-snap-align:none;display:none}}
+.screen:has(.qt--1:checked) .qt:not(.qt--1){animation:nosnap1 .6s}
+.screen:has(.qt--2:checked) .qt:not(.qt--2){animation:nosnap2 .6s}
+.screen:has(.qt--3:checked) .qt:not(.qt--3){animation:nosnap3 .6s}
 @media (prefers-reduced-motion:reduce){.carousel__scroller{scroll-behavior:auto}.settings__sheet{transition:none}}
 
 /* ── profit text: a green light passes right → left; each letter swells and glows as it passes, then stays green.
@@ -229,156 +248,167 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 @media (prefers-reduced-motion:reduce){.profit .sl{animation:none;color:var(--pc)}.fx{display:none}}
 
 /* ── generated state rules ── */
-.screen:not(:has(.qt:target)) .sheet-wrap .qcard--1::after{box-shadow:inset 0 0 0 2px #000}
-.screen:not(:has(.qt:target)) .sheet-wrap .qcard--1 .price__prev{opacity:1}
-.screen:not(:has(.qt:target)) .sheet-wrap .pr--1{display:block}
-.screen:not(:has(.qt:target)) .sheet-wrap .qb-1{display:flex}
-.screen:not(:has(.qt:target)) .sheet-wrap .c3n--3{display:inline}
-.screen:not(:has(.qt:target)) .sheet-wrap .qtyodo .odo__strip{--k:0}
-.screen:not(:has(.qt:target)) .sheet-wrap .total .odo__c3{--w:14.48px}
-.screen:not(:has(.qt:target)) .sheet-wrap .total .odo__c4{--w:11.25px}
-.screen:not(:has(.qt:target)) .sheet-wrap .total .odo__c5{--w:8.76px}
-.screen:not(:has(.qt:target)) .sheet-wrap .total .odo__c3 .odo__strip{--k:43}
-.screen:not(:has(.qt:target)) .sheet-wrap .total .odo__c4 .odo__strip{--k:4}
-.screen:not(:has(.qt:target)) .sheet-wrap .total .odo__c5 .odo__strip{--k:0}
-.screen:not(:has(.qt:target)) .sheet-wrap .total .odo__c5{--w:0px;opacity:0}
-.screen:has(#q1:target) .sheet-wrap .qcard--1::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q1:target) .sheet-wrap .qcard--1 .price__prev{opacity:1}
-.screen:has(#q1:target) .sheet-wrap .pr--1{display:block}
-.screen:has(#q1:target) .sheet-wrap .qb-1{display:flex}
-.screen:has(#q1:target) .sheet-wrap .c3n--3{display:inline}
-.screen:has(#q1:target) .sheet-wrap .qtyodo .odo__strip{--k:0}
-.screen:has(#q1:target) .sheet-wrap .total .odo__c3{--w:14.48px}
-.screen:has(#q1:target) .sheet-wrap .total .odo__c4{--w:11.25px}
-.screen:has(#q1:target) .sheet-wrap .total .odo__c5{--w:8.76px}
-.screen:has(#q1:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:43}
-.screen:has(#q1:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:4}
-.screen:has(#q1:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:0}
-.screen:has(#q1:target) .sheet-wrap .total .odo__c5{--w:0px;opacity:0}
-.screen:has(#q2:target) .sheet-wrap .qcard--2::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q2:target) .sheet-wrap .qcard--2 .price__prev{opacity:1}
-.screen:has(#q2:target) .sheet-wrap .pr--2{display:block}
-.screen:has(#q2:target) .sheet-wrap .qb-2{display:flex}
-.screen:has(#q2:target) .sheet-wrap .c3n--3{display:inline}
-.screen:has(#q2:target) .sheet-wrap .qtyodo .odo__strip{--k:1}
-.screen:has(#q2:target) .sheet-wrap .total .odo__c3{--w:8.76px}
-.screen:has(#q2:target) .sheet-wrap .total .odo__c4{--w:10.75px}
-.screen:has(#q2:target) .sheet-wrap .total .odo__c5{--w:8.76px}
-.screen:has(#q2:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:80}
-.screen:has(#q2:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:8}
-.screen:has(#q2:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:0}
-.screen:has(#q2:target) .sheet-wrap .total .odo__c5{--w:0px;opacity:0}
-.screen:has(#q3:target) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q3:target) .sheet-wrap .qcard--3 .price__prev{opacity:1}
-.screen:has(#q3:target) .sheet-wrap .pr--3{display:block}
-.screen:has(#q3:target) .sheet-wrap .qb-3{display:flex}
-.screen:has(#q3:target) .sheet-wrap .c3n--3{display:inline}
-.screen:has(#q3:target) .sheet-wrap .qtyodo .odo__strip{--k:2}
-.screen:has(#q3:target) .sheet-wrap .total .odo__c3{--w:11.25px}
-.screen:has(#q3:target) .sheet-wrap .total .odo__c4{--w:4.86px}
-.screen:has(#q3:target) .sheet-wrap .total .odo__c5{--w:4.86px}
-.screen:has(#q3:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:114}
-.screen:has(#q3:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:11}
-.screen:has(#q3:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:1}
-.screen:has(#q4:target) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q4:target) .sheet-wrap .qcard--3 .price__prev{opacity:1}
-.screen:has(#q4:target) .sheet-wrap .pr--3{display:block}
-.screen:has(#q4:target) .sheet-wrap .qb-4{display:flex}
-.screen:has(#q4:target) .sheet-wrap .c3n--4{display:inline}
-.screen:has(#q4:target) .sheet-wrap .qtyodo .odo__strip{--k:3}
-.screen:has(#q4:target) .sheet-wrap .total .odo__c3{--w:10.75px}
-.screen:has(#q4:target) .sheet-wrap .total .odo__c4{--w:11.91px}
-.screen:has(#q4:target) .sheet-wrap .total .odo__c5{--w:4.86px}
-.screen:has(#q4:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:152}
-.screen:has(#q4:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:15}
-.screen:has(#q4:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:1}
-.screen:has(#q4:target) .sheet-wrap .hit--q4{display:block}
-.screen:has(#q4:target) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q4:target) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
-.screen:has(#q5:target) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q5:target) .sheet-wrap .qcard--3 .price__prev{opacity:1}
-.screen:has(#q5:target) .sheet-wrap .pr--3{display:block}
-.screen:has(#q5:target) .sheet-wrap .qb-5{display:flex}
-.screen:has(#q5:target) .sheet-wrap .c3n--5{display:inline}
-.screen:has(#q5:target) .sheet-wrap .qtyodo .odo__strip{--k:4}
-.screen:has(#q5:target) .sheet-wrap .total .odo__c3{--w:8.76px}
-.screen:has(#q5:target) .sheet-wrap .total .odo__c4{--w:9.16px}
-.screen:has(#q5:target) .sheet-wrap .total .odo__c5{--w:4.86px}
-.screen:has(#q5:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:190}
-.screen:has(#q5:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:19}
-.screen:has(#q5:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:1}
-.screen:has(#q5:target) .sheet-wrap .hit--q5{display:block}
-.screen:has(#q5:target) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q5:target) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
-.screen:has(#q6:target) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q6:target) .sheet-wrap .qcard--3 .price__prev{opacity:1}
-.screen:has(#q6:target) .sheet-wrap .pr--3{display:block}
-.screen:has(#q6:target) .sheet-wrap .qb-6{display:flex}
-.screen:has(#q6:target) .sheet-wrap .c3n--6{display:inline}
-.screen:has(#q6:target) .sheet-wrap .qtyodo .odo__strip{--k:5}
-.screen:has(#q6:target) .sheet-wrap .total .odo__c3{--w:10.75px}
-.screen:has(#q6:target) .sheet-wrap .total .odo__c4{--w:10.75px}
-.screen:has(#q6:target) .sheet-wrap .total .odo__c5{--w:10.75px}
-.screen:has(#q6:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:228}
-.screen:has(#q6:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:22}
-.screen:has(#q6:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:2}
-.screen:has(#q6:target) .sheet-wrap .hit--q6{display:block}
-.screen:has(#q6:target) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q6:target) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
-.screen:has(#q7:target) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q7:target) .sheet-wrap .qcard--3 .price__prev{opacity:1}
-.screen:has(#q7:target) .sheet-wrap .pr--3{display:block}
-.screen:has(#q7:target) .sheet-wrap .qb-7{display:flex}
-.screen:has(#q7:target) .sheet-wrap .c3n--7{display:inline}
-.screen:has(#q7:target) .sheet-wrap .qtyodo .odo__strip{--k:6}
-.screen:has(#q7:target) .sheet-wrap .total .odo__c3{--w:8.7px}
-.screen:has(#q7:target) .sheet-wrap .total .odo__c4{--w:8.7px}
-.screen:has(#q7:target) .sheet-wrap .total .odo__c5{--w:10.75px}
-.screen:has(#q7:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:266}
-.screen:has(#q7:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:26}
-.screen:has(#q7:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:2}
-.screen:has(#q7:target) .sheet-wrap .hit--q7{display:block}
-.screen:has(#q7:target) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q7:target) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
-.screen:has(#q8:target) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q8:target) .sheet-wrap .qcard--3 .price__prev{opacity:1}
-.screen:has(#q8:target) .sheet-wrap .pr--3{display:block}
-.screen:has(#q8:target) .sheet-wrap .qb-8{display:flex}
-.screen:has(#q8:target) .sheet-wrap .c3n--8{display:inline}
-.screen:has(#q8:target) .sheet-wrap .qtyodo .odo__strip{--k:7}
-.screen:has(#q8:target) .sheet-wrap .total .odo__c3{--w:11.25px}
-.screen:has(#q8:target) .sheet-wrap .total .odo__c4{--w:8.76px}
-.screen:has(#q8:target) .sheet-wrap .total .odo__c5{--w:14.48px}
-.screen:has(#q8:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:304}
-.screen:has(#q8:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:30}
-.screen:has(#q8:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:3}
-.screen:has(#q8:target) .sheet-wrap .hit--q8{display:block}
-.screen:has(#q8:target) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q8:target) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
-.screen:has(#q9:target) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q9:target) .sheet-wrap .qcard--3 .price__prev{opacity:1}
-.screen:has(#q9:target) .sheet-wrap .pr--3{display:block}
-.screen:has(#q9:target) .sheet-wrap .qb-9{display:flex}
-.screen:has(#q9:target) .sheet-wrap .c3n--9{display:inline}
-.screen:has(#q9:target) .sheet-wrap .qtyodo .odo__strip{--k:8}
-.screen:has(#q9:target) .sheet-wrap .total .odo__c3{--w:10.75px}
-.screen:has(#q9:target) .sheet-wrap .total .odo__c4{--w:11.25px}
-.screen:has(#q9:target) .sheet-wrap .total .odo__c5{--w:14.48px}
-.screen:has(#q9:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:342}
-.screen:has(#q9:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:34}
-.screen:has(#q9:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:3}
-.screen:has(#q9:target) .sheet-wrap .hit--q9{display:block}
-.screen:has(#q9:target) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q9:target) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
-.screen:has(#q10:target) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-.screen:has(#q10:target) .sheet-wrap .qcard--3 .price__prev{opacity:1}
-.screen:has(#q10:target) .sheet-wrap .pr--3{display:block}
-.screen:has(#q10:target) .sheet-wrap .qb-10{display:flex}
-.screen:has(#q10:target) .sheet-wrap .c3n--10{display:inline}
-.screen:has(#q10:target) .sheet-wrap .qtyodo .odo__strip{--k:9}
-.screen:has(#q10:target) .sheet-wrap .total .odo__c3{--w:8.76px}
-.screen:has(#q10:target) .sheet-wrap .total .odo__c4{--w:10.75px}
-.screen:has(#q10:target) .sheet-wrap .total .odo__c5{--w:14.48px}
-.screen:has(#q10:target) .sheet-wrap .total .odo__c3 .odo__strip{--k:380}
-.screen:has(#q10:target) .sheet-wrap .total .odo__c4 .odo__strip{--k:38}
-.screen:has(#q10:target) .sheet-wrap .total .odo__c5 .odo__strip{--k:3}
-.screen:has(#q10:target) .sheet-wrap .hit--q10{display:block}
-.screen:has(#q10:target) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q10:target) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
-.screen:not(:has(.qt:target)) .profit{--start:.9s}   /* first load: the opening sweep waits a little longer */
+.screen:has(#q0:checked) .sheet-wrap .qcard--1::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q0:checked) .sheet-wrap .qcard--1{box-shadow:var(--card-shadow)}
+.screen:has(#q0:checked) .sheet-wrap .qcard--1 .price__prev{opacity:1}
+.screen:has(#q0:checked) .sheet-wrap .pr--1{display:block}
+.screen:has(#q0:checked) .sheet-wrap .qb-1{display:flex}
+.screen:has(#q0:checked) .sheet-wrap .c3n--3{display:inline}
+.screen:has(#q0:checked) .sheet-wrap .qtyodo .odo__strip{--k:0}
+.screen:has(#q0:checked) .sheet-wrap .total .odo__c3{--w:14.48px}
+.screen:has(#q0:checked) .sheet-wrap .total .odo__c4{--w:11.25px}
+.screen:has(#q0:checked) .sheet-wrap .total .odo__c5{--w:8.76px}
+.screen:has(#q0:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:43}
+.screen:has(#q0:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:4}
+.screen:has(#q0:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:0}
+.screen:has(#q0:checked) .sheet-wrap .total .odo__c5{--w:0px;opacity:0}
+.screen:has(#q1:checked) .sheet-wrap .qcard--1::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q1:checked) .sheet-wrap .qcard--1{box-shadow:var(--card-shadow)}
+.screen:has(#q1:checked) .sheet-wrap .qcard--1 .price__prev{opacity:1}
+.screen:has(#q1:checked) .sheet-wrap .pr--1{display:block}
+.screen:has(#q1:checked) .sheet-wrap .qb-1{display:flex}
+.screen:has(#q1:checked) .sheet-wrap .c3n--3{display:inline}
+.screen:has(#q1:checked) .sheet-wrap .qtyodo .odo__strip{--k:0}
+.screen:has(#q1:checked) .sheet-wrap .total .odo__c3{--w:14.48px}
+.screen:has(#q1:checked) .sheet-wrap .total .odo__c4{--w:11.25px}
+.screen:has(#q1:checked) .sheet-wrap .total .odo__c5{--w:8.76px}
+.screen:has(#q1:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:43}
+.screen:has(#q1:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:4}
+.screen:has(#q1:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:0}
+.screen:has(#q1:checked) .sheet-wrap .total .odo__c5{--w:0px;opacity:0}
+.screen:has(#q2:checked) .sheet-wrap .qcard--2::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q2:checked) .sheet-wrap .qcard--2{box-shadow:var(--card-shadow)}
+.screen:has(#q2:checked) .sheet-wrap .qcard--2 .price__prev{opacity:1}
+.screen:has(#q2:checked) .sheet-wrap .pr--2{display:block}
+.screen:has(#q2:checked) .sheet-wrap .qb-2{display:flex}
+.screen:has(#q2:checked) .sheet-wrap .c3n--3{display:inline}
+.screen:has(#q2:checked) .sheet-wrap .qtyodo .odo__strip{--k:1}
+.screen:has(#q2:checked) .sheet-wrap .total .odo__c3{--w:8.76px}
+.screen:has(#q2:checked) .sheet-wrap .total .odo__c4{--w:10.75px}
+.screen:has(#q2:checked) .sheet-wrap .total .odo__c5{--w:8.76px}
+.screen:has(#q2:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:80}
+.screen:has(#q2:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:8}
+.screen:has(#q2:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:0}
+.screen:has(#q2:checked) .sheet-wrap .total .odo__c5{--w:0px;opacity:0}
+.screen:has(#q3:checked) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q3:checked) .sheet-wrap .qcard--3{box-shadow:var(--card-shadow)}
+.screen:has(#q3:checked) .sheet-wrap .qcard--3 .price__prev{opacity:1}
+.screen:has(#q3:checked) .sheet-wrap .pr--3{display:block}
+.screen:has(#q3:checked) .sheet-wrap .qb-3{display:flex}
+.screen:has(#q3:checked) .sheet-wrap .c3n--3{display:inline}
+.screen:has(#q3:checked) .sheet-wrap .qtyodo .odo__strip{--k:2}
+.screen:has(#q3:checked) .sheet-wrap .total .odo__c3{--w:11.25px}
+.screen:has(#q3:checked) .sheet-wrap .total .odo__c4{--w:4.86px}
+.screen:has(#q3:checked) .sheet-wrap .total .odo__c5{--w:4.86px}
+.screen:has(#q3:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:114}
+.screen:has(#q3:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:11}
+.screen:has(#q3:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:1}
+.screen:has(#q4:checked) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q4:checked) .sheet-wrap .qcard--3{box-shadow:var(--card-shadow)}
+.screen:has(#q4:checked) .sheet-wrap .qcard--3 .price__prev{opacity:1}
+.screen:has(#q4:checked) .sheet-wrap .pr--3{display:block}
+.screen:has(#q4:checked) .sheet-wrap .qb-4{display:flex}
+.screen:has(#q4:checked) .sheet-wrap .c3n--4{display:inline}
+.screen:has(#q4:checked) .sheet-wrap .qtyodo .odo__strip{--k:3}
+.screen:has(#q4:checked) .sheet-wrap .total .odo__c3{--w:10.75px}
+.screen:has(#q4:checked) .sheet-wrap .total .odo__c4{--w:11.91px}
+.screen:has(#q4:checked) .sheet-wrap .total .odo__c5{--w:4.86px}
+.screen:has(#q4:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:152}
+.screen:has(#q4:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:15}
+.screen:has(#q4:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:1}
+.screen:has(#q4:checked) .sheet-wrap .hit--q4{display:block}
+.screen:has(#q4:checked) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q4:checked) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
+.screen:has(#q5:checked) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q5:checked) .sheet-wrap .qcard--3{box-shadow:var(--card-shadow)}
+.screen:has(#q5:checked) .sheet-wrap .qcard--3 .price__prev{opacity:1}
+.screen:has(#q5:checked) .sheet-wrap .pr--3{display:block}
+.screen:has(#q5:checked) .sheet-wrap .qb-5{display:flex}
+.screen:has(#q5:checked) .sheet-wrap .c3n--5{display:inline}
+.screen:has(#q5:checked) .sheet-wrap .qtyodo .odo__strip{--k:4}
+.screen:has(#q5:checked) .sheet-wrap .total .odo__c3{--w:8.76px}
+.screen:has(#q5:checked) .sheet-wrap .total .odo__c4{--w:9.16px}
+.screen:has(#q5:checked) .sheet-wrap .total .odo__c5{--w:4.86px}
+.screen:has(#q5:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:190}
+.screen:has(#q5:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:19}
+.screen:has(#q5:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:1}
+.screen:has(#q5:checked) .sheet-wrap .hit--q5{display:block}
+.screen:has(#q5:checked) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q5:checked) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
+.screen:has(#q6:checked) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q6:checked) .sheet-wrap .qcard--3{box-shadow:var(--card-shadow)}
+.screen:has(#q6:checked) .sheet-wrap .qcard--3 .price__prev{opacity:1}
+.screen:has(#q6:checked) .sheet-wrap .pr--3{display:block}
+.screen:has(#q6:checked) .sheet-wrap .qb-6{display:flex}
+.screen:has(#q6:checked) .sheet-wrap .c3n--6{display:inline}
+.screen:has(#q6:checked) .sheet-wrap .qtyodo .odo__strip{--k:5}
+.screen:has(#q6:checked) .sheet-wrap .total .odo__c3{--w:10.75px}
+.screen:has(#q6:checked) .sheet-wrap .total .odo__c4{--w:10.75px}
+.screen:has(#q6:checked) .sheet-wrap .total .odo__c5{--w:10.75px}
+.screen:has(#q6:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:228}
+.screen:has(#q6:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:22}
+.screen:has(#q6:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:2}
+.screen:has(#q6:checked) .sheet-wrap .hit--q6{display:block}
+.screen:has(#q6:checked) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q6:checked) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
+.screen:has(#q7:checked) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q7:checked) .sheet-wrap .qcard--3{box-shadow:var(--card-shadow)}
+.screen:has(#q7:checked) .sheet-wrap .qcard--3 .price__prev{opacity:1}
+.screen:has(#q7:checked) .sheet-wrap .pr--3{display:block}
+.screen:has(#q7:checked) .sheet-wrap .qb-7{display:flex}
+.screen:has(#q7:checked) .sheet-wrap .c3n--7{display:inline}
+.screen:has(#q7:checked) .sheet-wrap .qtyodo .odo__strip{--k:6}
+.screen:has(#q7:checked) .sheet-wrap .total .odo__c3{--w:8.7px}
+.screen:has(#q7:checked) .sheet-wrap .total .odo__c4{--w:8.7px}
+.screen:has(#q7:checked) .sheet-wrap .total .odo__c5{--w:10.75px}
+.screen:has(#q7:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:266}
+.screen:has(#q7:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:26}
+.screen:has(#q7:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:2}
+.screen:has(#q7:checked) .sheet-wrap .hit--q7{display:block}
+.screen:has(#q7:checked) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q7:checked) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
+.screen:has(#q8:checked) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q8:checked) .sheet-wrap .qcard--3{box-shadow:var(--card-shadow)}
+.screen:has(#q8:checked) .sheet-wrap .qcard--3 .price__prev{opacity:1}
+.screen:has(#q8:checked) .sheet-wrap .pr--3{display:block}
+.screen:has(#q8:checked) .sheet-wrap .qb-8{display:flex}
+.screen:has(#q8:checked) .sheet-wrap .c3n--8{display:inline}
+.screen:has(#q8:checked) .sheet-wrap .qtyodo .odo__strip{--k:7}
+.screen:has(#q8:checked) .sheet-wrap .total .odo__c3{--w:11.25px}
+.screen:has(#q8:checked) .sheet-wrap .total .odo__c4{--w:8.76px}
+.screen:has(#q8:checked) .sheet-wrap .total .odo__c5{--w:14.48px}
+.screen:has(#q8:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:304}
+.screen:has(#q8:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:30}
+.screen:has(#q8:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:3}
+.screen:has(#q8:checked) .sheet-wrap .hit--q8{display:block}
+.screen:has(#q8:checked) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q8:checked) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
+.screen:has(#q9:checked) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q9:checked) .sheet-wrap .qcard--3{box-shadow:var(--card-shadow)}
+.screen:has(#q9:checked) .sheet-wrap .qcard--3 .price__prev{opacity:1}
+.screen:has(#q9:checked) .sheet-wrap .pr--3{display:block}
+.screen:has(#q9:checked) .sheet-wrap .qb-9{display:flex}
+.screen:has(#q9:checked) .sheet-wrap .c3n--9{display:inline}
+.screen:has(#q9:checked) .sheet-wrap .qtyodo .odo__strip{--k:8}
+.screen:has(#q9:checked) .sheet-wrap .total .odo__c3{--w:10.75px}
+.screen:has(#q9:checked) .sheet-wrap .total .odo__c4{--w:11.25px}
+.screen:has(#q9:checked) .sheet-wrap .total .odo__c5{--w:14.48px}
+.screen:has(#q9:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:342}
+.screen:has(#q9:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:34}
+.screen:has(#q9:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:3}
+.screen:has(#q9:checked) .sheet-wrap .hit--q9{display:block}
+.screen:has(#q9:checked) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q9:checked) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
+.screen:has(#q10:checked) .sheet-wrap .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+.screen:has(#q10:checked) .sheet-wrap .qcard--3{box-shadow:var(--card-shadow)}
+.screen:has(#q10:checked) .sheet-wrap .qcard--3 .price__prev{opacity:1}
+.screen:has(#q10:checked) .sheet-wrap .pr--3{display:block}
+.screen:has(#q10:checked) .sheet-wrap .qb-10{display:flex}
+.screen:has(#q10:checked) .sheet-wrap .c3n--10{display:inline}
+.screen:has(#q10:checked) .sheet-wrap .qtyodo .odo__strip{--k:9}
+.screen:has(#q10:checked) .sheet-wrap .total .odo__c3{--w:8.76px}
+.screen:has(#q10:checked) .sheet-wrap .total .odo__c4{--w:10.75px}
+.screen:has(#q10:checked) .sheet-wrap .total .odo__c5{--w:14.48px}
+.screen:has(#q10:checked) .sheet-wrap .total .odo__c3 .odo__strip{--k:380}
+.screen:has(#q10:checked) .sheet-wrap .total .odo__c4 .odo__strip{--k:38}
+.screen:has(#q10:checked) .sheet-wrap .total .odo__c5 .odo__strip{--k:3}
+.screen:has(#q10:checked) .sheet-wrap .hit--q10{display:block}
+.screen:has(#q10:checked) .sheet-wrap .bundle--more{width:104px;gap:7px;padding:0 6px 2px}.screen:has(#q10:checked) .sheet-wrap .bundle--more span{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}
+.screen:has(#q0:checked) .profit{--start:.9s}   /* first load: the opening sweep waits a little longer */
 </style>
 </head>
 <body>
@@ -401,7 +431,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
       <div class="carousel__scroller">
         <div class="carousel__track">
 <div class="pcard pcard--white pcard--pad8 qcard qcard--1">
-<i class="qt" id="q1"></i><a class="hit" href="#q1" aria-label="۱ عدد"></a>
+<input class="qt qt--1" type="radio" name="qty" id="q0" tabindex="-1" aria-hidden="true" checked><input class="qt qt--1" type="radio" name="qty" id="q1" tabindex="-1" aria-hidden="true"><label class="hit" for="q1" aria-label="۱ عدد"></label>
 <div class="pcard__media">
 <div class="thumb">
 <svg class="thumb__svg" viewBox="0 0 120 120" aria-hidden="true"><path d="M81.6 0 c13.441 0 20.162 0 25.296 2.616 a24 24 0 0 1 10.488 10.488 c2.616 5.134 2.616 11.855 2.616 25.296 L120 81.6 c0 13.441 0 20.162 -2.616 25.296 a24 24 0 0 1 -10.488 10.488 c-5.134 2.616 -11.855 2.616 -25.296 2.616 L38.4 120 c-13.441 0 -20.162 0 -25.296 -2.616 a24 24 0 0 1 -10.488 -10.488 c-2.616 -5.134 -2.616 -11.855 -2.616 -25.296 L0 38.4 c0 -13.441 0 -20.162 2.616 -25.296 a24 24 0 0 1 10.488 -10.488 c5.134 -2.616 11.855 -2.616 25.296 -2.616 Z" fill="#fff"/></svg>
@@ -422,7 +452,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 </div>
 </div>
 <div class="pcard pcard--white pcard--pad8 qcard qcard--2">
-<i class="qt" id="q2"></i><a class="hit" href="#q2" aria-label="۲ عدد"></a>
+<input class="qt qt--2" type="radio" name="qty" id="q2" tabindex="-1" aria-hidden="true"><label class="hit" for="q2" aria-label="۲ عدد"></label>
 <div class="pcard__media">
 <div class="thumb">
 <svg class="thumb__svg" viewBox="0 0 120 120" aria-hidden="true"><path d="M81.6 0 c13.441 0 20.162 0 25.296 2.616 a24 24 0 0 1 10.488 10.488 c2.616 5.134 2.616 11.855 2.616 25.296 L120 81.6 c0 13.441 0 20.162 -2.616 25.296 a24 24 0 0 1 -10.488 10.488 c-5.134 2.616 -11.855 2.616 -25.296 2.616 L38.4 120 c-13.441 0 -20.162 0 -25.296 -2.616 a24 24 0 0 1 -10.488 -10.488 c-2.616 -5.134 -2.616 -11.855 -2.616 -25.296 L0 38.4 c0 -13.441 0 -20.162 2.616 -25.296 a24 24 0 0 1 10.488 -10.488 c5.134 -2.616 11.855 -2.616 25.296 -2.616 Z" fill="#fff"/></svg>
@@ -443,7 +473,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 </div>
 </div>
 <div class="pcard pcard--white pcard--pad8 qcard qcard--3">
-<i class="qt" id="q3"></i><i class="qt" id="q4"></i><i class="qt" id="q5"></i><i class="qt" id="q6"></i><i class="qt" id="q7"></i><i class="qt" id="q8"></i><i class="qt" id="q9"></i><i class="qt" id="q10"></i><a class="hit" href="#q3" aria-label="بیشتر از ۳ عدد"></a><a class="hit hit--keep hit--q4" href="#q4" aria-hidden="true" tabindex="-1"></a><a class="hit hit--keep hit--q5" href="#q5" aria-hidden="true" tabindex="-1"></a><a class="hit hit--keep hit--q6" href="#q6" aria-hidden="true" tabindex="-1"></a><a class="hit hit--keep hit--q7" href="#q7" aria-hidden="true" tabindex="-1"></a><a class="hit hit--keep hit--q8" href="#q8" aria-hidden="true" tabindex="-1"></a><a class="hit hit--keep hit--q9" href="#q9" aria-hidden="true" tabindex="-1"></a><a class="hit hit--keep hit--q10" href="#q10" aria-hidden="true" tabindex="-1"></a>
+<input class="qt qt--3" type="radio" name="qty" id="q3" tabindex="-1" aria-hidden="true"><input class="qt qt--3" type="radio" name="qty" id="q4" tabindex="-1" aria-hidden="true"><input class="qt qt--3" type="radio" name="qty" id="q5" tabindex="-1" aria-hidden="true"><input class="qt qt--3" type="radio" name="qty" id="q6" tabindex="-1" aria-hidden="true"><input class="qt qt--3" type="radio" name="qty" id="q7" tabindex="-1" aria-hidden="true"><input class="qt qt--3" type="radio" name="qty" id="q8" tabindex="-1" aria-hidden="true"><input class="qt qt--3" type="radio" name="qty" id="q9" tabindex="-1" aria-hidden="true"><input class="qt qt--3" type="radio" name="qty" id="q10" tabindex="-1" aria-hidden="true"><label class="hit" for="q3" aria-label="بیشتر از ۳ عدد"></label><label class="hit hit--keep hit--q4" for="q4" aria-hidden="true"></label><label class="hit hit--keep hit--q5" for="q5" aria-hidden="true"></label><label class="hit hit--keep hit--q6" for="q6" aria-hidden="true"></label><label class="hit hit--keep hit--q7" for="q7" aria-hidden="true"></label><label class="hit hit--keep hit--q8" for="q8" aria-hidden="true"></label><label class="hit hit--keep hit--q9" for="q9" aria-hidden="true"></label><label class="hit hit--keep hit--q10" for="q10" aria-hidden="true"></label>
 <div class="pcard__media">
 <div class="thumb">
 <svg class="thumb__svg" viewBox="0 0 120 120" aria-hidden="true"><path d="M81.6 0 c13.441 0 20.162 0 25.296 2.616 a24 24 0 0 1 10.488 10.488 c2.616 5.134 2.616 11.855 2.616 25.296 L120 81.6 c0 13.441 0 20.162 -2.616 25.296 a24 24 0 0 1 -10.488 10.488 c-5.134 2.616 -11.855 2.616 -25.296 2.616 L38.4 120 c-13.441 0 -20.162 0 -25.296 -2.616 a24 24 0 0 1 -10.488 -10.488 c-2.616 -5.134 -2.616 -11.855 -2.616 -25.296 L0 38.4 c0 -13.441 0 -20.162 2.616 -25.296 a24 24 0 0 1 10.488 -10.488 c5.134 -2.616 11.855 -2.616 25.296 -2.616 Z" fill="#fff"/></svg>
@@ -894,7 +924,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
       </div></div>
       <div class="pdp-fab fab-new">
         <div class="cnt-col">
-<div class="counter counter--fixed counter--added qty"><span class="counter__btn is-off qb-1"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#bdbdbd"/></svg></span><a class="counter__btn qb-2" href="#q1" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><a class="counter__btn qb-3" href="#q2" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><a class="counter__btn qb-4" href="#q3" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><a class="counter__btn qb-5" href="#q4" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><a class="counter__btn qb-6" href="#q5" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><a class="counter__btn qb-7" href="#q6" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><a class="counter__btn qb-8" href="#q7" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><a class="counter__btn qb-9" href="#q8" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><a class="counter__btn qb-10" href="#q9" aria-label="کم کردن"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></a><span class="counter__quantity"><span class="odo qtyodo" aria-hidden="true"><span class="odo__col"><span class="odo__strip">۱
+<div class="counter counter--fixed counter--added qty"><span class="counter__btn is-off qb-1"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#bdbdbd"/></svg></span><label class="counter__btn qb-2" for="q1" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><label class="counter__btn qb-3" for="q2" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><label class="counter__btn qb-4" for="q3" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><label class="counter__btn qb-5" for="q4" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><label class="counter__btn qb-6" for="q5" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><label class="counter__btn qb-7" for="q6" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><label class="counter__btn qb-8" for="q7" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><label class="counter__btn qb-9" for="q8" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><label class="counter__btn qb-10" for="q9" aria-label="کم کردن"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z" fill="#000"/></svg></label><span class="counter__quantity"><span class="odo qtyodo" aria-hidden="true"><span class="odo__col"><span class="odo__strip">۱
 ۲
 ۳
 ۴
@@ -903,7 +933,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 ۷
 ۸
 ۹
-۱۰</span></span></span></span><a class="counter__btn qb-1" href="#q2" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><a class="counter__btn qb-2" href="#q3" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><a class="counter__btn qb-3" href="#q4" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><a class="counter__btn qb-4" href="#q5" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><a class="counter__btn qb-5" href="#q6" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><a class="counter__btn qb-6" href="#q7" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><a class="counter__btn qb-7" href="#q8" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><a class="counter__btn qb-8" href="#q9" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><a class="counter__btn qb-9" href="#q10" aria-label="افزایش"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></a><span class="counter__btn is-off qb-10"><svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#bdbdbd"/></svg></span></div>
+۱۰</span></span></span></span><label class="counter__btn qb-1" for="q2" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><label class="counter__btn qb-2" for="q3" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><label class="counter__btn qb-3" for="q4" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><label class="counter__btn qb-4" for="q5" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><label class="counter__btn qb-5" for="q6" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><label class="counter__btn qb-6" for="q7" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><label class="counter__btn qb-7" for="q8" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><label class="counter__btn qb-8" for="q9" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><label class="counter__btn qb-9" for="q10" aria-label="افزایش"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#000"/></svg></label><span class="counter__btn is-off qb-10"><svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z" fill="#bdbdbd"/></svg></span></div>
         </div>
         <button class="pdp-cart" type="button"><span>افزودن به سبد</span></button>
       </div>

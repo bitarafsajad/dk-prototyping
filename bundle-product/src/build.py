@@ -70,21 +70,25 @@ MINUS = "M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.1
 def unit_price(n): return 43000 if n == 1 else 40000 if n == 2 else 38000
 def card_of(n): return 1 if n <= 1 else 2 if n == 2 else 3
 
+def radio(card_no, n):
+    # quantity radio: also the card's invisible "window" (as wide as the row) and its snap point: start / centre / end
+    chk = " checked" if n == 0 else ""
+    return f'<input class="qt qt--{card_no}" type="radio" name="qty" id="q{n}" tabindex="-1" aria-hidden="true"{chk}>'
 def card(q, unit, pct, bw):
     last = q == len(CARDS)
     if last:
         num = "".join(f'<span class="c3n c3n--{m}">{fa(m)}</span>' for m in range(q, MAX + 1))
         badges = (f'<span class="bundle bundle--more d-new" aria-hidden="true"><span>بیشتر از</span><b>x{fa(q)}</b></span>'
                   f'<span class="bundle d-old" aria-hidden="true">x{fa(q)}</span>')
-        keep = "".join(f'<a class="hit hit--keep hit--q{m}" href="#q{m}" aria-hidden="true" tabindex="-1"></a>' for m in range(q + 1, MAX + 1))
-        targets = "".join(f'<i class="qt" id="q{m}"></i>' for m in range(q, MAX + 1))
+        keep = "".join(f'<label class="hit hit--keep hit--q{m}" for="q{m}" aria-hidden="true"></label>' for m in range(q + 1, MAX + 1))
+        targets = "".join(radio(q, m) for m in range(q, MAX + 1))
     else:
         num = f'<span>{fa(q)}</span>'
         badges = f'<span class="bundle" aria-hidden="true">x{fa(q)}</span>'
         keep = ""
-        targets = f'<i class="qt" id="q{q}"></i>'
+        targets = (radio(q, 0) if q == 1 else "") + radio(q, q)
     return f'''<div class="pcard pcard--white pcard--pad8 qcard qcard--{q}">
-{targets}<a class="hit" href="#q{q}" aria-label="{"بیشتر از " if last else ""}{fa(q)} عدد"></a>{keep}
+{targets}<label class="hit" for="q{q}" aria-label="{"بیشتر از " if last else ""}{fa(q)} عدد"></label>{keep}
 <div class="pcard__media">
 <div class="thumb">
 <svg class="thumb__svg" viewBox="0 0 120 120" aria-hidden="true"><path d="{THUMB}" fill="#fff"/></svg>
@@ -168,13 +172,13 @@ def footprice(new):
     return f'<div class="pdp-price">{totals}{saves}</div>'
 
 def icon(d, color="#000"):
-    return f'<svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="{d}" fill="{color}"/></svg>'
+    return f'<svg class="counter__icon" width="24" height="24" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="{d}" fill="{color}"/></svg>'   # 24px (Figma 952:35031 / 952:35035)
 def counter():
     minus = "".join(
-        (f'<a class="counter__btn qb-{n}" href="#q{n-1}" aria-label="کم کردن">{icon(MINUS)}</a>' if n > 1
+        (f'<label class="counter__btn qb-{n}" for="q{n-1}" aria-label="کم کردن">{icon(MINUS)}</label>' if n > 1
          else f'<span class="counter__btn is-off qb-{n}">{icon(MINUS, "#bdbdbd")}</span>') for n in range(1, MAX + 1))
     plus = "".join(
-        (f'<a class="counter__btn qb-{n}" href="#q{n+1}" aria-label="افزایش">{icon(PLUS)}</a>' if n < MAX
+        (f'<label class="counter__btn qb-{n}" for="q{n+1}" aria-label="افزایش">{icon(PLUS)}</label>' if n < MAX
          else f'<span class="counter__btn is-off qb-{n}">{icon(PLUS, "#bdbdbd")}</span>') for n in range(1, MAX + 1))
     strip = "\n".join(fa(n) for n in range(1, MAX + 1))
     qty = f'<span class="odo qtyodo" aria-hidden="true"><span class="odo__col"><span class="odo__strip">{strip}</span></span></span>'
@@ -191,9 +195,10 @@ def state_css():
     out = []
     for n in range(0, MAX + 1):
         # state lives in the URL hash (#q1 … #q10); no hash = first load (behaves as 1)
-        s = ".screen:not(:has(.qt:target)) .sheet-wrap" if n == 0 else f".screen:has(#q{n}:target) .sheet-wrap"
+        s = f".screen:has(#q{n}:checked) .sheet-wrap"
         N = max(n, 1); c = card_of(n); v = N * unit_price(N)
         out.append(f"{s} .qcard--{c}::after{{box-shadow:inset 0 0 0 2px #000}}")
+        out.append(f"{s} .qcard--{c}{{box-shadow:var(--card-shadow)}}")
         out.append(f"{s} .qcard--{c} .price__prev{{opacity:1}}")
         out.append(f"{s} .pr--{tier(N)}{{display:block}}")
         out.append(f"{s} .qb-{N}{{display:flex}}")
@@ -207,7 +212,7 @@ def state_css():
         if v < 100000: out.append(f"{s} .total .odo__c5{{--w:0px;opacity:0}}")
         if n > len(CARDS): out.append(f"{s} .hit--q{n}{{display:block}}")
         if n > len(CARDS): out.append(f"{s} .bundle--more{{width:104px;gap:7px;padding:0 6px 2px}}{s} .bundle--more span{{max-width:60px;opacity:1;transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .25s ease .1s}}")
-    out.append(".screen:not(:has(.qt:target)) .profit{--start:.9s}   /* first load: the opening sweep waits a little longer */")
+    out.append(".screen:has(#q0:checked) .profit{--start:.9s}   /* first load: the opening sweep waits a little longer */")
     return "\n".join(out)
 
 cards = "\n".join(card(*c) for c in CARDS).replace("{PROD}", PROD)
