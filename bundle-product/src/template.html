@@ -14,13 +14,13 @@
 @font-face{font-family:Digikala;font-weight:700;font-style:normal;font-display:block;src:url(data:font/woff2;base64,%%F700%%) format("woff2")}
 
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:clip;overscroll-behavior:none}
 html{background:#000}
 body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
 @media (min-width:600px) and (hover:hover){html,body{background:#ededed}}
 
 /* ── Screen (no device frame, square corners, no status bar) ── */
-.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:hidden;overscroll-behavior:none;background:#000}
+.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:clip;overscroll-behavior:none;background:#000}
 /* home page behind the sheet: the supermarket home artifact rendered at 3×, dimmed by the library's modal scrim */
 .backdrop{position:absolute;inset:0;background:#fff url(data:image/jpeg;base64,%%BG%%) top center/390px auto no-repeat}
 .backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000003d,#737373f0)}
@@ -28,7 +28,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 
 /* ── Sheet ── */
 .sheet{--pdp-primary:#000;--pdp-secondary:#525252;--pdp-tertiary:#737373;--pdp-quaternary:#999;--pdp-surface:#fff;--pdp-surface-2:#f5f5f5;--pdp-surface-3:#e8e8e8;--pdp-brand:#ed1944;--pdp-border-2:#d6d6d6;
-  position:relative;z-index:1;flex:none;margin:0 8px 8px;display:flex;flex-direction:column;background:#fff;border-radius:32px;overflow:hidden;direction:rtl}
+  position:relative;z-index:1;flex:none;margin:0 8px 8px;display:flex;flex-direction:column;background:#fff;border-radius:32px;overflow:clip;direction:rtl}
 .sheet button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sheet button:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
 
@@ -88,9 +88,9 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .pcard__text>.price{align-self:flex-start}
 
 /* ── overrides for this design ── */
-.qcard{border-radius:var(--card-r,24px);user-select:none;-webkit-user-select:none}
+.qcard{border-radius:28px;user-select:none;-webkit-user-select:none}
 .qcard::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px transparent;pointer-events:none;transition:box-shadow .18s ease}
-.qcard .hit{position:absolute;inset:0;z-index:4;border-radius:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qcard .hit{display:block;position:absolute;inset:0;z-index:4;border-radius:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .qcard .hit--keep{display:none}
 .qcard .pcard__media{transition:transform .14s ease-out}
 .qcard:active .pcard__media{transform:scale(.97)}
@@ -103,9 +103,14 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
   box-shadow:inset 0 0 0 .714px #d6d6d6,0 4px 8px #0000001a;font-weight:700;font-size:19px;line-height:30px;direction:ltr;z-index:1}
 /* white inner shadow painted ON TOP of the border (as in Figma), so it lightens the top of the stroke */
 .bundle::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 4px 8px #ffffffb3;pointer-events:none}
-/* last card in the new design: "بیشتر از x۳" pill */
-.bundle--more{left:8px;width:104px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 6px 2px;direction:rtl}
-.bundle--more span{font-weight:500;font-size:15px;line-height:24px}
+/* last card in the new design: "بیشتر از x۳" pill (default). With settings › «بج کارت آخر» › «پویا» it is a plain "x۳" circle
+   while the count is 3 or less and grows (anchored right) into the pill above 3 */
+.bundle--more{left:auto;right:8px;width:104px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 6px 2px;direction:rtl;overflow:hidden;
+  transition:width .35s cubic-bezier(.2,.75,.25,1),gap .35s cubic-bezier(.2,.75,.25,1),padding .35s cubic-bezier(.2,.75,.25,1)}
+.bundle--more span{font-weight:500;font-size:15px;line-height:24px;white-space:nowrap;max-width:60px;opacity:1;overflow:hidden;
+  transition:max-width .35s cubic-bezier(.2,.75,.25,1),opacity .2s ease}
+.screen:has(#bdg-grow:checked) .bundle--more{width:40px;gap:0;padding:0}
+.screen:has(#bdg-grow:checked) .bundle--more span{max-width:0;opacity:0}
 .bundle--more b{font-weight:700;font-size:19px;line-height:30px;direction:ltr;unicode-bidi:isolate}
 
 .qradio{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
@@ -124,15 +129,20 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .pdp-cart span{padding:0 8px;font-weight:500;font-size:15px;line-height:24px;color:#fff;white-space:nowrap}
 @media (hover:hover) and (pointer:fine){.pdp-cart:hover{background:#d6143c!important}}
 .fab__opt,.pr{display:none}
-/* total price counts to its new value on every change (no JS): --v is a registered integer that transitions,
-   and the digits are drawn from it with CSS counters in Persian numerals, with the thousands separator */
-@property --v{syntax:'<integer>';inherits:true;initial-value:0}
-@counter-style fa-num{system:numeric;symbols:'۰' '۱' '۲' '۳' '۴' '۵' '۶' '۷' '۸' '۹'}
-@counter-style fa-num3{system:numeric;symbols:'۰' '۱' '۲' '۳' '۴' '۵' '۶' '۷' '۸' '۹';pad:3 '۰'}
-.total{transition:--v .4s steps(12, jump-end);font-variant-numeric:tabular-nums;
-  counter-reset:th calc(round(down, var(--v) / 1000, 1)) lo calc(var(--v) - round(down, var(--v) / 1000, 1) * 1000)}
-.total::after{content:counter(th,fa-num) "٬" counter(lo,fa-num3)}
-@media (prefers-reduced-motion:reduce){.total{transition:none}}
+/* odometer digits (no JS): every digit column is a vertical strip of numerals moved with a transform transition.
+   A column's position is the whole value at that place (e.g. thousands column = value ÷ 1000), so a rise always
+   rolls the digits up and a drop always rolls them down, like a mechanical counter. */
+.odo{display:inline-flex;align-items:flex-start;direction:ltr;overflow:clip;vertical-align:top;
+  -webkit-mask:linear-gradient(#0000,#000 22%,#000 78%,#0000);mask:linear-gradient(#0000,#000 22%,#000 78%,#0000)}
+.odo__col{display:block;overflow:visible;flex:none}
+.odo__strip{display:block;white-space:pre;text-align:center;transition:transform .55s cubic-bezier(.2,.75,.25,1)}
+.total.odo{height:30px;line-height:30px;margin:-7px 0}
+.total .odo__strip{transform:translateY(calc(var(--k) * -30px))}
+/* each column is exactly as wide as the digit it shows (widths measured from the font), easing as digits change */
+.total .odo__col{width:var(--w,0px);overflow:visible;display:flex;justify-content:center;transition:width .55s cubic-bezier(.2,.75,.25,1),opacity .3s ease}
+.qtyodo.odo{height:32px;line-height:32px;font-weight:500;font-size:17px}
+.qtyodo .odo__strip{transform:translateY(calc(var(--k) * -32px))}
+@media (prefers-reduced-motion:reduce){.odo__strip{transition:none}}
 
 
 /* new design footer: price row on its own line, then counter + add-to-cart */
@@ -146,7 +156,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .counter{position:relative;display:flex;align-items:center;box-sizing:border-box;direction:ltr;font-family:Digikala,system-ui,sans-serif;letter-spacing:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 .counter--fixed{height:36px;border-radius:999px;background:#f5f5f5;box-shadow:inset 0 0 0 .5px #d6d6d6,inset 0 4px 8px #ffffffb3;color:#000}
 .counter--fixed.qty{width:138px;height:52px;padding:0 16px;justify-content:space-between;box-shadow:inset 0 4px 8px #ffffffb3,inset 0 0 0 .5px #d6d6d6}
-.counter__btn{position:relative;display:none;align-items:center;justify-content:center;width:20px;height:20px;flex:none;cursor:pointer;transition:transform .12s ease-out}
+.counter__btn{position:relative;display:none;color:inherit;text-decoration:none;align-items:center;justify-content:center;width:20px;height:20px;flex:none;cursor:pointer;transition:transform .12s ease-out}
 .counter__btn::before{content:"";position:absolute;inset:-16px}
 .counter__btn:active{transform:scale(.88)}
 .counter__btn.is-off{cursor:default}
@@ -168,20 +178,24 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .settings__label{padding:8px 24px;font-weight:700;font-size:15px;line-height:24px;color:#737373}
 .opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 24px;font-weight:500;font-size:15px;line-height:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .opt:active{background:#f5f5f5}
+.settings__group+.settings__group{border-top:1px solid #f0f0f0;margin-top:8px}
+/* the badge option only applies to the new design */
+.screen:has(#dsg-old:checked) .settings__group--badge{opacity:.4;pointer-events:none}
+.settings__group--badge{transition:opacity .2s ease}
 .opt__radio{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px #d6d6d6;transition:box-shadow .18s ease}
 .opt__hint{margin-inline-start:auto;font-weight:400;font-size:13px;color:#999}
-#dsg-new:checked~.settings .opt--new .opt__radio,#dsg-old:checked~.settings .opt--old .opt__radio{box-shadow:inset 0 0 0 7px #000}
+#dsg-new:checked~.settings .opt--new .opt__radio,#dsg-old:checked~.settings .opt--old .opt__radio,
+#bdg-fixed:checked~.settings .opt--bfix .opt__radio,#bdg-grow:checked~.settings .opt--bgrow .opt__radio{box-shadow:inset 0 0 0 7px #000}
 
 /* design switch */
 .screen:not(:has(#dsg-old:checked)) .d-old{display:none!important}
 .screen:has(#dsg-old:checked) .d-new{display:none!important}
-.screen:has(#dsg-old:checked){--card-r:28px}
 .screen:not(:has(#dsg-old:checked)) .qcard .price__prev{opacity:0}
 
-/* tapping a card slides the row so the chosen card is fully in view. Track width: 16 + 3×128 + 2×12 + 16 = 440px. */
-.carousel__scroller{overflow:hidden;container-type:inline-size}
-.carousel__track{--shift:0px;transform:translateX(var(--shift));transition:transform .55s cubic-bezier(.22,.75,.2,1)}
-@media (prefers-reduced-motion:reduce){.carousel__track,.settings__sheet{transition:none}}
+/* tapping a card scrolls the row (smooth) so the chosen card is fully in view; the row also scrolls by touch */
+.carousel__scroller{scroll-behavior:smooth;scroll-padding-inline:16px}
+.qt{position:absolute;inset:0;pointer-events:none;scroll-margin:0}
+@media (prefers-reduced-motion:reduce){.carousel__scroller{scroll-behavior:auto}.settings__sheet{transition:none}}
 
 /* ── profit text: a green light passes right → left; each letter swells and glows as it passes, then stays green.
    The text is never split into letters (Persian joins stay intact on every browser): every letter is animated
@@ -268,8 +282,13 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
       </header>
       <div class="settings__group">
         <div class="settings__label">دیزاین</div>
-        <label class="opt opt--new" for="dsg-new"><span class="opt__radio"></span><span>دیزاین جدید</span><span class="opt__hint">پیش‌فرض</span></label>
-        <label class="opt opt--old" for="dsg-old"><span class="opt__radio"></span><span>دیزاین قبلی</span></label>
+        <label class="opt opt--new" for="dsg-new"><span class="opt__radio"></span><span>همراه کانتر</span><span class="opt__hint">پیش‌فرض</span></label>
+        <label class="opt opt--old" for="dsg-old"><span class="opt__radio"></span><span>بدون کانتر</span></label>
+      </div>
+      <div class="settings__group settings__group--badge">
+        <div class="settings__label">برچسب کارت آخر</div>
+        <label class="opt opt--bfix" for="bdg-fixed"><span class="opt__radio"></span><span>ثابت</span><span class="opt__hint">پیش‌فرض</span></label>
+        <label class="opt opt--bgrow" for="bdg-grow"><span class="opt__radio"></span><span>متغیر</span></label>
       </div>
     </section>
   </div>
