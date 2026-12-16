@@ -78,7 +78,7 @@ def card(q, unit, pct, bw):
 </div>
 <div class="pcard__text">
 <div class="qcard__title"><span>{fa(q)}</span><svg class="qcard__x" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 2.1 6 4.9l2.8-2.8a.78.78 0 0 1 1.1 1.1L7.1 6l2.8 2.8a.78.78 0 0 1-1.1 1.1L6 7.1 3.2 9.9a.78.78 0 0 1-1.1-1.1L4.9 6 2.1 3.2a.78.78 0 0 1 1.1-1.1Z" fill="#000"/></svg><span>۳۵ گرمی</span></div>
-<div class="price price--rtl" style="--price-wave:{WAVE}">
+<div class="price price--rtl">
 <div class="price__final"><div class="price__row"><svg class="price__toman" viewBox="0 0 13 8" fill="none" aria-hidden="true"><path d="{TOMAN_SM}" fill="#000"/></svg><span class="price__value">{money_card(unit)}</span></div><span class="price__highlight" aria-hidden="true"></span></div>
 <div class="price__prev"><s class="price__prev-value" style="text-decoration:none">{money_card(PREV)}</s><span class="price__strike" aria-hidden="true"></span></div>
 </div>
