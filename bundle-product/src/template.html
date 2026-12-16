@@ -25,10 +25,10 @@ body{background:#fff;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 @media (hover:none){.screen{width:100%;max-width:none}.backdrop{background-size:100% auto}}
 
 /* ── Screen (no device frame, square corners, no status bar) ── */
-.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:clip;overscroll-behavior:none;background:#000}
+.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:clip;overscroll-behavior:none;background:#fff}  /* white: Safari takes the bottom bar colour from the fixed layer touching the bottom edge */
 /* home page behind the sheet: the supermarket home artifact rendered at 3×, dimmed by the library's modal scrim */
 .tint-top{position:fixed;top:0;left:0;right:0;z-index:100;height:max(1px,env(safe-area-inset-top,0px));background:#000;pointer-events:none}
-.tint-bottom{position:fixed;bottom:0;left:0;right:0;z-index:100;height:max(1px,env(safe-area-inset-bottom,0px));background:#fff;pointer-events:none}
+.tint-bottom{position:fixed;bottom:0;left:0;right:0;z-index:100;height:env(safe-area-inset-bottom,0px);background:#fff;pointer-events:none}
 .backdrop{position:absolute;inset:0;top:env(safe-area-inset-top,0px);background:#fff url(data:image/jpeg;base64,%%BG%%) top center/390px auto no-repeat}
 .backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000003d,#737373f0)}
 .sheet-wrap{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
