@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bundle Product</title>
+<meta name="claude:search" content="A clickable bottom-sheet prototype for choosing a product quantity in a grocery app, built in plain HTML and CSS. Three product cards (x1, x2, x3) can be selected; the cart footer updates its total and a savings line whose letters swell and turn green one by one as a light passes, ending in a burst of small sparkles and dots. Persian right-to-left UI.">
+<style>
+@font-face{font-family:Digikala;font-weight:400;font-style:normal;font-display:block;src:url(data:font/woff2;base64,%%F400%%) format("woff2")}
+@font-face{font-family:Digikala;font-weight:500;font-style:normal;font-display:block;src:url(data:font/woff2;base64,%%F500%%) format("woff2")}
+@font-face{font-family:Digikala;font-weight:700;font-style:normal;font-display:block;src:url(data:font/woff2;base64,%%F700%%) format("woff2")}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
+
+/* ── Screen (no device frame, square corners, no status bar) ── */
+.screen{position:relative;display:flex;flex-direction:column;width:390px;max-width:100%;height:100vh;min-height:600px;margin:0 auto;overflow:hidden;background:#767474}
+/* dimmed home page behind the sheet (static backdrop) */
+.backdrop{flex:1 1 auto;min-height:40px;margin-bottom:-32px;
+  background:url(data:image/jpeg;base64,%%BG%%) center calc(100% - 32px)/390px auto no-repeat,linear-gradient(#b6b6b6,#b6b6b6) top/100% 50% no-repeat,#852438}
+
+/* ── Sheet ── */
+.sheet{--pdp-primary:#000;--pdp-secondary:#525252;--pdp-tertiary:#737373;--pdp-quaternary:#999;--pdp-surface:#fff;--pdp-surface-2:#f5f5f5;--pdp-surface-3:#e8e8e8;--pdp-brand:#ed1944;--pdp-border-2:#d6d6d6;
+  position:relative;z-index:1;flex:none;margin:0 8px 8px;display:flex;flex-direction:column;background:#fff;border-radius:32px;overflow:hidden;direction:rtl}
+.sheet button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sheet button:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
+
+/* header: TopNavigation */
+.sheet__nav{position:relative;display:flex;align-items:flex-start;gap:16px;padding:16px 16px 8px}
+.sheet__title{flex:1 1 0;min-width:1px;margin:0 0 0 60px;font-weight:500;font-size:17px;line-height:32px;text-align:right}
+
+/* close — pdp-close from the library */
+.pdp-close{position:absolute!important;left:16px;top:16px;width:44px;height:44px;border-radius:999px;z-index:3;display:grid!important;place-items:center;background:var(--pdp-surface-2)!important;transition:transform .51s cubic-bezier(.34,1.45,.5,1)}
+.pdp-close:before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--pdp-border-2);pointer-events:none}
+.pdp-close:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 4px 8px #ffffffb3;pointer-events:none}
+.pdp-close svg{position:relative;z-index:1;width:24px;height:24px;display:block}
+.pdp-close:active{transform:scale(1.0909);transition-duration:.3s}
+@media (hover:hover) and (pointer:fine){.pdp-close:hover{background:linear-gradient(#0000000a,#0000000a),var(--pdp-surface-2)!important}}
+
+/* section heading — sheading from the library */
+.content{padding:8px 0 16px}
+.sheading{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 8px;min-height:48px;direction:rtl}
+.sheading__text{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;flex:1 1 auto}
+.sheading__title{font-weight:700;font-size:19px;line-height:30px;color:#000;white-space:nowrap;margin:0}
+
+/* carousel — library carousel scroller */
+.carousel__scroller{position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.carousel__scroller::-webkit-scrollbar{display:none}
+.carousel__track{display:flex;align-items:flex-start;gap:12px;width:max-content;min-width:100%;padding:8px 16px}
+
+/* thumb */
+.thumb{position:relative;width:100%;aspect-ratio:1/1;flex:none}
+.thumb__svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.thumb__img{position:absolute;inset:var(--thumb-inset,12px);width:calc(100% - 2 * var(--thumb-inset,12px));height:calc(100% - 2 * var(--thumb-inset,12px));object-fit:cover;display:block;-webkit-user-drag:none;user-select:none}
+
+/* price */
+.price{display:inline-flex;flex-direction:column;gap:8px;font-family:Digikala,system-ui,sans-serif;letter-spacing:0;white-space:nowrap;direction:ltr}
+.price--rtl{align-items:flex-end}
+.price__final{position:relative;display:flex;flex-direction:column;height:16px}
+.price__row{position:relative;z-index:1;display:flex;align-items:center;justify-content:flex-end;gap:4px;height:16px;direction:ltr}
+.price__toman{display:block;width:13px;height:8px;flex:none}
+.price__value{font-weight:700;font-size:15px;line-height:24px;margin:-4px 0;color:#000}
+.price__highlight{position:absolute;left:0;right:0;top:11px;height:5px;background:linear-gradient(0deg,#cf3,#f1ff3300);-webkit-mask:var(--price-wave) 0 0/14px 5px repeat-x;mask:var(--price-wave) 0 0/14px 5px repeat-x}
+.price__prev{position:relative;height:14px;display:flex;flex-direction:column;justify-content:center}
+.price__prev-value{font-weight:400;font-size:13px;line-height:20px;margin:-3px 0;color:#999}
+.price__strike{position:absolute;left:.057px;top:8.811px;width:calc(100% - .015px);height:1px;background:#ed19447a;transform:rotate(-5deg);transform-origin:0 0}
+
+/* discount badge */
+.dbadge{position:relative;display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 6px;box-sizing:border-box;direction:ltr;white-space:nowrap;font-family:Digikala,system-ui,sans-serif;filter:drop-shadow(0 .4px .3px rgba(0,0,0,.14))}
+.dbadge__bg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.dbadge__label{position:relative;font-weight:700;font-size:13px;line-height:20px;letter-spacing:0;color:#000;direction:ltr;unicode-bidi:isolate-override}
+
+/* product card — library pcard (white appearance) */
+.pcard{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:128px;min-width:112px;flex:none;direction:rtl;font-family:Digikala,system-ui,sans-serif;letter-spacing:0}
+.pcard--white{padding:4px 4px 12px}
+.pcard__media{position:relative;width:100%;aspect-ratio:1/1;flex:none;direction:ltr}
+.pcard__media .thumb{position:absolute;inset:0}
+.pcard__discount{position:absolute;left:10px;top:10px;z-index:1;pointer-events:none}
+.pcard__text{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%;padding:4px 8px 0}
+.pcard--white .pcard__text{padding:4px 8px 0}
+.pcard__text>.price{align-self:flex-start}
+
+/* ── overrides for this design ── */
+.qcard{border-radius:28px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.qcard::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px transparent;pointer-events:none;transition:box-shadow .18s ease}
+.qcard .pcard__media{transition:transform .14s ease-out}
+.qcard:active .pcard__media{transform:scale(.97)}
+.qcard__title{display:flex;align-items:center;justify-content:flex-start;gap:3px;width:100%;height:20px;font-weight:400;font-size:13px;line-height:20px;white-space:nowrap}
+.qcard__x{display:block;flex:none}
+/* bundle badge (x۱ / x۲ / x۳) — new piece, not in the library */
+.bundle{position:absolute;left:72px;top:72px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:#fff;
+  box-shadow:inset 0 0 0 .714px #d6d6d6,inset 0 4px 8px #ffffffb3,0 4px 8px #0000001a;font-weight:700;font-size:19px;line-height:30px;direction:ltr;z-index:1}
+
+/* selection (radios, no JS) */
+.qradio{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+#q1:checked~.content .qcard--1::after,#q2:checked~.content .qcard--2::after,#q3:checked~.content .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
+#q1:focus-visible~.content .qcard--1,#q2:focus-visible~.content .qcard--2,#q3:focus-visible~.content .qcard--3{outline:2px solid #2f6bff;outline-offset:2px}
+
+/* cart fab — library pdp-fab / pdp-price / pdp-cart */
+.pdp-fab{display:flex;align-items:center;gap:0;direction:rtl;padding:16px 16px 33px;background:linear-gradient(180deg,#ffffff00,#fff);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pdp-priceCol{flex:1 0 0;min-width:1px;display:flex;flex-direction:column;align-items:flex-start}
+.pdp-price{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pdp-final{display:flex;flex-direction:column;align-items:stretch;isolation:isolate}
+.pdp-finalRow{position:relative;z-index:2;height:16px;margin-bottom:-5px;display:flex;align-items:center;justify-content:flex-start;gap:4px;direction:rtl}
+.pdp-finalRow b{font-weight:700;font-size:19px;line-height:30px;color:var(--pdp-primary);white-space:nowrap}
+.pdp-toman{display:block;flex:none;width:14px;height:9px}
+.pdp-highlight{position:relative;z-index:1;display:block;width:100%;height:5px;background:linear-gradient(0deg,#cf3,#f1ff3300);-webkit-mask:%%WAVE%% 0 0/14px 5px repeat-x;mask:%%WAVE%% 0 0/14px 5px repeat-x}
+.pdp-cart{flex:none;height:52px;min-width:104px;padding:0 16px!important;border-radius:999px;background:var(--pdp-brand)!important;display:flex!important;align-items:center;justify-content:center;transition:transform .14s ease-out,background-color .2s}
+.pdp-cart:active{transform:scale(.97)}
+.pdp-cart span{padding:0 8px;font-weight:500;font-size:15px;line-height:24px;color:#fff;white-space:nowrap}
+@media (hover:hover) and (pointer:fine){.pdp-cart:hover{background:#d6143c!important}}
+
+.fab__opt{display:none}
+#q1:checked~.pdp-fab .fab__opt--1,#q2:checked~.pdp-fab .fab__opt--2,#q3:checked~.pdp-fab .fab__opt--3{display:flex}
+
+/* ── profit text: each letter grows & lights up green as the light passes (right → left), then stays green ── */
+.profit{--step:26ms;--start:.2s;position:relative;display:block;height:24px;font-weight:500;font-size:15px;line-height:24px;white-space:nowrap;color:#000}
+.profit .ch{display:inline-block;line-height:24px;color:#000;transform-origin:50% 70%;will-change:transform;
+  animation:ch-pass .3s cubic-bezier(.2,.8,.3,1) calc(var(--start) + var(--i) * var(--step)) both}
+.profit .num{direction:ltr;unicode-bidi:isolate}
+/* letters scale in place (no reflow): the line and its baseline never move */
+@keyframes ch-pass{
+  0%{transform:scale(1);color:#000;text-shadow:0 0 0 #3ee88d00}
+  28%{transform:scale(1.22);color:#29d377;text-shadow:0 0 7px #3ee88d99}
+  100%{transform:scale(1);color:#13a457;text-shadow:0 0 0 #3ee88d00}}
+
+/* sparkles that burst from where the light leaves the text */
+.fx{position:absolute;left:0;top:12px;width:0;height:0;pointer-events:none}
+.fx i{--t:calc(var(--start) + var(--n) * var(--step) + var(--d,0ms) * .25);
+  position:absolute;left:0;top:0;width:var(--z);height:var(--z);margin:calc(var(--z) / -2) 0 0 calc(var(--z) / -2);opacity:0;color:var(--c);
+  /* separate, continuous curves: move eases out the whole way, size swells then shrinks, opacity fades in fast and out evenly */
+  animation:fx-move .7s cubic-bezier(.16,.84,.3,1) var(--t) both,fx-size .7s ease-in-out var(--t) both,fx-fade .7s linear var(--t) both,fx-spin .7s cubic-bezier(.2,.6,.3,1) var(--t) both}
+.fx i svg{display:block;width:100%;height:100%}
+.fx i.dot{border-radius:50%;background:var(--c)}
+@keyframes fx-move{from{translate:0 0}to{translate:calc(var(--x) + var(--dx,0px) * .5) calc(var(--y) + var(--dy,-6px) * .5)}}
+@keyframes fx-size{0%{scale:.3}35%{scale:1.05}100%{scale:.45}}
+@keyframes fx-fade{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+@keyframes fx-spin{from{rotate:0deg}to{rotate:var(--r)}}
+
+/* a new selection re-displays the text, which restarts everything; pressing the already-selected card resets it so it replays on release */
+.sheet:has(.qcard:active) .profit .ch,.sheet:has(.qcard:active) .fx i{animation:none}
+@media (prefers-reduced-motion:reduce){.profit .ch{animation:none;color:#13a457}.fx{display:none}}
+</style>
+</head>
+<body>
+<main class="screen">
+  <div class="backdrop" aria-hidden="true"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <input class="qradio" type="radio" name="qty" id="q1" checked>
+    <input class="qradio" type="radio" name="qty" id="q2">
+    <input class="qradio" type="radio" name="qty" id="q3">
+
+    <header class="sheet__nav">
+      <h1 class="sheet__title" id="sheet-title">بستنی چوبی یخی موهیتو الکترولیت بدون قند کاله پرو ۶۴ گرم</h1>
+      <button class="pdp-close" type="button" aria-label="بستن"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="%%CLOSE%%"/></svg></button>
+    </header>
+
+    <div class="content">
+      <div class="sheading"><div class="sheading__text"><h2 class="sheading__title">انتخاب تعداد</h2></div></div>
+      <div class="carousel__scroller">
+        <div class="carousel__track">
+%%CARDS%%
+        </div>
+      </div>
+    </div>
+
+    <div class="pdp-fab">
+      <div class="pdp-priceCol">
+%%FAB%%
+      </div>
+      <button class="pdp-cart" type="button"><span>افزودن به سبد</span></button>
+    </div>
+  </section>
+</main>
+</body>
+</html>
