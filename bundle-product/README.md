@@ -15,7 +15,7 @@ A clickable prototype of the **"انتخاب تعداد"** (choose quantity) bot
   - x۳ → ۱۱۴٬۰۰۰ — ۲۱٬۰۰۰ تومان سود
 - **Savings animation:** a green light passes through the text right → left; each letter scales up and glows as it passes, then stays green. When the light leaves the last letter, a short burst of stars and dots scatters and fades.
 - The animation plays on load (after a short pause, so it draws the eye), on every new selection, and again when the already-selected card is pressed.
-- Tapping a card that is partly scrolled out of view scrolls the row so the card is fully visible.
+- Tapping a card slides the cards row with a visible 0.55s motion so the chosen card is fully in view (x۱ → row start, x۲ → centred, x۳ → row end). The row moves only by tapping cards; it is not swipeable.
 
 ## How it works (no JS)
 
@@ -23,9 +23,9 @@ A clickable prototype of the **"انتخاب تعداد"** (choose quantity) bot
 - Switching the footer option toggles `display`, which restarts the CSS animations.
 - Replay on the selected card: `.sheet:has(.qcard:active)` sets `animation: none` while pressed, so it restarts on release. (iOS Safari does not apply `:active` on touch without JS, so this one replay case may not fire there.)
 - The text is never split into letters, so Persian shaping stays intact on every browser (desktop and mobile). Each letter is animated through its own full copy of the text, clipped (`clip-path: inset()`) to that letter's slice and scaled around it with `transform` — no reflow, fixed baseline. Slice positions are measured at build time with HarfBuzz from the same font file.
-- Auto-reveal of a cut-off card: when the selection changes, an animation briefly switches the cards row to `scroll-snap-type: x mandatory` with only the chosen card as a snap target (first card `start`, last card `end`), so the row smoothly snaps to show it; when the animation ends the row scrolls freely again.
+- Row slide: the track is moved with a transitioned `transform: translateX()` chosen by the selected radio; the shift uses container query units (`440px - 100cqw`, the track width minus the visible width).
 - The longer first-load pause uses a fourth, hidden radio that is checked on load and looks exactly like x۱ selected.
-- The screen is `position: fixed` and `html, body` don't scroll, so the sheet stays put on mobile; only the cards row scrolls sideways.
+- The screen is `position: fixed` and `html, body` don't scroll, so the sheet stays put on mobile.
 
 ## Files
 

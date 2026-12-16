@@ -117,17 +117,13 @@ body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-we
 /* first load: the opening sweep waits a moment longer so it draws the eye */
 #q0:checked~.pdp-fab .profit{--start:.9s}
 
-/* tapping a card that is cut off scrolls it fully into view: a short-lived scroll-snap is switched on by an
-   animation that restarts whenever the selection changes; afterwards the row scrolls freely again */
-.carousel__scroller{scroll-behavior:smooth;scroll-padding-inline:16px}
-#q1:checked~.content .carousel__scroller{animation:snap1 .6s}
-#q2:checked~.content .carousel__scroller{animation:snap2 .6s}
-#q3:checked~.content .carousel__scroller{animation:snap3 .6s}
-@keyframes snap1{from,to{scroll-snap-type:x mandatory}}
-@keyframes snap2{from,to{scroll-snap-type:x mandatory}}
-@keyframes snap3{from,to{scroll-snap-type:x mandatory}}
-#q1:checked~.content .qcard--1{scroll-snap-align:start}
-#q3:checked~.content .qcard--3{scroll-snap-align:end}
+/* tapping a card slides the row (a real, visible motion) so the chosen card is fully in view:
+   x۱ → row at its start, x۲ → centred, x۳ → row at its end. Track width: 16 + 3×128 + 2×12 + 16 = 440px. */
+.carousel__scroller{overflow:hidden;container-type:inline-size}
+.carousel__track{--shift:0px;transform:translateX(var(--shift));transition:transform .55s cubic-bezier(.22,.75,.2,1)}
+#q2:checked~.content .carousel__track{--shift:max(0px,(440px - 100cqw) / 2)}
+#q3:checked~.content .carousel__track{--shift:max(0px,440px - 100cqw)}
+@media (prefers-reduced-motion:reduce){.carousel__track{transition:none}}
 
 /* ── profit text: a green light passes right → left; each letter swells and glows as it passes, then stays green.
    The text is never split into letters (Persian joins stay intact on every browser): every letter is animated
