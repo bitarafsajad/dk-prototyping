@@ -34,7 +34,7 @@ index.html          ← the built, self-contained page (fonts + images inlined).
 src/template.html   ← page markup and CSS (placeholders like %%CARDS%%)
 src/build.py        ← fills the template: card markup, squircle paths, prices, letter spans, inlined fonts/images
 src/fonts/          ← Digikala Regular / Medium / Bold (woff2)
-src/assets/         ← product image, dimmed home-page backdrop
+src/assets/         ← product image, home-page backdrop (the supermarket home artifact rendered at 3×)
 docs/               ← screenshots
 ```
 
@@ -52,5 +52,5 @@ Settings → Pages → Deploy from branch → `main` / root. `index.html` is ser
 ## Notes
 
 - Components (product card, thumbnail squircle, discount badge, price, close button, section heading, cart footer) come from the team component library; the bundle "x" badge, selected border, title row and savings animation are new for this design.
-- The backdrop behind the sheet is a static image from the Figma frame, not live components.
+- The backdrop behind the sheet is a static 3× render of the supermarket home artifact (https://claude.ai/artifact/UuwKCtq5Uc6rWLzX5LgHBD), scrolled to the same spot as the Figma frame and dimmed with the library's modal scrim in CSS — an image, not live components.
 - The Digikala font files are proprietary — check you're allowed to publish them before pushing to a public repository (keep the repo private otherwise).

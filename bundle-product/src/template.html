@@ -16,9 +16,10 @@ body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-we
 
 /* ── Screen (no device frame, square corners, no status bar) ── */
 .screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:hidden;overscroll-behavior:none;background:#767474}
-/* dimmed home page behind the sheet (static backdrop) */
-.backdrop{flex:1 1 auto;min-height:40px;margin-bottom:-32px;
-  background:url(data:image/jpeg;base64,%%BG%%) center calc(100% - 32px)/390px auto no-repeat,linear-gradient(#b6b6b6,#b6b6b6) top/100% 50% no-repeat,#852438}
+/* home page behind the sheet: the supermarket home artifact rendered at 3×, dimmed by the library's modal scrim */
+.backdrop{position:absolute;inset:0;background:#fff url(data:image/jpeg;base64,%%BG%%) top center/390px auto no-repeat}
+.backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000003d,#737373f0)}
+.sheet-wrap{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
 
 /* ── Sheet ── */
 .sheet{--pdp-primary:#000;--pdp-secondary:#525252;--pdp-tertiary:#737373;--pdp-quaternary:#999;--pdp-surface:#fff;--pdp-surface-2:#f5f5f5;--pdp-surface-3:#e8e8e8;--pdp-brand:#ed1944;--pdp-border-2:#d6d6d6;
@@ -161,6 +162,7 @@ body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-we
 <body>
 <main class="screen">
   <div class="backdrop" aria-hidden="true"></div>
+  <div class="sheet-wrap">
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <input class="qradio" type="radio" name="qty" id="q0" checked>
     <input class="qradio" type="radio" name="qty" id="q1">
@@ -188,6 +190,7 @@ body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-we
       <button class="pdp-cart" type="button"><span>افزودن به سبد</span></button>
     </div>
   </section>
+  </div>
 </main>
 </body>
 </html>

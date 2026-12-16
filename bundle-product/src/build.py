@@ -6,8 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, "fonts") + "/"
 def b64(p): return base64.b64encode(open(p, "rb").read()).decode()
 
-Image.open(os.path.join(HERE, "assets/bg.png")).convert("RGB").save(os.path.join(HERE, "assets/bg.jpg"), quality=82)
-BG = b64(os.path.join(HERE, "assets/bg.jpg"))
+BG = b64(os.path.join(HERE, "assets/home.jpg"))
 PROD = b64(os.path.join(HERE, "assets/prod.jpg"))
 F = {w: b64(FONTS + f"Digikala-{n}.woff2") for w, n in [(400, "Regular"), (500, "Medium"), (700, "Bold")]}
 
