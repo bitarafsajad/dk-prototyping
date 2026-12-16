@@ -204,8 +204,6 @@ def state_css():
         out.append(f"{s} .qb-{N}{{display:flex}}")
         out.append(f"{s} .c3n--{max(N, len(CARDS))}{{display:inline}}")
         out.append(f"{s} .qtyodo .odo__strip{{--k:{N - 1}}}")
-        shift = {1: "0px", 2: "max(0px, (440px - 100cqw) / 2)", 3: "max(0px, 440px - 100cqw)"}[c]
-        out.append(f"{s} .carousel__track{{--shift:{shift}}}")
         for k, place in ((3, 1000), (4, 10000), (5, 100000)):
             out.append(f"{s} .total .odo__c{k}{{--w:{DIGW[(v // place) % 10]}px}}")
         out.append(f"{s} .total .odo__c3 .odo__strip{{--k:{v // 1000}}}")

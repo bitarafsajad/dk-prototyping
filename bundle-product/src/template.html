@@ -203,14 +203,12 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .screen:has(#dsg-old:checked) .d-new{display:none!important}
 .screen:not(:has(#dsg-old:checked)) .qcard .price__prev{opacity:0}
 
-/* Auto-scroll (no script): the row does not scroll natively; tapping a card or changing the counter slides the whole
-   track with a GPU transform, so the motion is smooth and lands exactly on every phone:
-   x۱ → row start, x۲ → card centred, last card → row end (sizes from container query units, set per quantity below). */
-.carousel__scroller{overflow:hidden;margin-bottom:-12px;container-type:inline-size;touch-action:pan-y}
-.carousel__track{--shift:0px;transform:translate3d(var(--shift),0,0);transition:transform .5s cubic-bezier(.22,.8,.24,1);will-change:transform;backface-visibility:hidden}
+/* Card row: native horizontal scroll (finger swipe). The small script at the end of the page glides it when a card or
+   the counter picks a quantity: x۱ → row start, x۲ → card centred, last card → row end. */
+.carousel__scroller{overflow-x:auto;overflow-y:hidden;margin-bottom:-12px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scroll-behavior:auto;scroll-snap-type:none}
 /* quantity radios: hidden state holders inside their cards */
 .qt{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none;-webkit-appearance:none;appearance:none}
-@media (prefers-reduced-motion:reduce){.carousel__track,.settings__sheet{transition:none}}
+@media (prefers-reduced-motion:reduce){.settings__sheet{transition:none}}
 
 /* ── profit text: a green light passes right → left; each letter swells and glows as it passes, then stays green.
    The text is never split into letters (Persian joins stay intact on every browser): every letter is animated
@@ -309,5 +307,48 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
     </section>
   </div>
 </main>
+<script>
+/* The only script on the page: glides the card row to the chosen card (everything else is HTML + CSS). */
+{
+  const row = document.querySelector('.carousel__scroller');
+  const radios = document.querySelectorAll('input[name=qty]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let anim = 0;
+  const stop = () => { if (anim) { cancelAnimationFrame(anim); anim = 0; } };
+  // where the row should be for card k (works for RTL rows, whose scrollLeft runs from 0 down to a negative end)
+  const targetFor = k => {
+    const max = row.scrollWidth - row.clientWidth;
+    if (max <= 0) return row.scrollLeft;
+    const rtl = getComputedStyle(row).direction === 'rtl';
+    const lo = rtl ? -max : 0, hi = rtl ? 0 : max;
+    if (k === 1) return rtl ? hi : lo;
+    if (k === 3) return rtl ? lo : hi;
+    const r = row.getBoundingClientRect(), c = row.querySelector('.qcard--2').getBoundingClientRect();
+    const t = row.scrollLeft + (c.left + c.width / 2) - (r.left + r.width / 2);
+    return Math.min(hi, Math.max(lo, t));
+  };
+  const glide = to => {
+    stop();
+    const from = row.scrollLeft, d = to - from;
+    if (Math.abs(d) < 1) return;
+    if (reduce.matches) { row.scrollLeft = to; return; }
+    const dur = 480, t0 = performance.now();
+    const ease = t => 1 - Math.pow(1 - t, 3);
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur);
+      row.scrollLeft = from + d * ease(t);
+      anim = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    anim = requestAnimationFrame(step);
+  };
+  for (const r of radios) r.addEventListener('change', () => {
+    if (!r.checked) return;
+    const n = parseInt(r.id.slice(1), 10) || 1;
+    glide(targetFor(n <= 1 ? 1 : n === 2 ? 2 : 3));
+  });
+  // a finger or wheel on the row takes over from a glide in progress
+  for (const ev of ['touchstart', 'pointerdown', 'wheel']) row.addEventListener(ev, stop, { passive: true });
+}
+</script>
 </body>
 </html>
