@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -15,20 +15,27 @@
 
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:clip;overscroll-behavior:none}
-html{background:#000}
-body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
+/* Safari colouring (same pattern as the supermarket home artifact): the page base is WHITE, so the area under Safari's
+   bottom bar / home indicator is white; the status bar stays BLACK through theme-color, the black strip behind the
+   top safe area, and a fixed black tint at the very top edge (Safari 26 samples the top edge for the status bar). */
+html{background:#fff}
+body{background:#fff;font-family:Digikala,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
 @media (min-width:600px) and (hover:hover){html,body{background:#ededed}}
+/* phones: the screen spans the full width (no white side bars on wide phones) */
+@media (hover:none){.screen{width:100%;max-width:none}.backdrop{background-size:100% auto}}
 
 /* ── Screen (no device frame, square corners, no status bar) ── */
 .screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:clip;overscroll-behavior:none;background:#000}
 /* home page behind the sheet: the supermarket home artifact rendered at 3×, dimmed by the library's modal scrim */
-.backdrop{position:absolute;inset:0;background:#fff url(data:image/jpeg;base64,%%BG%%) top center/390px auto no-repeat}
+.tint-top{position:fixed;top:0;left:0;right:0;z-index:100;height:max(1px,env(safe-area-inset-top,0px));background:#000;pointer-events:none}
+.tint-bottom{position:fixed;bottom:0;left:0;right:0;z-index:100;height:max(1px,env(safe-area-inset-bottom,0px));background:#fff;pointer-events:none}
+.backdrop{position:absolute;inset:0;top:env(safe-area-inset-top,0px);background:#fff url(data:image/jpeg;base64,%%BG%%) top center/390px auto no-repeat}
 .backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000003d,#737373f0)}
 .sheet-wrap{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
 
 /* ── Sheet ── */
 .sheet{--pdp-primary:#000;--pdp-secondary:#525252;--pdp-tertiary:#737373;--pdp-quaternary:#999;--pdp-surface:#fff;--pdp-surface-2:#f5f5f5;--pdp-surface-3:#e8e8e8;--pdp-brand:#ed1944;--pdp-border-2:#d6d6d6;
-  position:relative;z-index:1;flex:none;margin:0 8px 8px;display:flex;flex-direction:column;background:#fff;border-radius:32px;overflow:clip;direction:rtl}
+  position:relative;z-index:1;flex:none;margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;background:#fff;border-radius:32px;overflow:clip;direction:rtl}
 .sheet button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .sheet button:focus-visible{outline:2px solid #2f6bff;outline-offset:2px}
 
@@ -172,7 +179,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .sheet__title{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .settings{position:absolute;inset:0;z-index:5;visibility:hidden;transition:visibility 0s linear .35s}
 .settings__scrim{position:absolute;inset:0;background:#0000004d;opacity:0;transition:opacity .3s ease;cursor:pointer}
-.settings__sheet{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;border-radius:32px;overflow:hidden;direction:rtl;
+.settings__sheet{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-radius:32px;overflow:hidden;direction:rtl;
   --pdp-surface-2:#f5f5f5;--pdp-border-2:#d6d6d6;transform:translateY(calc(100% + 16px));transition:transform .35s cubic-bezier(.32,.72,0,1);padding-bottom:16px}
 #set:checked~.settings{visibility:visible;transition:visibility 0s}
 #set:checked~.settings .settings__scrim{opacity:1}
@@ -241,6 +248,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 </style>
 </head>
 <body>
+<i class="tint-top" aria-hidden="true"></i><i class="tint-bottom" aria-hidden="true"></i>
 <main class="screen">
 %%INPUTS%%
   <div class="backdrop" aria-hidden="true"></div>
