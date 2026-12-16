@@ -64,25 +64,42 @@ def badge(pct, w):
 <svg class="dbadge__bg" viewBox="0 0 {w} 20" aria-hidden="true"><defs><linearGradient id="{i}g" gradientUnits="userSpaceOnUse" x1="{x1:.3f}" y1="{y1:.3f}" x2="{x2:.3f}" y2="{y2:.3f}"><stop offset="0" stop-color="#caf200"/><stop offset="1" stop-color="#ffffb2"/></linearGradient><clipPath id="{i}c"><path d="{p}"/></clipPath></defs><path d="{p}" fill="url(#{i}g)"/><path d="{p}" fill="none" stroke="#fff" stroke-width="2" clip-path="url(#{i}c)"/></svg>
 <span class="dbadge__label">-{fa(pct)} ٪</span></span>'''
 
+MAX = 10   # highest quantity the counter goes to
+PLUS = "M15 9.16666H10.8333V4.99999C10.8333 4.54166 10.4583 4.16666 10 4.16666C9.54167 4.16666 9.16667 4.54166 9.16667 4.99999V9.16666H5.00001C4.54167 9.16666 4.16667 9.54166 4.16667 9.99999C4.16667 10.4583 4.54167 10.8333 5.00001 10.8333H9.16667V15C9.16667 15.4583 9.54167 15.8333 10 15.8333C10.4583 15.8333 10.8333 15.4583 10.8333 15V10.8333H15C15.4583 10.8333 15.8333 10.4583 15.8333 9.99999C15.8333 9.54166 15.4583 9.16666 15 9.16666Z"
+MINUS = "M15 10.8333H5.00001C4.54167 10.8333 4.16667 10.4583 4.16667 9.99999C4.16667 9.54166 4.54167 9.16666 5.00001 9.16666H15C15.4583 9.16666 15.8333 9.54166 15.8333 9.99999C15.8333 10.4583 15.4583 10.8333 15 10.8333Z"
+def unit_price(n): return 43000 if n == 1 else 40000 if n == 2 else 38000
+def card_of(n): return 1 if n <= 1 else 2 if n == 2 else 3
+
 def card(q, unit, pct, bw):
-    return f'''<label class="pcard pcard--white pcard--pad8 qcard qcard--{q}" for="q{q}">
+    last = q == len(CARDS)
+    if last:
+        num = "".join(f'<span class="c3n c3n--{m}">{fa(m)}</span>' for m in range(q, MAX + 1))
+        badges = (f'<span class="bundle bundle--more d-new" aria-hidden="true"><span>بیشتر از</span><b>x{fa(q)}</b></span>'
+                  f'<span class="bundle d-old" aria-hidden="true">x{fa(q)}</span>')
+        keep = "".join(f'<label class="hit hit--keep hit--q{m}" for="q{m}" aria-hidden="true"></label>' for m in range(q + 1, MAX + 1))
+    else:
+        num = f'<span>{fa(q)}</span>'
+        badges = f'<span class="bundle" aria-hidden="true">x{fa(q)}</span>'
+        keep = ""
+    return f'''<div class="pcard pcard--white pcard--pad8 qcard qcard--{q}">
+<label class="hit" for="q{q}" aria-label="{"بیشتر از " if last else ""}{fa(q)} عدد"></label>{keep}
 <div class="pcard__media">
 <div class="thumb">
 <svg class="thumb__svg" viewBox="0 0 120 120" aria-hidden="true"><path d="{THUMB}" fill="#fff"/></svg>
-<img class="thumb__img" src="data:image/jpeg;base64,{{PROD}}" alt="بستنی موهیتو" draggable="false">
+<img class="thumb__img" src="data:image/jpeg;base64,{{PROD}}" alt="" draggable="false">
 <svg class="thumb__svg" viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="t{q}g" gradientUnits="objectBoundingBox" cx="0.5" cy="0.5" r="0.5" gradientTransform="translate(0.5 0.5) scale(1.1403 1) translate(-0.5 -0.5)"><stop offset="0" stop-color="rgb(47,43,37)" stop-opacity="0"/><stop offset="1" stop-color="rgb(47,43,37)" stop-opacity="0.06"/></radialGradient><clipPath id="t{q}c"><path d="{THUMB}"/></clipPath></defs><path d="{THUMB}" fill="url(#t{q}g)"/><path d="{THUMB}" fill="none" stroke="#efeeeb" stroke-width="2" clip-path="url(#t{q}c)"/></svg>
 </div>
-<span class="bundle" aria-hidden="true">x{fa(q)}</span>
+{badges}
 {badge(pct, bw)}
 </div>
 <div class="pcard__text">
-<div class="qcard__title"><span>{fa(q)}</span><svg class="qcard__x" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 2.1 6 4.9l2.8-2.8a.78.78 0 0 1 1.1 1.1L7.1 6l2.8 2.8a.78.78 0 0 1-1.1 1.1L6 7.1 3.2 9.9a.78.78 0 0 1-1.1-1.1L4.9 6 2.1 3.2a.78.78 0 0 1 1.1-1.1Z" fill="#000"/></svg><span>۳۵ گرمی</span></div>
+<div class="qcard__title">{num}<svg class="qcard__x" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 2.1 6 4.9l2.8-2.8a.78.78 0 0 1 1.1 1.1L7.1 6l2.8 2.8a.78.78 0 0 1-1.1 1.1L6 7.1 3.2 9.9a.78.78 0 0 1-1.1-1.1L4.9 6 2.1 3.2a.78.78 0 0 1 1.1-1.1Z" fill="#000"/></svg><span>۳۵ گرمی</span></div>
 <div class="price price--rtl">
 <div class="price__final"><div class="price__row"><svg class="price__toman" viewBox="0 0 13 8" fill="none" aria-hidden="true"><path d="{TOMAN_SM}" fill="#000"/></svg><span class="price__value">{money_card(unit)}</span></div><span class="price__highlight" aria-hidden="true"></span></div>
 <div class="price__prev"><s class="price__prev-value" style="text-decoration:none">{money_card(PREV)}</s><span class="price__strike" aria-hidden="true"></span></div>
 </div>
 </div>
-</label>'''
+</div>'''
 
 
 STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0C10.9 5.4 14.6 9.1 20 10 14.6 10.9 10.9 14.6 10 20 9.1 14.6 5.4 10.9 0 10 5.4 9.1 9.1 5.4 10 0Z" fill="currentColor"/></svg>'
@@ -101,21 +118,22 @@ FX = [
 ]
 import io as _io, uharfbuzz as _hb
 from fontTools.ttLib import TTFont as _TTFont
-_ft = _TTFont(FONTS + "Digikala-Medium.woff2"); _ft.flavor = None
-_bb = _io.BytesIO(); _ft.save(_bb)
-_HBFONT = _hb.Font(_hb.Face(_bb.getvalue()))
-def _shape(text, direction):
+def _hbfont(name):
+    f = _TTFont(FONTS + name); f.flavor = None; bb = _io.BytesIO(); f.save(bb)
+    return _hb.Font(_hb.Face(bb.getvalue()))
+_HB = {False: _hbfont("Digikala-Medium.woff2"), True: _hbfont("Digikala-Bold.woff2")}
+def _shape(text, direction, bold=False):
     b = _hb.Buffer(); b.add_str(text); b.direction = direction; b.script = "Arab"; b.language = "fa"
-    _hb.shape(_HBFONT, b, {})
+    _hb.shape(_HB[bold], b, {})
     return [(i.cluster, p.x_advance) for i, p in zip(b.glyph_infos, b.glyph_positions)]
 
-def profit(num):
+def profit(num, new=False):
     # The text is never split, so Persian letters keep their joins on every browser.
     # Each letter is animated through its own full copy of the text, clipped to that letter's slice
     # and scaled around it. Slice positions are measured with HarfBuzz from the same font file.
-    rest = " تومان سود"
+    rest = " تومان سود!" if new else " تومان سود"
     words = num + rest
-    runs = [(rest, _shape(rest, "rtl"), len(num)), (num, _shape(num, "ltr"), 0)]  # visual order, left → right
+    runs = [(rest, _shape(rest, "rtl", new), len(num)), (num, _shape(num, "ltr", new), 0)]  # visual order, left → right
     x = 0; ext = {}
     for text, glyphs, off in runs:
         for cl, adv in glyphs:
@@ -129,21 +147,62 @@ def profit(num):
         (f'<i style="--z:{z}px;--x:{x}px;--y:{y}px;--r:{r}deg;--c:{c};--dx:{dx}px;--dy:{dy}px;--d:{d}ms">{STAR}</i>' if k == "s"
          else f'<i class="dot" style="--z:{z}px;--x:{x}px;--y:{y}px;--r:0deg;--c:{c};--dx:{dx}px;--dy:{dy}px;--d:{d}ms"></i>')
         for k, z, x, y, r, c, dx, dy, d in FX)
-    return (f'<span class="profit" style="--n:{len(slices)-1}"><span class="base">{words}</span>'
+    return (f'<span class="profit{" profit--new" if new else ""}" style="--n:{len(slices)-1}"><span class="base">{words}</span>'
             f'<span aria-hidden="true">{sl}</span><span class="fx" aria-hidden="true">{fx}</span></span>')
 
-def fabprice(q, unit):
-    total = q * unit; save = q * PREV - total
-    return f'''<div class="pdp-price fab__opt fab__opt--{q}">
-<div class="pdp-final"><div class="pdp-finalRow"><b>{money(total)}</b><svg class="pdp-toman" width="14" height="9" viewBox="0 3.5 14 9" role="img" aria-label="تومان"><path fill="#000" d="{TOMAN_LG}"/></svg></div><span class="pdp-highlight" aria-hidden="true"></span></div>
-{profit(money(save))}
-</div>'''
+def tier(n): return min(max(n, 1), len(CARDS))
+def save_of(t): return t * PREV - t * unit_price(t)   # savings is fixed from the last card on (۲۱٬۰۰۰ for 3+)
+def footprice(new):
+    # one total that counts up/down to the new value (registered --v transitions; digits drawn with CSS counters)
+    totals = f'<div class="pdp-final"><div class="pdp-finalRow"><b class="total"></b><svg class="pdp-toman" width="14" height="9" viewBox="0 3.5 14 9" role="img" aria-label="تومان"><path fill="#000" d="{TOMAN_LG}"/></svg></div><span class="pdp-highlight" aria-hidden="true"></span></div>'
+    # one savings line per tier: changing the count within 3+ keeps the same element on screen, so it doesn't replay
+    saves = "".join(f'<div class="pr pr--{t}">{profit(money(save_of(t)), new)}</div>' for t in range(1, len(CARDS) + 1))
+    return f'<div class="pdp-price">{totals}{saves}</div>'
+
+def icon(d, color="#000"):
+    return f'<svg class="counter__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="{d}" fill="{color}"/></svg>'
+def counter():
+    minus = "".join(
+        (f'<label class="counter__btn qb-{n}" for="q{n-1}" aria-label="کم کردن">{icon(MINUS)}</label>' if n > 1
+         else f'<span class="counter__btn is-off qb-{n}">{icon(MINUS)}</span>') for n in range(1, MAX + 1))
+    plus = "".join(
+        (f'<label class="counter__btn qb-{n}" for="q{n+1}" aria-label="افزایش">{icon(PLUS)}</label>' if n < MAX
+         else f'<span class="counter__btn is-off qb-{n}">{icon(PLUS, "#bdbdbd")}</span>') for n in range(1, MAX + 1))
+    qty = "".join(f'<span class="counter__qty qb-{n}" aria-live="polite">{fa(n)}</span>' for n in range(1, MAX + 1))
+    return f'<div class="counter counter--fixed counter--added qty">{minus}<span class="counter__quantity">{qty}</span>{plus}</div>'
+
+def inputs():
+    q = "\n".join(f'  <input class="qradio" type="radio" name="qty" id="q{n}"{" checked" if n == 0 else ""} aria-label="{fa(max(n,1))} عدد">' for n in range(0, MAX + 1))
+    return (q + '\n  <input class="qradio" type="radio" name="design" id="dsg-new" checked>'
+              '\n  <input class="qradio" type="radio" name="design" id="dsg-old">'
+              '\n  <input class="qradio" type="checkbox" id="set">')
+
+def state_css():
+    out = []
+    for n in range(0, MAX + 1):
+        s = f"#q{n}:checked~.sheet-wrap"
+        N = max(n, 1); c = card_of(n)
+        out.append(f"{s} .qcard--{c}::after{{box-shadow:inset 0 0 0 2px #000}}")
+        out.append(f"{s} .qcard--{c} .price__prev{{opacity:1}}")
+        out.append(f"{s} .total{{--v:{N * unit_price(N)}}}")
+        out.append(f"{s} .pr--{tier(N)}{{display:block}}")
+        out.append(f"{s} .qb-{N}{{display:flex}}")
+        out.append(f"{s} .c3n--{max(N, len(CARDS))}{{display:inline}}")
+        if n > len(CARDS): out.append(f"{s} .hit--q{n}{{display:block}}")
+        if c == 2: out.append(f"{s} .carousel__track{{--shift:max(0px,(440px - 100cqw) / 2)}}")
+        if c == 3: out.append(f"{s} .carousel__track{{--shift:max(0px,440px - 100cqw)}}")
+        out.append(f"#q{n}:focus-visible~.sheet-wrap .qcard--{c}{{outline:2px solid #2f6bff;outline-offset:2px}}")
+    out.append("#q0:checked~.sheet-wrap .profit{--start:.9s}   /* first load: the opening sweep waits a little longer */")
+    return "\n".join(out)
 
 cards = "\n".join(card(*c) for c in CARDS).replace("{PROD}", PROD)
-fab = "\n".join(fabprice(q, u) for q, u, _, _ in CARDS)
+fab_new = footprice(True)
+fab_old = footprice(False)
 tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
 out = (tpl.replace("%%F400%%", F[400]).replace("%%F500%%", F[500]).replace("%%F700%%", F[700])
-          .replace("%%BG%%", BG).replace("%%CARDS%%", cards).replace("%%FAB%%", fab)
+          .replace("%%BG%%", BG).replace("%%CARDS%%", cards).replace("%%FAB_NEW%%", fab_new).replace("%%FAB_OLD%%", fab_old)
+          .replace("%%COUNTER%%", counter()).replace("%%INPUTS%%", inputs()).replace("%%STATE_CSS%%", state_css())
           .replace("%%CLOSE%%", CLOSE).replace("%%WAVE%%", WAVE))
+assert "%%" not in out
 open(os.path.join(HERE, "..", "index.html"), "w", encoding="utf-8").write(out)
 print(len(out))

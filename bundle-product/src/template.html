@@ -88,22 +88,27 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .pcard__text>.price{align-self:flex-start}
 
 /* ── overrides for this design ── */
-.qcard{border-radius:28px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.qcard{border-radius:var(--card-r,24px);user-select:none;-webkit-user-select:none}
 .qcard::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px transparent;pointer-events:none;transition:box-shadow .18s ease}
+.qcard .hit{position:absolute;inset:0;z-index:4;border-radius:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qcard .hit--keep{display:none}
 .qcard .pcard__media{transition:transform .14s ease-out}
 .qcard:active .pcard__media{transform:scale(.97)}
 .qcard__title{display:flex;align-items:center;justify-content:flex-start;gap:3px;width:100%;height:20px;font-weight:400;font-size:13px;line-height:20px;white-space:nowrap}
 .qcard__x{display:block;flex:none}
+.c3n{display:none}
+.price__prev{transition:opacity .18s ease}
 /* bundle badge (x۱ / x۲ / x۳) — new piece, not in the library */
 .bundle{position:absolute;left:72px;top:72px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:#fff;
   box-shadow:inset 0 0 0 .714px #d6d6d6,0 4px 8px #0000001a;font-weight:700;font-size:19px;line-height:30px;direction:ltr;z-index:1}
 /* white inner shadow painted ON TOP of the border (as in Figma), so it lightens the top of the stroke */
 .bundle::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 4px 8px #ffffffb3;pointer-events:none}
+/* last card in the new design: "بیشتر از x۳" pill */
+.bundle--more{left:8px;width:104px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 6px 2px;direction:rtl}
+.bundle--more span{font-weight:500;font-size:15px;line-height:24px}
+.bundle--more b{font-weight:700;font-size:19px;line-height:30px;direction:ltr;unicode-bidi:isolate}
 
-/* selection (radios, no JS) */
 .qradio{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
-#q0:checked~.content .qcard--1::after,#q1:checked~.content .qcard--1::after,#q2:checked~.content .qcard--2::after,#q3:checked~.content .qcard--3::after{box-shadow:inset 0 0 0 2px #000}
-#q0:focus-visible~.content .qcard--1,#q1:focus-visible~.content .qcard--1,#q2:focus-visible~.content .qcard--2,#q3:focus-visible~.content .qcard--3{outline:2px solid #2f6bff;outline-offset:2px}
 
 /* cart fab — library pdp-fab / pdp-price / pdp-cart */
 .pdp-fab{display:flex;align-items:center;gap:0;direction:rtl;padding:16px 16px 33px;background:linear-gradient(180deg,#ffffff00,#fff);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -118,25 +123,71 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 .pdp-cart:active{transform:scale(.97)}
 .pdp-cart span{padding:0 8px;font-weight:500;font-size:15px;line-height:24px;color:#fff;white-space:nowrap}
 @media (hover:hover) and (pointer:fine){.pdp-cart:hover{background:#d6143c!important}}
+.fab__opt,.pr{display:none}
+/* total price counts to its new value on every change (no JS): --v is a registered integer that transitions,
+   and the digits are drawn from it with CSS counters in Persian numerals, with the thousands separator */
+@property --v{syntax:'<integer>';inherits:true;initial-value:0}
+@counter-style fa-num{system:numeric;symbols:'۰' '۱' '۲' '۳' '۴' '۵' '۶' '۷' '۸' '۹'}
+@counter-style fa-num3{system:numeric;symbols:'۰' '۱' '۲' '۳' '۴' '۵' '۶' '۷' '۸' '۹';pad:3 '۰'}
+.total{transition:--v .4s steps(12, jump-end);font-variant-numeric:tabular-nums;
+  counter-reset:th calc(round(down, var(--v) / 1000, 1)) lo calc(var(--v) - round(down, var(--v) / 1000, 1) * 1000)}
+.total::after{content:counter(th,fa-num) "٬" counter(lo,fa-num3)}
+@media (prefers-reduced-motion:reduce){.total{transition:none}}
 
-.fab__opt{display:none}
-#q0:checked~.pdp-fab .fab__opt--1,#q1:checked~.pdp-fab .fab__opt--1,#q2:checked~.pdp-fab .fab__opt--2,#q3:checked~.pdp-fab .fab__opt--3{display:flex}
 
-/* first load: the opening sweep waits a moment longer so it draws the eye */
-#q0:checked~.pdp-fab .profit{--start:.9s}
+/* new design footer: price row on its own line, then counter + add-to-cart */
+.foot{border-top:1px solid #e8e8e8}
+.price-row{display:flex;justify-content:flex-start;padding:12px 24px 0;background:#fff}
+.price-row .pdp-priceCol{flex:none}
+.fab-new{height:101px;padding:16px 16px 33px}
+.cnt-col{flex:1 0 0;min-width:1px;display:flex;justify-content:flex-start}
 
-/* tapping a card slides the row (a real, visible motion) so the chosen card is fully in view:
-   x۱ → row at its start, x۲ → centred, x۳ → row at its end. Track width: 16 + 3×128 + 2×12 + 16 = 440px. */
+/* counter — library counter (fixed), large size; border 0.5px with the white inner shadow painted over it, like the close button */
+.counter{position:relative;display:flex;align-items:center;box-sizing:border-box;direction:ltr;font-family:Digikala,system-ui,sans-serif;letter-spacing:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.counter--fixed{height:36px;border-radius:999px;background:#f5f5f5;box-shadow:inset 0 0 0 .5px #d6d6d6,inset 0 4px 8px #ffffffb3;color:#000}
+.counter--fixed.qty{width:138px;height:52px;padding:0 16px;justify-content:space-between;box-shadow:inset 0 4px 8px #ffffffb3,inset 0 0 0 .5px #d6d6d6}
+.counter__btn{position:relative;display:none;align-items:center;justify-content:center;width:20px;height:20px;flex:none;cursor:pointer;transition:transform .12s ease-out}
+.counter__btn::before{content:"";position:absolute;inset:-16px}
+.counter__btn:active{transform:scale(.88)}
+.counter__btn.is-off{cursor:default}
+.counter__icon{display:block;flex:none}
+.counter__quantity{display:flex;align-items:center;justify-content:center;gap:4px;color:#000}
+.counter__qty{display:none;font-weight:500;font-size:17px;line-height:32px;text-align:center;white-space:nowrap}
+
+/* settings (tap the sheet title) */
+.sheet__title{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.settings{position:absolute;inset:0;z-index:5;visibility:hidden;transition:visibility 0s linear .35s}
+.settings__scrim{position:absolute;inset:0;background:#0000004d;opacity:0;transition:opacity .3s ease;cursor:pointer}
+.settings__sheet{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;border-radius:32px;overflow:hidden;direction:rtl;
+  --pdp-surface-2:#f5f5f5;--pdp-border-2:#d6d6d6;transform:translateY(calc(100% + 16px));transition:transform .35s cubic-bezier(.32,.72,0,1);padding-bottom:16px}
+#set:checked~.settings{visibility:visible;transition:visibility 0s}
+#set:checked~.settings .settings__scrim{opacity:1}
+#set:checked~.settings .settings__sheet{transform:none}
+.settings .pdp-close{cursor:pointer}
+.settings__group{padding:8px 0 0}
+.settings__label{padding:8px 24px;font-weight:700;font-size:15px;line-height:24px;color:#737373}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 24px;font-weight:500;font-size:15px;line-height:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.opt:active{background:#f5f5f5}
+.opt__radio{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1.5px #d6d6d6;transition:box-shadow .18s ease}
+.opt__hint{margin-inline-start:auto;font-weight:400;font-size:13px;color:#999}
+#dsg-new:checked~.settings .opt--new .opt__radio,#dsg-old:checked~.settings .opt--old .opt__radio{box-shadow:inset 0 0 0 7px #000}
+
+/* design switch */
+.screen:not(:has(#dsg-old:checked)) .d-old{display:none!important}
+.screen:has(#dsg-old:checked) .d-new{display:none!important}
+.screen:has(#dsg-old:checked){--card-r:28px}
+.screen:not(:has(#dsg-old:checked)) .qcard .price__prev{opacity:0}
+
+/* tapping a card slides the row so the chosen card is fully in view. Track width: 16 + 3×128 + 2×12 + 16 = 440px. */
 .carousel__scroller{overflow:hidden;container-type:inline-size}
 .carousel__track{--shift:0px;transform:translateX(var(--shift));transition:transform .55s cubic-bezier(.22,.75,.2,1)}
-#q2:checked~.content .carousel__track{--shift:max(0px,(440px - 100cqw) / 2)}
-#q3:checked~.content .carousel__track{--shift:max(0px,440px - 100cqw)}
-@media (prefers-reduced-motion:reduce){.carousel__track{transition:none}}
+@media (prefers-reduced-motion:reduce){.carousel__track,.settings__sheet{transition:none}}
 
 /* ── profit text: a green light passes right → left; each letter swells and glows as it passes, then stays green.
    The text is never split into letters (Persian joins stay intact on every browser): every letter is animated
    through its own full copy of the text, clipped to that letter and scaled around it. ── */
-.profit{--step:34ms;--start:.2s;position:relative;display:block;height:24px;font-weight:500;font-size:15px;line-height:24px;white-space:nowrap}
+.profit{--step:34ms;--start:.2s;--pc:#13a457;position:relative;display:block;height:24px;font-weight:500;font-size:15px;line-height:24px;white-space:nowrap}
+.profit--new{font-weight:700;--pc:#007f46}
 .profit .base{color:transparent}
 .profit .sl{user-select:none;-webkit-user-select:none;position:absolute;left:0;right:0;top:-10px;height:44px;padding-top:10px;line-height:24px;color:#000;pointer-events:none;
   clip-path:inset(0 var(--r) 0 var(--l));transform-origin:var(--cx) 27px;
@@ -144,7 +195,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 @keyframes ch-pass{
   0%{transform:scale(1);color:#000;text-shadow:0 0 0 #3ee88d00}
   28%{transform:scale(1.28);color:#29d377;text-shadow:0 0 7px #3ee88d99}
-  100%{transform:none;color:#13a457;text-shadow:none}}
+  100%{transform:none;color:var(--pc);text-shadow:none}}
 
 /* sparkles that burst from where the light leaves the text */
 .fx{position:absolute;left:0;top:12px;width:0;height:0;pointer-events:none}
@@ -159,23 +210,22 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 @keyframes fx-fade{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 @keyframes fx-spin{from{rotate:0deg}to{rotate:var(--r)}}
 
-/* a new selection re-displays the text, which restarts everything; pressing the already-selected card resets it so it replays on release */
-.sheet:has(.qcard:active) .profit .sl,.sheet:has(.qcard:active) .fx i{animation:none}
-@media (prefers-reduced-motion:reduce){.profit .sl{animation:none;color:#13a457}.fx{display:none}}
+/* a new state re-displays the text, which restarts everything; pressing the already-selected card resets it so it replays on release */
+.screen:has(.qcard:active) .profit .sl,.screen:has(.qcard:active) .fx i{animation:none}
+@media (prefers-reduced-motion:reduce){.profit .sl{animation:none;color:var(--pc)}.fx{display:none}}
+
+/* ── generated state rules ── */
+%%STATE_CSS%%
 </style>
 </head>
 <body>
 <main class="screen">
+%%INPUTS%%
   <div class="backdrop" aria-hidden="true"></div>
   <div class="sheet-wrap">
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <input class="qradio" type="radio" name="qty" id="q0" checked>
-    <input class="qradio" type="radio" name="qty" id="q1">
-    <input class="qradio" type="radio" name="qty" id="q2">
-    <input class="qradio" type="radio" name="qty" id="q3">
-
     <header class="sheet__nav">
-      <h1 class="sheet__title" id="sheet-title">بستنی چوبی یخی موهیتو الکترولیت بدون قند کاله پرو ۶۴ گرم</h1>
+      <h1 class="sheet__title" id="sheet-title"><label for="set" style="cursor:inherit">بستنی چوبی یخی موهیتو الکترولیت بدون قند کاله پرو ۶۴ گرم</label></h1>
       <button class="pdp-close" type="button" aria-label="بستن"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="%%CLOSE%%"/></svg></button>
     </header>
 
@@ -188,13 +238,40 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
       </div>
     </div>
 
-    <div class="pdp-fab">
+    <div class="foot d-new">
+      <div class="price-row"><div class="pdp-priceCol">
+%%FAB_NEW%%
+      </div></div>
+      <div class="pdp-fab fab-new">
+        <div class="cnt-col">
+%%COUNTER%%
+        </div>
+        <button class="pdp-cart" type="button"><span>افزودن به سبد</span></button>
+      </div>
+    </div>
+
+    <div class="pdp-fab d-old">
       <div class="pdp-priceCol">
-%%FAB%%
+%%FAB_OLD%%
       </div>
       <button class="pdp-cart" type="button"><span>افزودن به سبد</span></button>
     </div>
   </section>
+  </div>
+
+  <div class="settings">
+    <label class="settings__scrim" for="set" aria-label="بستن تنظیمات"></label>
+    <section class="settings__sheet" role="dialog" aria-label="تنظیمات">
+      <header class="sheet__nav">
+        <h2 class="sheet__title" style="cursor:default">تنظیمات</h2>
+        <label class="pdp-close" for="set" aria-label="بستن"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="#000" d="%%CLOSE%%"/></svg></label>
+      </header>
+      <div class="settings__group">
+        <div class="settings__label">دیزاین</div>
+        <label class="opt opt--new" for="dsg-new"><span class="opt__radio"></span><span>دیزاین جدید</span><span class="opt__hint">پیش‌فرض</span></label>
+        <label class="opt opt--old" for="dsg-old"><span class="opt__radio"></span><span>دیزاین قبلی</span></label>
+      </div>
+    </section>
   </div>
 </main>
 </body>
