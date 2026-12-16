@@ -25,7 +25,7 @@ body{background:#fff;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 @media (hover:none){.screen{width:100%;max-width:none}.backdrop{background-size:100% auto}}
 
 /* ── Screen (no device frame, square corners, no status bar) ── */
-.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:clip;overscroll-behavior:none;background:#fff}  /* white: Safari takes the bottom bar colour from the fixed layer touching the bottom edge */
+.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:clip;overscroll-behavior:none;background:transparent}  /* transparent (as in the home artifact): a coloured full-screen fixed layer would set BOTH Safari bars; this way the top takes the black tint and the bottom the white page */
 /* home page behind the sheet: the supermarket home artifact rendered at 3×, dimmed by the library's modal scrim */
 .tint-top{position:fixed;top:0;left:0;right:0;z-index:100;height:max(1px,env(safe-area-inset-top,0px));background:#000;pointer-events:none}
 .tint-bottom{position:fixed;bottom:0;left:0;right:0;z-index:100;height:env(safe-area-inset-bottom,0px);background:#fff;pointer-events:none}
