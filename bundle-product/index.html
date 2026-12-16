@@ -201,7 +201,9 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
    snapping to it shows x۱ → row start, x۲ → card centred, last card → row end. These windows are the row's snap points,
    so a swipe settles on one of these three positions. State lives only in the radios (no links, no URL hash), so the
    page keeps working when the viewer swaps in a new version. */
-.carousel__scroller{margin-bottom:-12px;container-type:inline-size;scroll-behavior:smooth;scroll-snap-type:x mandatory}
+.carousel__scroller{margin-bottom:-12px;container-type:inline-size;scroll-behavior:smooth;scroll-snap-type:none}
+/* snapping starts only after the first choice, so nothing moves on page load (mobile Safari otherwise re-snaps the RTL row on load) */
+.screen:has(.qt:checked:not(#q0)) .carousel__scroller{scroll-snap-type:x mandatory}
 .qt{position:absolute;top:0;bottom:0;height:auto;width:100cqw;margin:0;padding:0;border:0;opacity:0;outline:none;-webkit-appearance:none;appearance:none;pointer-events:none;scroll-margin:0;scroll-snap-align:start;scroll-snap-stop:normal}
 .qt--1{right:-16px}
 .qt--2{left:50%;margin-left:-50cqw}
@@ -211,7 +213,7 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 @keyframes nosnap1{from,to{scroll-snap-align:none;display:none}}
 @keyframes nosnap2{from,to{scroll-snap-align:none;display:none}}
 @keyframes nosnap3{from,to{scroll-snap-align:none;display:none}}
-.screen:has(.qt--1:checked) .qt:not(.qt--1){animation:nosnap1 .6s}
+.screen:has(.qt--1:checked:not(#q0)) .qt:not(.qt--1){animation:nosnap1 .6s}
 .screen:has(.qt--2:checked) .qt:not(.qt--2){animation:nosnap2 .6s}
 .screen:has(.qt--3:checked) .qt:not(.qt--3){animation:nosnap3 .6s}
 @media (prefers-reduced-motion:reduce){.carousel__scroller{scroll-behavior:auto}.settings__sheet{transition:none}}
