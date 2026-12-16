@@ -11,11 +11,11 @@
 @font-face{font-family:Digikala;font-weight:700;font-style:normal;font-display:block;src:url(data:font/woff2;base64,%%F700%%) format("woff2")}
 
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
 
 /* ── Screen (no device frame, square corners, no status bar) ── */
-.screen{position:relative;display:flex;flex-direction:column;width:390px;max-width:100%;height:100vh;min-height:600px;margin:0 auto;overflow:hidden;background:#767474}
+.screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:hidden;overscroll-behavior:none;background:#767474}
 /* dimmed home page behind the sheet (static backdrop) */
 .backdrop{flex:1 1 auto;min-height:40px;margin-bottom:-32px;
   background:url(data:image/jpeg;base64,%%BG%%) center calc(100% - 32px)/390px auto no-repeat,linear-gradient(#b6b6b6,#b6b6b6) top/100% 50% no-repeat,#852438}
@@ -114,16 +114,18 @@ body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-we
 .fab__opt{display:none}
 #q1:checked~.pdp-fab .fab__opt--1,#q2:checked~.pdp-fab .fab__opt--2,#q3:checked~.pdp-fab .fab__opt--3{display:flex}
 
-/* ── profit text: each letter grows & lights up green as the light passes (right → left), then stays green ── */
-.profit{--step:26ms;--start:.2s;position:relative;display:block;height:24px;font-weight:500;font-size:15px;line-height:24px;white-space:nowrap;color:#000}
-.profit .ch{display:inline-block;line-height:24px;color:#000;transform-origin:50% 70%;will-change:transform;
+/* ── profit text: a green light passes right → left; each letter swells and glows as it passes, then stays green.
+   The text is never split into letters (Persian joins stay intact on every browser): every letter is animated
+   through its own full copy of the text, clipped to that letter and scaled around it. ── */
+.profit{--step:26ms;--start:.2s;position:relative;display:block;height:24px;font-weight:500;font-size:15px;line-height:24px;white-space:nowrap}
+.profit .base{color:transparent}
+.profit .sl{user-select:none;-webkit-user-select:none;position:absolute;left:0;right:0;top:-10px;height:44px;padding-top:10px;line-height:24px;color:#000;pointer-events:none;
+  clip-path:inset(0 var(--r) 0 var(--l));transform-origin:var(--cx) 27px;
   animation:ch-pass .3s cubic-bezier(.2,.8,.3,1) calc(var(--start) + var(--i) * var(--step)) both}
-.profit .num{direction:ltr;unicode-bidi:isolate}
-/* letters scale in place (no reflow): the line and its baseline never move */
 @keyframes ch-pass{
   0%{transform:scale(1);color:#000;text-shadow:0 0 0 #3ee88d00}
   28%{transform:scale(1.22);color:#29d377;text-shadow:0 0 7px #3ee88d99}
-  100%{transform:scale(1);color:#13a457;text-shadow:0 0 0 #3ee88d00}}
+  100%{transform:none;color:#13a457;text-shadow:none}}
 
 /* sparkles that burst from where the light leaves the text */
 .fx{position:absolute;left:0;top:12px;width:0;height:0;pointer-events:none}
@@ -139,8 +141,8 @@ body{background:#ededed;font-family:Digikala,system-ui,sans-serif;color:#000;-we
 @keyframes fx-spin{from{rotate:0deg}to{rotate:var(--r)}}
 
 /* a new selection re-displays the text, which restarts everything; pressing the already-selected card resets it so it replays on release */
-.sheet:has(.qcard:active) .profit .ch,.sheet:has(.qcard:active) .fx i{animation:none}
-@media (prefers-reduced-motion:reduce){.profit .ch{animation:none;color:#13a457}.fx{display:none}}
+.sheet:has(.qcard:active) .profit .sl,.sheet:has(.qcard:active) .fx i{animation:none}
+@media (prefers-reduced-motion:reduce){.profit .sl{animation:none;color:#13a457}.fx{display:none}}
 </style>
 </head>
 <body>

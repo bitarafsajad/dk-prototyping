@@ -100,32 +100,38 @@ FX = [
   ("d", 3,-33,-24,  0,"#5fdc95",-3,-6, 90),
   ("s",11, -8,-28, 15,"#d4f7a8", 1,-7, 70),
 ]
+import io as _io, uharfbuzz as _hb
+from fontTools.ttLib import TTFont as _TTFont
+_ft = _TTFont(FONTS + "Digikala-Medium.woff2"); _ft.flavor = None
+_bb = _io.BytesIO(); _ft.save(_bb)
+_HBFONT = _hb.Font(_hb.Face(_bb.getvalue()))
+def _shape(text, direction):
+    b = _hb.Buffer(); b.add_str(text); b.direction = direction; b.script = "Arab"; b.language = "fa"
+    _hb.shape(_HBFONT, b, {})
+    return [(i.cluster, p.x_advance) for i, p in zip(b.glyph_infos, b.glyph_positions)]
+
 def profit(num):
-    # every character is its own inline-block so it can scale without reflowing the line;
-    # zero-width joiners keep Persian letters in their connected (initial/medial/final) forms
-    ZWJ = "‍"
-    RIGHT_ONLY = set("اآدذرزژو")
-    def letter(c): return "؀" <= c <= "ۿ" and c not in FA and c != "٬"
-    def dual(c): return letter(c) and c not in RIGHT_ONLY
-    words = num + " تومان سود"
-    chars = list(words)
-    nlen = len(num)
-    vis = list(range(nlen))[::-1] + list(range(nlen, len(chars)))   # visual rank → logical index
-    rank = {li: r for r, li in enumerate(vis)}
-    def ch(i):
-        c = chars[i]
-        pre = ZWJ if i > 0 and letter(c) and dual(chars[i-1]) else ""
-        post = ZWJ if i + 1 < len(chars) and dual(c) and letter(chars[i+1]) else ""
-        return f'<span class="ch" style="--i:{rank[i]}">{pre}{c}{post}</span>'
-    numhtml = '<span class="num">' + "".join(ch(i) for i in range(nlen)) + '</span>'
-    rest = "".join(ch(i) if chars[i] != " " else " " for i in range(nlen, len(chars)))
-    spans = numhtml + rest
-    n = len(chars) - 1
+    # The text is never split, so Persian letters keep their joins on every browser.
+    # Each letter is animated through its own full copy of the text, clipped to that letter's slice
+    # and scaled around it. Slice positions are measured with HarfBuzz from the same font file.
+    rest = " تومان سود"
+    words = num + rest
+    runs = [(rest, _shape(rest, "rtl"), len(num)), (num, _shape(num, "ltr"), 0)]  # visual order, left → right
+    x = 0; ext = {}
+    for text, glyphs, off in runs:
+        for cl, adv in glyphs:
+            li = off + cl; s0, s1 = ext.get(li, (x, x)); ext[li] = (min(s0, x), max(s1, x + adv)); x += adv
+    total = x
+    slices = sorted(((s0, s1) for li, (s0, s1) in ext.items() if words[li] != " "), key=lambda t: -t[0])  # right → left
+    sl = "".join(
+        f'<span class="sl" style="--i:{k};--l:{s0/total*100:.3f}%;--r:{(total-s1)/total*100:.3f}%;--cx:{(s0+s1)/2/total*100:.3f}%">{words}</span>'
+        for k, (s0, s1) in enumerate(slices))
     fx = "".join(
         (f'<i style="--z:{z}px;--x:{x}px;--y:{y}px;--r:{r}deg;--c:{c};--dx:{dx}px;--dy:{dy}px;--d:{d}ms">{STAR}</i>' if k == "s"
          else f'<i class="dot" style="--z:{z}px;--x:{x}px;--y:{y}px;--r:0deg;--c:{c};--dx:{dx}px;--dy:{dy}px;--d:{d}ms"></i>')
         for k, z, x, y, r, c, dx, dy, d in FX)
-    return f'<span class="profit" style="--n:{n}" aria-label="{words}"><span aria-hidden="true">{spans}</span><span class="fx" aria-hidden="true">{fx}</span></span>'
+    return (f'<span class="profit" style="--n:{len(slices)-1}"><span class="base">{words}</span>'
+            f'<span aria-hidden="true">{sl}</span><span class="fx" aria-hidden="true">{fx}</span></span>')
 
 def fabprice(q, unit):
     total = q * unit; save = q * PREV - total

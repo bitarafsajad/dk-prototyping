@@ -21,7 +21,8 @@ A clickable prototype of the **"انتخاب تعداد"** (choose quantity) bot
 - Selection = hidden radio inputs + `<label>` cards, sibling selectors (`#q1:checked ~ …`).
 - Switching the footer option toggles `display`, which restarts the CSS animations.
 - Replay on the selected card: `.sheet:has(.qcard:active)` sets `animation: none` while pressed, so it restarts on release. (iOS Safari does not apply `:active` on touch without JS, so this one replay case may not fire there.)
-- Letters are individual `inline-block` spans scaled with `transform` (no reflow, fixed baseline); zero-width joiners keep Persian letters in their connected forms.
+- The text is never split into letters, so Persian shaping stays intact on every browser (desktop and mobile). Each letter is animated through its own full copy of the text, clipped (`clip-path: inset()`) to that letter's slice and scaled around it with `transform` — no reflow, fixed baseline. Slice positions are measured at build time with HarfBuzz from the same font file.
+- The screen is `position: fixed` and `html, body` don't scroll, so the sheet stays put on mobile; only the cards row scrolls sideways.
 
 ## Files
 
@@ -37,7 +38,7 @@ docs/               ← screenshots
 Rebuild after editing `src/template.html` or `src/build.py`:
 
 ```bash
-pip install pillow
+pip install pillow uharfbuzz fonttools brotli
 python3 src/build.py   # writes ../index.html
 ```
 
