@@ -6,7 +6,7 @@ A clickable prototype of the **"انتخاب تعداد"** (choose quantity) bot
 
 ![qty 1](docs/screenshot-x1.png) ![qty 5](docs/screenshot-x5.png)
 
-- Safari colouring (as the supermarket home artifact does it in its dark mode): `viewport-fit=cover`, a black page base and `theme-color` #000 so the status bar is black, a transparent fixed screen layer (a coloured full-screen fixed layer would set both Safari bars), and a white fixed bar touching the bottom edge (the 8px under the sheet plus the bottom safe area) so the bottom of the device is white. The sheet and settings sheet sit above it; on phones the screen spans the full width.
+- Safari colouring: `viewport-fit=cover`, a black page base and `theme-color` #000 for a black status bar, a transparent fixed screen layer, and behind it two fixed colour layers that are never visible (top half black, bottom half white) so Safari can take a black colour at the top edge and a white one at the bottom. The sheet keeps its 8px gap above the bottom safe area, with the dark scrim under it; on phones the screen spans the full width.
 
 ## What it does
 

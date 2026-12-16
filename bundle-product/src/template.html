@@ -15,9 +15,7 @@
 
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:clip;overscroll-behavior:none}
-/* Safari colouring (as the supermarket home artifact does it in its dark mode): the page base and theme-color are BLACK,
-   so the status bar is black; the bottom bar takes its colour from a white FIXED bar touching the bottom edge
-   (.tint-bottom: the 8px under the sheet plus the bottom safe area), so the bottom of the device is white. */
+/* Safari colouring: page base and theme-color BLACK (status bar); the bottom comes from the white layer below. */
 html{background:#000}
 body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webkit-font-smoothing:antialiased}
 @media (min-width:600px) and (hover:hover){html,body{background:#ededed}}
@@ -27,9 +25,11 @@ body{background:#000;font-family:Digikala,system-ui,sans-serif;color:#000;-webki
 /* ── Screen (no device frame, square corners, no status bar) ── */
 .screen{position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;width:390px;max-width:100%;margin:0 auto;overflow:clip;overscroll-behavior:none;background:transparent}  /* transparent: a coloured full-screen fixed layer would set BOTH Safari bars to its colour */
 /* home page behind the sheet: the supermarket home artifact rendered at 3×, dimmed by the library's modal scrim */
-.tint-top{position:fixed;top:0;left:0;right:0;z-index:100;height:max(1px,env(safe-area-inset-top,0px));background:#000;pointer-events:none}
-.tint-bottom{position:fixed;bottom:0;left:0;right:0;z-index:100;height:calc(8px + env(safe-area-inset-bottom,0px));background:#fff;pointer-events:none}
-.backdrop{position:absolute;inset:0;top:env(safe-area-inset-top,0px);background:#fff url(data:image/jpeg;base64,%%BG%%) top center/390px auto no-repeat}
+/* Two big fixed colour layers BEHIND the screen (never visible: the home image and scrim cover them). Safari colours
+   its bars from the fixed layer at each edge, so: top half black → black status bar, bottom half white → white bottom. */
+.tint-top{position:fixed;top:0;left:0;right:0;height:50%;z-index:-1;background:#000;pointer-events:none}
+.tint-bottom{position:fixed;bottom:0;left:0;right:0;height:50%;z-index:-1;background:#fff;pointer-events:none}
+.backdrop{position:absolute;inset:0;top:env(safe-area-inset-top,0px);background:transparent url(data:image/jpeg;base64,%%BG%%) top center/390px auto no-repeat}
 .backdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000003d,#737373f0)}
 .sheet-wrap{position:relative;z-index:1;flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
 
