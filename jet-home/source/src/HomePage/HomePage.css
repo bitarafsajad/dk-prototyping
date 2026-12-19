@@ -478,8 +478,9 @@
   transform: translate3d(0, calc(var(--blk-y) + 8px + var(--grab-now)), 0);
 }
 .home[data-layout="search"][data-theme="dark"] .home__headerBg {
+  --hb-cut: calc(128px + var(--grab) - var(--blk-h) - var(--grab-now));   /* what the clip cuts off the bottom */
   height: calc(136px + var(--grab));
-  clip-path: inset(0 0 calc(128px + var(--grab) - var(--blk-h) - var(--grab-now)) 0 round 32px 32px 0 0);
+  clip-path: inset(0 0 var(--hb-cut) 0 round 32px 32px 0 0);
 }
 .home__grabber {                             /* the Grabber component (32 × 6), placed on the sheet edge */
   position: absolute;
@@ -512,4 +513,24 @@
 .home[data-layout="search"][data-mode="top"] {
   --t: 420ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);   /* quick but smooth: no slow start, soft landing */
+}
+
+/* ---- scroll divider on the header's own bottom edge. It used to be part of the search block (block top + 71), which
+   moves on the page curve while the white header's edge moves differently (light: the sheet's height jumps and its
+   transform eases; dark: the clip eases over 360ms) — so for a moment the line sat a few px off the edge. Drawn by the
+   header sheet itself it can't: light, it is the sheet's bottom pixel; dark, it rides the clip's bottom with the clip's
+   own transition. ---- */
+.home[data-layout="search"] .home__searchBlock .sh__divider { display: none; }
+.home[data-layout="search"] .home__headerBg::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #dad7d3;
+  opacity: 0; transition: opacity 80ms linear; pointer-events: none;
+}
+.home[data-layout="search"][data-collapsed] .home__headerBg::after { opacity: 1; transition: opacity 160ms linear 200ms; }
+.home[data-layout="search"][data-theme="dark"] .home__headerBg::after {
+  bottom: auto; top: 0;
+  transform: translate3d(0, calc(135px + var(--grab) - var(--hb-cut)), 0);   /* 1px above the clip's bottom */
+  transition: opacity 80ms linear, transform 360ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.home[data-layout="search"][data-theme="dark"][data-collapsed] .home__headerBg::after {
+  transition: opacity 160ms linear 200ms, transform 360ms cubic-bezier(0.32, 0.72, 0, 1);
 }

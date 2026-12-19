@@ -256,12 +256,13 @@ within Figma's 328–360 px card limits.
 - **Promotion carousel "شگفت‌انگیز"** uses the double-line variant **with titles** (on request).
 - **«خرید بصرفه»** (Figma Sajad 962:36447) takes the place of «محصولات نیوآ» on the **home page only**
   (`BUNDLE_SECTION` in `Carousel/demoData.js`; the store page and search keep `SECTIONS` as before).
-  The same promotion Carousel: green #289E5F band, artwork, two rows of 5 cards, every item discounted.
+  The same promotion Carousel: green #289E5F band, artwork, one row of 10 cards that scrolls (`line: "single"`), every item discounted.
   Visible cards use Figma's texts; the two cards reached by scrolling (Pegah milk, Tohfe tuna) use
   titles and prices from digikalajet.com (a discount was added to the tuna, which had none there).
 - **Assistant** is ~12.5 % larger than the 72 px Figma frame (on request) and the JSON's horizontal
   travel and label are removed.
 - **Product titles** truncate like Figma: line 1 wraps at a word, line 2 runs to the edge and is cut mid-word with "…" (which may run into the card padding, as in Figma) — a CSS line clamp would end line 2 at a word. The break is measured with a Range (`CardTitle` in ProductCard).
+- **Header scroll divider** (search layout) is drawn by the white header sheet itself (`.home__headerBg::after`), so it always sits on the sheet's bottom edge while the header collapses / expands — light: the sheet's bottom pixel; dark: it rides the clip's bottom (`--hb-cut`) on the clip's own transition.
 - **Pillars scroll rule:** down → hidden, up → compact, top → default.
 - **Product data** is sample data (names, sizes, prices) — the production site blocks automated
   access. Replace `source/src/Carousel/demoData.js` with real data.

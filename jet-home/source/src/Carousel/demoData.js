@@ -123,7 +123,7 @@ export const SECTIONS = [
 export const BUNDLE_SECTION = {
   id: "bundle",
   appearance: "promotion",
-  line: "double",
+  line: "single",   /* one row of cards that scrolls */
   color: "#289e5f",
   title: "خرید بصرفه",
   description: "چندتا بخر، ارزون‌تر حساب کن!",

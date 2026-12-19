@@ -67,4 +67,4 @@
 .home[data-ask] .sh__field, .home[data-ask] .sh:not(.is-collapsed) .sh__mic { pointer-events: auto; }
 /* the white header piece ends under the search field (the card takes the line's place) */
 .home[data-ask][data-layout="search"]:not([data-theme="dark"])[data-mode="top"]:not([data-collapsed]) .home__headerBg { transform: translate3d(0, calc(var(--blk-y) + 76px - var(--safe-top) - 260px), 0); }
-.home[data-ask][data-layout="search"][data-theme="dark"]:not([data-collapsed]) .home__headerBg { clip-path: inset(0 0 52px 0 round 32px 32px 0 0); }
+.home[data-ask][data-layout="search"][data-theme="dark"]:not([data-collapsed]) .home__headerBg { --hb-cut: 52px; }
