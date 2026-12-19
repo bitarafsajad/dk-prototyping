@@ -22,6 +22,7 @@ export default function SettingsSheet({
   layout = "search", onLayout,
   weather, onWeather,
   category, onCategory,
+  addrFlags = {}, onAddrFlags,
 }) {
   const sheetRef = useRef(null);
   useEffect(() => {
@@ -92,6 +93,15 @@ export default function SettingsSheet({
             />
           ))}
         </section>
+
+        {onAddrFlags && (
+          <section className="set__group">
+            <h3 className="set__gtitle">آدرس</h3>
+            <SwitchRow label="اختلال GPS" hint="موقعیت فعلی دقیق نیست" checked={!!addrFlags.jam} onChange={(on) => onAddrFlags({ ...addrFlags, jam: on })} />
+            <SwitchRow label="گیرنده شخص دیگر" hint="جزئیات آدرس: نام و شماره گیرنده" checked={addrFlags.recipient !== false} onChange={(on) => onAddrFlags({ ...addrFlags, recipient: on })} />
+            <SwitchRow label="انتخاب فوری با چیپ" hint="بدون «تایید آدرس»" checked={!!addrFlags.quickChip} onChange={(on) => onAddrFlags({ ...addrFlags, quickChip: on })} />
+          </section>
+        )}
 
         <button type="button" className="set__done" onClick={onClose}>تأیید</button>
       </div>

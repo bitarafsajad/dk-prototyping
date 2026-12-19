@@ -8,6 +8,7 @@ import Vendor from "../Vendor";
 import Aisle from "../Aisle";
 import { ProductModalHost } from "../ProductModal";
 import { BundleSheetHost } from "../BundleSheet";
+import { useAddressFlow, AddressCard } from "../AddressFlow";
 import Carousel, { SECTIONS, BUNDLE_SECTION } from "../Carousel";
 import BottomNavigation from "../BottomNavigation";
 import { WEATHER_BACKGROUNDS, SearchHeader } from "../TopNavigation";
@@ -157,12 +158,14 @@ const CompactHeader = memo(function CompactHeader({ headerRef, place, address, o
  *                  Safari: top only; home-screen app: top + bottom)
  */
 /** Everything inside the scrolling card — memoised so scroll-state changes never re-render it. */
-const PageContent = memo(function PageContent({ sections, place, address, onLocationClick, onSearchClick, onCategorySelect, weather, category, layout }) {
+const PageContent = memo(function PageContent({ sections, place, address, onLocationClick, onSearchClick, onCategorySelect, weather, category, layout, ask, askRef, askCard }) {
   return (
     <div className="home__inner">
       {layout === "search" ? (
         <>
           <div className="home__spacer" aria-hidden="true" />   {/* room under the fixed header */}
+          {/* «تحویل به …؟» — asked on every app start, in place of the «تحویل به» line (AddressFlow) */}
+          {ask && <AddressCard data={ask} elRef={askRef} {...askCard} />}
           <NarrowBanner className="home__narrow" />
         </>
       ) : (
@@ -255,6 +258,21 @@ export default function HomePage({
   const dark = theme === "dark" && layout === "search";
   // grabber on top of the dark sheet (Figma 2817:7633) — on by default
   const [grabber, setGrabber] = useState(() => load("jet.grabber", "on", ["on", "off"]) === "on");
+  // address flow (kamyaryp/address): usability-test switches, remembered per device
+  const [addrFlags, setAddrFlags] = useState(() => ({
+    jam: load("jet.addr.jam", "off", ["on", "off"]) === "on",
+    recipient: load("jet.addr.recv", "on", ["on", "off"]) === "on",
+    quickChip: load("jet.addr.quick", "off", ["on", "off"]) === "on",
+  }));
+  useEffect(() => {
+    try {
+      localStorage.setItem("jet.addr.jam", addrFlags.jam ? "on" : "off");
+      localStorage.setItem("jet.addr.recv", addrFlags.recipient ? "on" : "off");
+      localStorage.setItem("jet.addr.quick", addrFlags.quickChip ? "on" : "off");
+    } catch { /* private mode */ }
+  }, [addrFlags]);
+  const addrFlow = useAddressFlow(homeRef, scrollerRef, { cardless: layout !== "search", flags: addrFlags });
+  const lineAddress = addrFlow.addr ?? searchAddress;
   // browser chrome follows the page: black status bar / page behind in dark
   useEffect(() => {
     const color = dark ? "#000000" : "#ffffff";
@@ -304,6 +322,7 @@ export default function HomePage({
       data-collapsed={layout === "search" && collapsed ? "" : undefined}
       data-leaving={leaving}
       data-standalone={standalone ? "" : undefined}
+      data-ask={addrFlow.ask && layout === "search" ? "" : undefined}
       style={{ ...vars, ...style }}
     >
       <div className="home__backdrop" />
@@ -330,9 +349,9 @@ export default function HomePage({
             <SearchHeader
               collapsed={collapsed}
               label="تحویل به"
-              address={searchAddress}
+              address={lineAddress}
               onSearchClick={onSearchClick}
-              onLocationClick={onLocationClick}
+              onLocationClick={addrFlow.onLine}
             />
           </div>
         )}
@@ -341,10 +360,10 @@ export default function HomePage({
       {/* contentFrame */}
       <div className="home__card">
         {layout === "weather" && (
-          <CompactHeader headerRef={headerRef} place={place} address={address} onLocationClick={onLocationClick} onSearchClick={onSearchClick} />
+          <CompactHeader headerRef={headerRef} place={place} address={addrFlow.addr ?? address} onLocationClick={addrFlow.onLine} onSearchClick={onSearchClick} />
         )}
         <div className="home__scroller" ref={scrollerRef}>
-          <PageContent sections={sections} place={place} address={address} onLocationClick={onLocationClick} onSearchClick={onSearchClick} onCategorySelect={onCategorySelect} weather={weather} category={category} layout={layout} />
+          <PageContent sections={sections} place={place} address={addrFlow.addr ?? address} onLocationClick={addrFlow.onLine} onSearchClick={onSearchClick} onCategorySelect={onCategorySelect} weather={weather} category={category} layout={layout} ask={layout === "search" ? addrFlow.ask : null} askRef={addrFlow.cardRef} askCard={addrFlow.card} />
         </div>
       </div>
 
@@ -361,6 +380,8 @@ export default function HomePage({
         onCategory={setCategory}
         layout={layout}
         onLayout={setLayout}
+        addrFlags={addrFlags}
+        onAddrFlags={setAddrFlags}
       />
 
       <BottomNavigation

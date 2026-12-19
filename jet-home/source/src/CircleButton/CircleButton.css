@@ -24,3 +24,8 @@
 }
 .cbtn--glass:hover { background: linear-gradient(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.04)), rgb(245 245 245 / 0.16); }
 .cbtn--glass:active { transform: scale(1.0909); }
+
+/* sizes (Figma Button: circle 52 / 44 / 32, icon 24 / 24 / 20) — after the variants so they win */
+.cbtn.cbtn--medium { width: 44px; height: 44px; }
+.cbtn.cbtn--small { width: 32px; height: 32px; }
+.cbtn.cbtn--small svg { width: 20px; height: 20px; }
