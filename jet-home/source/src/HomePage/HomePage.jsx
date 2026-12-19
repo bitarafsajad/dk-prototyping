@@ -7,7 +7,8 @@ import NarrowBanner from "../NarrowBanner";
 import Vendor from "../Vendor";
 import Aisle from "../Aisle";
 import { ProductModalHost } from "../ProductModal";
-import Carousel, { SECTIONS } from "../Carousel";
+import { BundleSheetHost } from "../BundleSheet";
+import Carousel, { SECTIONS, BUNDLE_SECTION } from "../Carousel";
 import BottomNavigation from "../BottomNavigation";
 import { WEATHER_BACKGROUNDS, SearchHeader } from "../TopNavigation";
 import SettingsSheet from "./SettingsSheet";
@@ -185,14 +186,15 @@ const PageContent = memo(function PageContent({ sections, place, address, onLoca
 const MemoPillars = memo(Pillars);
 
 /** Home order: the first default section right after the banners, then شگفت‌انگیز. */
-const HOME_ORDER = ["kharbar", "amazing", "labaniat", "nivea", "meat"];
+const HOME_ORDER = ["kharbar", "amazing", "labaniat", "bundle", "meat"];
 const homeSections = (list) =>
   [...list].sort((a, b) => {
     const ia = HOME_ORDER.indexOf(a.id), ib = HOME_ORDER.indexOf(b.id);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
   });
 
-const DEFAULT_SECTIONS = homeSections(SECTIONS);
+// on home, «خرید بصرفه» takes the place of «محصولات نیوآ» (other pages keep SECTIONS as is)
+const DEFAULT_SECTIONS = homeSections(SECTIONS.map((s) => (s.id === "nivea" ? BUNDLE_SECTION : s)));
 
 export default function HomePage({
   sections = DEFAULT_SECTIONS,
@@ -291,6 +293,7 @@ export default function HomePage({
 
   return (
     <ProductModalHost containerRef={homeRef}>
+    <BundleSheetHost containerRef={homeRef}>
     <div
       ref={homeRef}
       className={`home ${className}`.trim()}
@@ -367,6 +370,7 @@ export default function HomePage({
         style={{ position: "absolute" }}
       />
     </div>
+    </BundleSheetHost>
     </ProductModalHost>
   );
 }

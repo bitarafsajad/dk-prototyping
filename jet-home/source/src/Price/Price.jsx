@@ -31,6 +31,9 @@ export function formatPrice(v) {
  *  state            "available" | "outOfStock"
  *  isPricePending   shows `pendingText` instead of a price
  *  direction        "rtl" | "ltr"  (alignment)
+ *  alt / altState   optional node that slides (vertically) in place of the previous price:
+ *                   "idle" previous price shown · "in" alt slides up in · "out" alt slides up out
+ *                   and the previous price comes back up from below
  */
 export default function Price({
   finalPrice = 1399000,
@@ -40,6 +43,8 @@ export default function Price({
   isPricePending = false,
   pendingText = "قیمت با داروخانه",
   direction = "rtl",
+  alt,
+  altState = "idle",
   className = "",
   style,
 }) {
@@ -65,9 +70,12 @@ export default function Price({
         {discounted && <span className="price__highlight" aria-hidden="true" />}
       </div>
       {discounted && previousPrice != null && (
-        <div className="price__prev">
-          <s className="price__prev-value" style={{ textDecoration: "none" }}>{formatPrice(previousPrice)}</s>
-          <span className="price__strike" aria-hidden="true" />
+        <div className={`price__prev${alt ? " price__prev--swap" : ""}${alt && altState !== "idle" ? ` is-${altState}` : ""}`}>
+          <span className="price__prevInner">
+            <s className="price__prev-value" style={{ textDecoration: "none" }}>{formatPrice(previousPrice)}</s>
+            <span className="price__strike" aria-hidden="true" />
+          </span>
+          {alt && <span className="price__alt" aria-hidden={altState !== "in" || undefined}>{alt}</span>}
         </div>
       )}
     </div>

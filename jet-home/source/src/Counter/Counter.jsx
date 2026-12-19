@@ -166,7 +166,7 @@ export default function Counter({
   unit,
   state: forcedState,
   fluid = false,
-  collapseAfter = 1500,
+  collapseAfter = 5000,
   backdrop,
   onChange,
   className = "",

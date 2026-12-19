@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Counter, Thumbnail, Price, DiscountBadge, TextBadge, ProductCard, BottomNavigation, Carousel, SECTIONS, Category, Banner, Pillars, TopNavigation, SearchHeader, CategoryRow, NarrowBanner, Vendor, DEFAULT_TABS, Aisle,
   SearchField, CircleButton, ChipGroup, ListHeading, Grabber, SwitchRow, VendorHero, VendorHeader, VendorInfo, CouponSlider, DeliveryTimeBadge, DeliveryPriceBadge,
-  VENDOR_COUPONS, VENDOR_LIST, VENDOR_CHIPS, VendorCard, VendorRow, TabBar, RECENT_SEARCHES, SEARCH_TABS, icons } from "../src";
+  VENDOR_COUPONS, VENDOR_LIST, VENDOR_CHIPS, VendorCard, VendorRow, TabBar, RECENT_SEARCHES, SEARCH_TABS, icons, BundleSheetHost, BUNDLE_SECTION } from "../src";
 import sunscreen from "../src/assets/product-sunscreen.webp";
 import shampoo from "../src/assets/product-shampoo.webp";
 import cereal from "../src/assets/product-cereal.webp";
@@ -66,6 +66,18 @@ function Phone({ variant }) {
   );
 }
 
+
+/** «خرید بصرفه»: the first + opens the «انتخاب تعداد» sheet inside this phone frame. */
+function BundleDemo() {
+  const frame = useRef(null);
+  return (
+    <div ref={frame} className="pv-home" style={{ position: "relative", height: 700, overflow: "hidden" }}>
+      <BundleSheetHost containerRef={frame}>
+        <Carousel {...BUNDLE_SECTION} />
+      </BundleSheetHost>
+    </div>
+  );
+}
 
 function SearchBlocks({ dk, yd }) {
   const [q, setQ] = useState("");
@@ -245,6 +257,10 @@ function App() {
       <section className="pv-section">
         <h2>Category — V3</h2>
         <div className="pv-home"><Category variant="v3" /></div>
+      </section>
+      <section className="pv-section">
+        <h2>BundleSheet — «خرید بصرفه»: tap + → «انتخاب تعداد» (x۱ / x۲ / بیشتر از x۳, counter, rolling total, savings sweep) → افزودن به سبد; tap the sheet title for its settings</h2>
+        <BundleDemo />
       </section>
       <section className="pv-section">
         <h2>Carousel — home page sections (390px)</h2>

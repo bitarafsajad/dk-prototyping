@@ -28,6 +28,17 @@ import nivea11 from "./assets/nivea-11.webp";
 import nivea12 from "./assets/nivea-12.webp";
 import nivea13 from "./assets/nivea-13.webp";
 import niveaArtwork from "./assets/nivea-artwork.webp";
+import bundle1 from "./assets/bundle-1.webp";
+import bundle2 from "./assets/bundle-2.webp";
+import bundle3 from "./assets/bundle-3.webp";
+import bundle4 from "./assets/bundle-4.webp";
+import bundle5 from "./assets/bundle-5.webp";
+import bundle6 from "./assets/bundle-6.webp";
+import bundle7 from "./assets/bundle-7.webp";
+import bundle8 from "./assets/bundle-8.webp";
+import bundle9 from "./assets/bundle-9.webp";
+import bundle10 from "./assets/bundle-10.webp";
+import bundleArtwork from "./assets/bundle-artwork.webp";
 
 const inHours = (h) => Date.now() + h * 3600 * 1000;
 
@@ -98,3 +109,35 @@ export const SECTIONS = [
     ],
   },
 ];
+
+/**
+ * «خرید بصرفه» (Figma Sajad 962:36447) — on the HOME page it takes the place of
+ * «محصولات نیوآ». Promotion, two rows; every item is discounted.
+ * Rows: the first half of `products` is the top row, the rest the bottom row.
+ * Visible cards: texts from Figma. Cards only reached by scrolling (milk, tuna):
+ * titles and prices from digikalajet.com.
+ * `bundle` → tapping the card's + opens the «انتخاب تعداد» sheet (BundleSheet):
+ *   unit    the size shown on the sheet's cards («۲ × ۶۴ گرمی»)
+ *   prices  unit price for 1 / 2 / 3-or-more (x1 = the card's own price)
+ */
+export const BUNDLE_SECTION = {
+  id: "bundle",
+  appearance: "promotion",
+  line: "double",
+  color: "#289e5f",
+  title: "خرید بصرفه",
+  description: "چندتا بخر، ارزون‌تر حساب کن!",
+  visual: { src: bundleArtwork, alt: "" },
+  products: [
+    { id: "bundle-1", title: "نوشابه انرژی زا بدون شکر هپی لایف ۲۵۰ میلی لیتر", image: bundle1, price: 130000, previousPrice: 135000, discountPercent: 4, maxQuantity: 10, bundle: { unit: "۲۵۰ سی‌سی", prices: [130000, 125000, 118000] } },
+    { id: "bundle-2", title: "پاستیل شیبا طرح ترش - ۹۰ گرم", image: bundle2, price: 114000, previousPrice: 120000, discountPercent: 5, maxQuantity: 10, bundle: { unit: "۹۰ گرمی", prices: [114000, 109000, 104000] } },
+    { id: "bundle-3", title: "پک 2 تایی بستنی عروسکی چوبی دومینو ۵۰ گرم", image: bundle3, price: 92000, previousPrice: 100000, discountPercent: 8, maxQuantity: 10, bundle: { unit: "پک ۲ تایی", prices: [92000, 88000, 84000] } },
+    { id: "bundle-4", title: "کره پاستوریزه پاک وزن ۱۰۰ گرم", image: bundle4, price: 148000, previousPrice: 153000, discountPercent: 3, maxQuantity: 10, bundle: { unit: "۱۰۰ گرمی", prices: [148000, 143000, 138000] } },
+    { id: "bundle-5", title: "شیر پر چرب پگاه - ۱ لیتر", image: bundle5, price: 159505, previousPrice: 167900, discountPercent: 5, maxQuantity: 10, bundle: { unit: "۱ لیتری", prices: [159505, 153000, 148000] } },
+    { id: "bundle-6", title: "بستنی چوبی یخی موهیتو الکترولیت بدون قند کاله پرو ۶۴ گرم", image: bundle6, price: 43000, previousPrice: 45000, discountPercent: 4, maxQuantity: 10, bundle: { unit: "۶۴ گرمی", prices: [43000, 40000, 38000] } },
+    { id: "bundle-7", title: "رنگارنگ مینو یک عدد ۱۴ گرم", image: bundle7, price: 10000, previousPrice: 12000, discountPercent: 16, maxQuantity: 10, bundle: { unit: "۱۴ گرمی", prices: [10000, 9500, 9000] } },
+    { id: "bundle-8", title: "شیر پرومیلک کاله پرو با طعم قهوه - ۳۳۰ میلی لیتر", image: bundle8, price: 175000, previousPrice: 189000, discountPercent: 7, maxQuantity: 10, bundle: { unit: "۳۳۰ سی‌سی", prices: [175000, 168000, 162000] } },
+    { id: "bundle-9", title: "نکتار آناناس سن ایچ حجم ۷۵۰ میلی لیتر", image: bundle9, price: 215000, previousPrice: 227000, discountPercent: 5, maxQuantity: 10, bundle: { unit: "۷۵۰ سی‌سی", prices: [215000, 207000, 199000] } },
+    { id: "bundle-10", title: "کنسرو ماهی تن در روغن تحفه - ۱۸۰ گرم", image: bundle10, price: 285000, previousPrice: 300000, discountPercent: 5, maxQuantity: 10, bundle: { unit: "۱۸۰ گرمی", prices: [285000, 274000, 265000] } }
+  ],
+};

@@ -83,6 +83,23 @@
   transform-origin: 0 0;
 }
 
+.price__prevInner { position: relative; display: flex; flex-direction: column; justify-content: center; height: 100%; }
+/* swap: another line (e.g. the bundle savings) rolls up in place of the previous price, then rolls on
+   up and away while the previous price comes back up from below */
+.price__alt { position: absolute; right: 0; top: -3px; direction: rtl; white-space: nowrap; transform: translateY(14px); opacity: 0; pointer-events: none; }
+.price--ltr .price__alt { right: auto; left: 0; }
+.price__prev--swap.is-in .price__prevInner,
+.price__prev--swap.is-in .price__alt,
+.price__prev--swap.is-out .price__alt { transition: transform .35s cubic-bezier(.2, .75, .25, 1), opacity .25s ease; }
+.price__prev--swap.is-in .price__prevInner { transform: translateY(-14px); opacity: 0; }
+.price__prev--swap.is-in .price__alt { transform: none; opacity: 1; }
+.price__prev--swap.is-out .price__alt { transform: translateY(-14px); opacity: 0; }
+.price__prev--swap.is-out .price__prevInner { animation: price-up-in .35s cubic-bezier(.2, .75, .25, 1) both; }
+@keyframes price-up-in { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .price__prev--swap .price__alt, .price__prev--swap .price__prevInner { transform: none !important; animation: none !important; }
+}
+
 /* states */
 .price--out .price__value { color: #bdbdbd; }
 .price--out .price__toman { color: #bdbdbd; }

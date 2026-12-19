@@ -82,6 +82,10 @@
   overflow-wrap: anywhere;
 }
 .pcard__title { color: #000; }
+/* Figma truncation: line 1 wraps at a word, line 2 is cut mid-word with "…" */
+.pcard__title--cut { display: block; overflow: visible; }
+.pcard__line { display: block; overflow: hidden; white-space: nowrap; }
+.pcard__line--last { text-overflow: ellipsis; margin-inline-end: -8px; }   /* Figma lets the "…" run into the padding */
 .pcard__support { color: #999999; }
 
 .pcard__link {

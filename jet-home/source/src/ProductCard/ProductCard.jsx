@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Thumbnail from "../Thumbnail";
 import Counter from "../Counter";
 import Price from "../Price";
 import { DiscountBadge, TextBadge } from "../Badge";
 import { squirclePath, useSize, useId } from "../shared/squircle";
+import { useBundleSheet, Profit } from "../BundleSheet/BundleSheet";
+import { cardPricing, savingsFor } from "../BundleSheet/bundle";
 import "./ProductCard.css";
 
 /**
@@ -23,7 +25,50 @@ import "./ProductCard.css";
  *  width        card width (default 128, responsive)
  *  onOpen(imgEl) tap on the image (not the Counter) → product details modal
  *  fill         stretch to the row height (equal-height cards), price pinned to the bottom
+ *  product.bundle («خرید بصرفه»): the first + opens the «انتخاب تعداد» sheet (BundleSheetHost) instead of
+ *               adding one; the count chosen there lands on the Counter. The price and discount badge
+ *               follow the quantity (x۱ / x۲ / ۳ or more) as it changes. Each + on the card rolls the
+ *               green savings line («… تومان سود!», with its letter sweep) up in place of the previous
+ *               price; 2 s after the sweep ends the previous price rolls back.
  */
+/**
+ * Title, max 2 lines, truncated like Figma: the first line wraps at a word, the second line
+ * runs on to the edge and is cut mid-word with "…" (a line clamp would end it at a word).
+ * The break is found with a Range on the wrapped text; it is measured again when the card's
+ * width changes or the font arrives.
+ */
+let fontTick = 0;
+const fontWaiters = new Set();
+if (typeof document !== "undefined" && document.fonts && document.fonts.status !== "loaded") {
+  document.fonts.ready.then(() => { fontTick += 1; fontWaiters.forEach((f) => f()); });
+}
+function CardTitle({ text, width }) {
+  const ref = useRef(null);
+  const [cut, setCut] = useState(null);           // { key, k } — k = index where line 2 starts
+  const [tick, setTick] = useState(fontTick);
+  useEffect(() => { const f = () => setTick(fontTick); fontWaiters.add(f); return () => fontWaiters.delete(f); }, []);
+  const key = `${text}|${width}|${tick}`;
+  const ready = cut && cut.key === key;
+  useLayoutEffect(() => {
+    if (ready) return;
+    const el = ref.current, node = el && el.firstChild;
+    if (!node || node.nodeType !== 3) return;
+    const r = document.createRange();
+    const top = (i) => { r.setStart(node, i); r.setEnd(node, i + 1); const b = r.getClientRects()[0]; return b ? b.top : null; };
+    const t0 = top(0);
+    let k = -1;
+    if (t0 != null) for (let i = 1; i < text.length; i++) { const t = top(i); if (t != null && t > t0 + 8) { k = i; break; } }
+    setCut({ key, k });
+  }, [key, ready, text]);
+  if (!ready || cut.k < 0) return <p className="pcard__title" ref={ref}>{text}</p>;
+  return (
+    <p className="pcard__title pcard__title--cut">
+      <span className="pcard__line">{text.slice(0, cut.k)}</span>
+      <span className="pcard__line pcard__line--last">{text.slice(cut.k)}</span>
+    </p>
+  );
+}
+
 export default function ProductCard({
   product,
   appearance = "noBackground",
@@ -39,16 +84,40 @@ export default function ProductCard({
 }) {
   const [innerQty, setInnerQty] = useState(0);
   const quantity = controlledQty ?? innerQty;
-  const setQty = (q) => {
+  const commit = (q) => {
     if (controlledQty === undefined) setInnerQty(q);
     onQuantityChange?.(q, product);
+  };
+  const bundleSheet = useBundleSheet();
+  // savings swap on the card (bundle products): "idle" | "in" | "out"; key restarts the sweep on every +
+  const [swap, setSwap] = useState({ state: "idle", key: 0, q: 0 });
+  const swapTimer = useRef(0);
+  useEffect(() => () => clearTimeout(swapTimer.current), []);
+  const showSavings = (q) => {
+    clearTimeout(swapTimer.current);
+    setSwap((s) => ({ state: "in", key: s.key + 1, q }));
+  };
+  const savingsDone = () => {
+    clearTimeout(swapTimer.current);
+    swapTimer.current = setTimeout(() => {
+      setSwap((s) => ({ ...s, state: "out" }));
+      swapTimer.current = setTimeout(() => setSwap((s) => (s.state === "out" ? { ...s, state: "idle" } : s)), 400);
+    }, 2000);
+  };
+  const setQty = (q) => {
+    if (product.bundle && bundleSheet && quantity <= 0 && q > 0) { bundleSheet.open(product, commit); return; }
+    if (product.bundle && quantity > 0 && q > quantity) showSavings(q);
+    else if (product.bundle && q <= 0) { clearTimeout(swapTimer.current); setSwap((s) => ({ ...s, state: "idle" })); }
+    commit(q);
   };
 
   const {
     title, supportingText, image, href,
-    price, previousPrice, discountPercent = 0, discountVariant = "general",
+    previousPrice, discountVariant = "general",
     textBadge, maxQuantity = Infinity, state = "available", isPricePending = false,
   } = product;
+  // bundle products: price and badge of the tier the cart quantity is in
+  const { price, percent: discountPercent = 0 } = cardPricing(product, quantity);
 
   const hasDiscount = discountPercent > 0;
   const white = appearance === "whiteBackground";
@@ -122,7 +191,7 @@ export default function ProductCard({
       <div className="pcard__text">
         {!isPriceOnly && (
           <div className="pcard__textFrame">
-            <p className="pcard__title">{title}</p>
+            <CardTitle text={title} width={w} />
             {supportingText && <p className="pcard__support">{supportingText}</p>}
           </div>
         )}
@@ -133,6 +202,8 @@ export default function ProductCard({
           hasDiscount={hasDiscount}
           state={state}
           isPricePending={isPricePending}
+          alt={product.bundle ? (swap.key > 0 ? <Profit key={swap.key} amount={savingsFor(product, swap.q)} isNew size="small" start=".3s" onDone={savingsDone} /> : <span />) : undefined}
+          altState={swap.state}
         />
       </div>
     </article>
