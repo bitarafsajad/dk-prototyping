@@ -211,7 +211,7 @@ function useCollapsed(ref) {
  *  ChipGroup      48-tall chips, each with its 32×32 picture
  *  ListHeading    «n فروشگاه» / «n نانوایی» · «مرتب‌سازی»
  *  VendorCard ×n  358 × 96, #F6F4F1, radius 16, 16px apart — the home page's Banner carousel
- *                 after the third card
+ *                 after the second card
  */
 export default function VendorList({
   kind = "supermarkets",
@@ -227,7 +227,7 @@ export default function VendorList({
   onSelect,
   address,
   topBannerSrc,
-  bannerAfter = 3,
+  bannerAfter = 2,
   placeholder,
   className = "",
 }) {
@@ -265,7 +265,7 @@ export default function VendorList({
 
       <ListHeading as="h1" title={`${fa(count ?? vendors.length)} ${noun || d.noun}`} actionLabel="مرتب‌سازی" onAction={onSortClick} />
 
-      {/* VendorCards, with the Banner carousel after the third */}
+      {/* VendorCards, with the Banner carousel after the second */}
       <div className="vlist__cards">
         {vendors.map((v, i) => (
           <Fragment key={v.id}>

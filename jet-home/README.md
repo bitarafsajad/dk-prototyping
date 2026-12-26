@@ -348,7 +348,7 @@ collapses like home: search pill 64×44 at the left, «تحویل به …» bet
 Then the top banner (`NarrowBanner`, 16 around, 358 × 56), the filter ChipGroup (`size="large"`: 48 tall;
 each chip with its 32×32 picture — `items[].image = { src, box, scale, flip }`, Figma 4100:2566 / 4100:2472),
 SectionHeading «n فروشگاه / n نانوایی» + «مرتب‌سازی», and VendorCards (358 × 96, 16 apart, 8 under the
-heading) with the home page's `Banner` carousel after the third card (card → banners 20, banners → card 12).
+heading) with the home page's `Banner` carousel after the second card (card → banners 20, banners → card 12).
 
 Opening: tapping the «سوپرهای محل» category tile (`HomePage onCategorySelect`) goes to
 `#supermarkets` (the «نان» tile to `#bakeries`); the page is pushed in from the left (RTL push) over the home page, which stays
