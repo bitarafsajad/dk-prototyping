@@ -1,11 +1,60 @@
 /* VendorList — supermarket list page (Figma Vendor-Page 4068:14344); the frame is PageSheet */
 
+/* ---------- TopNavigation: the home SearchHeader, laid over the list ----------
+   sheet inset 8 + compact SearchHeader 120 = 128 open; collapsed 8 + 68 = 76 (Figma 4114:2809 / 4114:2950).
+   The white behind it is clipped to that height on the header's own curve, and the 1px divider rides
+   the clip's bottom edge with the same transition — so it never comes off the header. */
+.vlist__head {
+  --vh-d: 360ms;
+  --vh-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --vh-h: 128px;
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 128px;
+  z-index: 3;
+  pointer-events: none;
+}
+.vlist__head.is-collapsed { --vh-h: 76px; }
+.vlist__headBg {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  clip-path: inset(0 0 calc(128px - var(--vh-h)) 0);
+  transition: clip-path var(--vh-d) var(--vh-ease);
+}
+.vlist__headBg::after {                       /* scroll divider: full width, 1px #E8E8E8 (border/primary) */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 1px;
+  background: #e8e8e8;
+  transform: translate3d(0, calc(var(--vh-h) - 1px), 0);
+  opacity: 0;
+  transition: transform var(--vh-d) var(--vh-ease), opacity 80ms linear;
+}
+.vlist__head.is-collapsed .vlist__headBg::after { opacity: 1; transition: transform var(--vh-d) var(--vh-ease), opacity 160ms linear 200ms; }
+.vlist__sh { position: absolute; left: 0; right: 0; top: 8px; pointer-events: auto; }
+.vlist__sh .sh__divider { display: none; }    /* drawn by the white behind the header instead */
+/* collapsed, only the circle and the location take taps — the list shows (and scrolls) under the rest */
+.vlist__head.is-collapsed .vlist__sh { height: 68px; }
+
+/* the list starts under the open header */
+.vlist__spacer { height: 128px; }
+
+/* ---------- topBanner (4100:1540): 16 around, 358 × 56, radius 16 ---------- */
+.nbanner.vlist__top { padding: 16px; }
+.vlist__top .nbanner__gif { aspect-ratio: 358 / 56; }
+
+/* ---------- the home Banner carousel between the cards (4100:1522): full width, 12 above and below
+   its banners; card → banner 20, banner → card 12 (Figma) ---------- */
+.vlist__cards > .banner.vlist__banner { margin: -8px -16px -16px; width: auto; }
+
 /* ---------- VendorCards: full width (358 @ 390), 16px apart ---------- */
 .vlist__cards {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 0 16px calc(24px + var(--safe-bottom));
+  padding: 8px 16px calc(24px + var(--safe-bottom));   /* vendorFrame py8: 8 under the heading */
 }
 .vcard.vcard--list {
   width: auto;

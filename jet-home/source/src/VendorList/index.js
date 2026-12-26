@@ -1,1 +1,1 @@
-export { default, VENDOR_LIST, VENDOR_CHIPS } from "./VendorList";
+export { default, VENDOR_LIST, VENDOR_CHIPS, BAKERY_LIST, BAKERY_CHIPS, VENDOR_LISTS } from "./VendorList";

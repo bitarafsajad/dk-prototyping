@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { VendorCard } from "../Vendor";
 import PageSheet from "../PageSheet";
-import SearchField from "../SearchField";
+import { SearchHeader } from "../TopNavigation";
+import NarrowBanner from "../NarrowBanner";
+import Banner from "../Banner";
 import ChipGroup from "../ChipGroup";
 import ListHeading from "../ListHeading";
 import gandom from "./assets/gandom.webp";
@@ -11,15 +13,34 @@ import proteinArg from "./assets/protein-arg.webp";
 import orange from "./assets/random-orange.webp";
 import hyperplus from "./assets/hyperplus.webp";
 import lido from "./assets/lido.webp";
+import topBanner from "./assets/top-banner.webp";
+import bakeryBanner from "./assets/bakery-banner.webp";
+import bakeryJordan from "./assets/bakery-jordan.webp";
+import bakeryAtisaz from "./assets/bakery-atisaz.webp";
+import bakeryFantasy from "./assets/bakery-fantasy.webp";
+import chipLineSuper from "./assets/chips/line-super.webp";
+import chipDigiSuper from "./assets/chips/digi-super.webp";
+import chipChain from "./assets/chips/chain.webp";
+import chipSangak from "./assets/chips/sangak.webp";
+import chipBarbari from "./assets/chips/barbari.webp";
+import chipBaget from "./assets/chips/baget.webp";
 import "./VendorList.css";
 
 const fa = (v) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
 
+/* filter chips, 48 tall, each with its 32×32 picture (Figma Vendor-Page 4100:2566 / 4100:2472);
+   box / scale / flip follow each picture's crop in Figma */
 export const VENDOR_CHIPS = [
   { id: "all", title: "همه" },
-  { id: "supermarket", title: "سوپرمارکت" },
-  { id: "super-digikala", title: "سوپر دیجی‌کالا" },
-  { id: "chain", title: "زنجیره‌ای" },
+  { id: "supermarket", title: "سوپرمارکت", image: { src: chipLineSuper, box: 27.294, scale: 1.0667 } },
+  { id: "super-digikala", title: "سوپرمارکت دیجی‌کالا", image: { src: chipDigiSuper } },
+  { id: "chain", title: "زنجیره‌ای", image: { src: chipChain, flip: true } },
+];
+export const BAKERY_CHIPS = [
+  { id: "all", title: "همه" },
+  { id: "sangak", title: "سنگک", image: { src: chipSangak } },
+  { id: "barbari", title: "بربری", image: { src: chipBarbari } },
+  { id: "fantasy", title: "فانتزی", image: { src: chipBaget } },
 ];
 
 /* Local supermarkets: "name | area" — the area is the store's location (shown under the name
@@ -99,40 +120,159 @@ export const VENDOR_LIST = STORES.map((line, i) => {
   };
 });
 
+/* Bakeries (Figma Vendor-Page «Bakery List» 4100:2119): the first three as in Figma, the rest
+   more branches of the same bakeries; card info seeded like the supermarkets' */
+const BAKERIES = [
+  ["سرای پخت جردن (آزاد پز) | بربری", bakeryJordan],
+  ["سرای پخت آتی‌ساز | جردن", bakeryAtisaz],
+  ["سرای پخت آتی ساز | فانتزی و شیرینی", bakeryFantasy],
+  ["سرای پخت جردن (آزاد پز) | سنگک", bakeryJordan],
+  ["سرای پخت آتی‌ساز | ونک", bakeryAtisaz],
+  ["سرای پخت جردن (آزاد پز) | تافتون", bakeryJordan],
+  ["سرای پخت آتی ساز | ملاصدرا", bakeryFantasy],
+  ["سرای پخت آتی‌ساز | یوسف آباد", bakeryAtisaz],
+];
+let bseed = 1403;
+const brnd = () => {
+  bseed = (bseed + 0x6d2b79f5) | 0;
+  let t = Math.imul(bseed ^ (bseed >>> 15), 1 | bseed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const bpick = (a) => a[Math.floor(brnd() * a.length)];
+export const BAKERY_LIST = BAKERIES.map(([line, logo], i) => {
+  const [store, area = ""] = line.split("|").map((t) => t.trim());
+  const first = i === 0;                         // Figma's card: ۴.۶ · ارسال ۵۵٬۰۰۰ت · ۴۰ دقیقه · زنجیره‌ای · ۵ کوپن · تخفیف ویژه
+  const coupons = first ? 5 : bpick([1, 2, 3, 2, 0]);
+  return {
+    id: `bakery-${i + 1}`,
+    name: `${store} | ${area}`,
+    store,
+    area,
+    logo,
+    rate: first ? 4.6 : bpick([4.6, 4.8, 4.3, 4.5]),
+    reviews: bpick(["۲۵۸", "۱۰۰۰+", "۸۶۶", "۴۱۲"]),
+    eta: `${first ? "۴۰" : bpick(["۴۰", "۳۵", "۵۰"])} دقیقه`,
+    fee: first ? "۵۵٬۰۰۰" : bpick(["رایگان", "۵۵٬۰۰۰", "۲۵٬۰۰۰", "۳۵٬۰۰۰"]),
+    coupons,
+    tags: [
+      (first || brnd() < 0.5) && "زنجیره‌ای",
+      coupons > 0 && `${FA(coupons)} کوپن`,
+      first ? "تخفیف ویژه" : bpick(["تخفیف ویژه", "تازه‌پز"]),
+    ].filter(Boolean),
+  };
+});
+
+/* the two list pages: what differs between them */
+export const VENDOR_LISTS = {
+  supermarkets: {
+    vendors: VENDOR_LIST, chips: VENDOR_CHIPS, topBannerSrc: topBanner, noun: "فروشگاه",
+    placeholder: "جستجوی سوپرمارکت", chipsLabel: "نوع فروشگاه",
+    topBannerAlt: "از فروشگاه تا خونه، کمتر از یک ساعت — انواع محصولات سوپرمارکتی",
+  },
+  bakeries: {
+    vendors: BAKERY_LIST, chips: BAKERY_CHIPS, topBannerSrc: bakeryBanner, noun: "نانوایی",
+    placeholder: "جستجوی نانوایی", chipsLabel: "نوع نان",
+    topBannerAlt: "۶۰ هزار تومان تخفیف بیشتر — کد تخفیف YA6B",
+  },
+};
+
+/* the home header's rule: collapsed past 32px, expanded again under 24px (two states only, so a stopped
+   scroll can never leave it half-way) */
+function useCollapsed(ref) {
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let on = false, raf = 0;
+    const paint = () => {
+      raf = 0;
+      const y = el.scrollTop, next = on ? y > 24 : y >= 32;
+      if (next !== on) { on = next; setCollapsed(next); }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    paint();
+    return () => { el.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, [ref]);
+  return collapsed;
+}
+
 /**
- * VendorList — supermarket list page (Figma Vendor-Page 4068:14344).
- * On a PageSheet (black page, white sheet with 32px top corners, sticky TopNavigation):
- *  TopNavigation  CircleButton (outline, back) + SearchField (no shadow, «جستجوی فروشگاه»)
- *  ChipGroup      همه · سوپرمارکت · سوپر دیجی‌کالا · زنجیره‌ای
- *  ListHeading    «n فروشگاه» · «مرتب‌سازی»
- *  VendorCard ×n  358 × 96, #F6F4F1, radius 16, 16px apart
+ * VendorList — a list page of stores (Figma Vendor-Page 4114:2653): supermarkets («سوپرهای محل»)
+ * or bakeries («نان») — `kind` picks the data, any prop overrides it.
+ * On a PageSheet (black page, white sheet with 32px top corners):
+ *  TopNavigation  SearchHeader, compact with a back button (`onBack`): back 44×44 at the right,
+ *                 SearchField 44 tall beside it (fixed «جستجوی سوپرمارکت» / «جستجوی نانوایی»),
+ *                 «تحویل به …» under them → 120. Past 32px of scroll it collapses like home:
+ *                 search pill 64×44 at the left, «تحویل به …» between, back at the right → 68,
+ *                 1px #E8E8E8 under it. Laid over the scroller (PageSheet overlay): the list never jumps.
+ *  topBanner      NarrowBanner, 16px around, 358 × 56 radius 16
+ *  ChipGroup      48-tall chips, each with its 32×32 picture
+ *  ListHeading    «n فروشگاه» / «n نانوایی» · «مرتب‌سازی»
+ *  VendorCard ×n  358 × 96, #F6F4F1, radius 16, 16px apart — the home page's Banner carousel
+ *                 after the third card
  */
 export default function VendorList({
-  vendors = VENDOR_LIST,
-  chips = VENDOR_CHIPS,
+  kind = "supermarkets",
+  vendors,
+  chips,
+  noun,
   count,
   onBack,
   onSearchClick,
   onVoiceClick,
+  onLocationClick,
   onSortClick,
   onSelect,
-  placeholder = "جستجوی فروشگاه",
+  address,
+  topBannerSrc,
+  bannerAfter = 3,
+  placeholder,
   className = "",
 }) {
+  const d = VENDOR_LISTS[kind] || VENDOR_LISTS.supermarkets;
+  vendors = vendors || d.vendors;
+  chips = chips || d.chips;
   const [chip, setChip] = useState(chips[0]?.id);
+  const scrollerRef = useRef(null);
+  const collapsed = useCollapsed(scrollerRef);
   return (
     <PageSheet
-      className={`vlist ${className}`.trim()}
+      className={`vlist vlist--${kind} ${className}`.trim()}
       onBack={onBack}
-      bar={<SearchField placeholder={placeholder} shadow={false} onClick={onSearchClick} onVoiceClick={onVoiceClick} />}
+      scrollerRef={scrollerRef}
+      overlay={
+        <div className={`vlist__head${collapsed ? " is-collapsed" : ""}`}>
+          <span className="vlist__headBg" aria-hidden="true" />
+          <SearchHeader
+            className="vlist__sh"
+            collapsed={collapsed}
+            placeholder={placeholder || d.placeholder}
+            onBack={onBack}
+            {...(address ? { address } : {})}
+            onSearchClick={onSearchClick}
+            onVoiceClick={onVoiceClick}
+            onLocationClick={onLocationClick}
+          />
+        </div>
+      }
     >
-      <ChipGroup items={chips} value={chip} onChange={setChip} label="نوع فروشگاه" />
+      <div className="vlist__spacer" aria-hidden="true" />
+      <NarrowBanner className="vlist__top" src={topBannerSrc || d.topBannerSrc} alt={d.topBannerAlt} />
 
-      <ListHeading as="h1" title={`${fa(count ?? vendors.length)} فروشگاه`} actionLabel="مرتب‌سازی" onAction={onSortClick} />
+      <ChipGroup items={chips} value={chip} onChange={setChip} label={d.chipsLabel} size="large" />
 
-      {/* VendorCards */}
+      <ListHeading as="h1" title={`${fa(count ?? vendors.length)} ${noun || d.noun}`} actionLabel="مرتب‌سازی" onAction={onSortClick} />
+
+      {/* VendorCards, with the Banner carousel after the third */}
       <div className="vlist__cards">
-        {vendors.map((v) => <VendorCard key={v.id} vendor={v} onSelect={onSelect} className="vcard--list" />)}
+        {vendors.map((v, i) => (
+          <Fragment key={v.id}>
+            <VendorCard vendor={v} onSelect={onSelect} className="vcard--list" />
+            {i === bannerAfter - 1 && <Banner className="vlist__banner" />}
+          </Fragment>
+        ))}
       </div>
     </PageSheet>
   );

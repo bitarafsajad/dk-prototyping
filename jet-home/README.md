@@ -338,14 +338,20 @@ Files: `Home-Page` = `msNqpdoPG1kqVBpKNoMVt9`, `Components` = `cS9U9qcCJZGv2RdBE
 
 ### Supermarket list page (Figma Vendor-Page 4068:14344)
 
-`src/VendorList` — black page, white sheet (32px top corners) under the status bar; sticky
-TopNavigation (SearchField «جستجوی فروشگاه» + 52px back button with arrow-right),
-ChipGroup (همه · سوپرمارکت · سوپر دیجی‌کالا · زنجیره‌ای; tap selects, scrolls sideways),
-SectionHeading «۴۲ فروشگاه» + «مرتب‌سازی», and full-width VendorCards (358 × 96, #F6F4F1,
-radius 16, 16px apart; the existing `VendorCard` with `className="vcard--list"`).
+`src/VendorList` — one list page for two kinds (`kind`): «سوپرهای محل» (`#supermarkets`) and «نان»
+(`#bakeries`, `BAKERY_LIST` / `BAKERY_CHIPS`, Figma «Bakery List» 4100:2119). Black page, white sheet (32px
+top corners). TopNavigation is `SearchHeader` with `onBack` — the compact list header (Figma 4114:2809 ⇄
+4114:2950): back button 44×44 at the right, SearchField 44 tall beside it (fixed «جستجوی سوپرمارکت» /
+«جستجوی نانوایی», no mic), «تحویل به / محل کار، خدامی» under them → 120; past 32px of scroll it
+collapses like home: search pill 64×44 at the left, «تحویل به …» between, back at the right → 68, with a
+1px #E8E8E8 line on the white header's bottom edge. Laid over the list through PageSheet's `overlay` slot.
+Then the top banner (`NarrowBanner`, 16 around, 358 × 56), the filter ChipGroup (`size="large"`: 48 tall;
+each chip with its 32×32 picture — `items[].image = { src, box, scale, flip }`, Figma 4100:2566 / 4100:2472),
+SectionHeading «n فروشگاه / n نانوایی» + «مرتب‌سازی», and VendorCards (358 × 96, 16 apart, 8 under the
+heading) with the home page's `Banner` carousel after the third card (card → banners 20, banners → card 12).
 
 Opening: tapping the «سوپرهای محل» category tile (`HomePage onCategorySelect`) goes to
-`#supermarkets`; the page is pushed in from the left (RTL push) over the home page, which stays
+`#supermarkets` (the «نان» tile to `#bakeries`); the page is pushed in from the left (RTL push) over the home page, which stays
 mounted and keeps its scroll. The back button, the browser back gesture and a direct link all work.
 
 Smooth slide on phones (`preview/home.jsx`):

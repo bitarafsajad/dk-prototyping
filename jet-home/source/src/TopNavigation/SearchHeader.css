@@ -143,6 +143,32 @@
 }
 .is-collapsed .sh__divider { opacity: 1; transition: opacity 160ms linear 200ms; }
 
+/* ---------- compact list header with a back button (Figma Vendor-Page 4114:2809 ⇄ 4114:2950) ----------
+   expanded 120: [SearchField 44 tall, x16 → W−72, y8][12][back 44×44, right 16, y8] + Location at y64 (x16 … W−24)
+   collapsed 68: [search pill 64×44, x16, y10][12][Location, y8, x92 … W−72][12][back, y10] */
+.sh--back { height: 120px; }
+.sh--back .sh__field {
+  width: calc(100cqw - 88px);
+  height: 44px;
+  box-shadow: var(--action-drop-none), var(--action-inset);        /* outline action, no drop */
+}
+.sh--back.is-collapsed .sh__field { width: 64px; height: 44px; transform: translateY(2px); }
+/* placeholder right of the 44 icon slot at the field's right end; 28 tall, centred on the 44 field */
+.sh--back .sh__placeholder { right: 116px; top: 16px; }
+.sh--back.is-collapsed .sh__placeholder { transform: translateX(calc(140px - 100cqw)); }
+/* icon: centre of the field's 44 slot (right 82, y18) → centre of the 64×44 pill (x36, y20) */
+.sh--back .sh__icon { right: 82px; top: 18px; }
+.sh--back.is-collapsed .sh__icon { transform: translate(calc(142px - 100cqw), 2px); }
+.sh--back .sh__loc {
+  top: 64px; left: 16px; right: 24px;
+  transition: transform var(--sh-d) var(--sh-ease), left var(--sh-d) var(--sh-ease), right var(--sh-d) var(--sh-ease);
+}
+.sh--back.is-collapsed .sh__loc { transform: translateY(-56px); left: 92px; right: 72px; }
+/* `translate`, not transform: the button keeps its own press scale (CircleButton) in both states */
+.sh__back { position: absolute; right: 16px; top: 8px; transition: transform 120ms ease-out, translate var(--sh-d) var(--sh-ease); }
+.sh--back.is-collapsed .sh__back { translate: 0 2px; }
+.sh--back .sh__divider { top: 67px; background: #e8e8e8; }
+
 @media (prefers-reduced-motion: reduce) {
   .sh { --sh-d: 1ms; }
 }

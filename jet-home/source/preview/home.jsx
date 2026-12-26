@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { HomePage, VendorList, VendorPage, SearchPage, VENDOR_LIST } from "../src";
+import { HomePage, VendorList, VendorPage, SearchPage, VENDOR_LIST, BAKERY_LIST } from "../src";
 const css = `
 html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: none; }   /* dark default; HomePage switches it */
 /* the page covers the WHOLE screen, safe areas included (100dvh stops short of the
@@ -21,10 +21,12 @@ html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: non
   transform: translate3d(-100%, 0, 0);
   transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
 }
-.app[data-page="vendors"] .app-page--vendors,
-.app[data-page="vendor"] .app-page--vendors { transform: none; }
+/* two list pages (supermarkets · bakeries); data-list on .app says which one is in play */
+.app[data-list="supermarkets"][data-page="vendors"] .app-page--supers,
+.app[data-list="bakeries"][data-page="vendors"] .app-page--bakeries { transform: none; }
 .app[data-page="vendor"] .app-page--home { transform: translate3d(24%, 0, 0); }
-.app[data-page="vendor"] .app-page--vendors { transform: translate3d(24%, 0, 0); }
+.app[data-list="supermarkets"][data-page="vendor"] .app-page--supers,
+.app[data-list="bakeries"][data-page="vendor"] .app-page--bakeries { transform: translate3d(24%, 0, 0); }
 .app-page--vendor {
   z-index: 20;
   transform: translate3d(-100%, 0, 0);
@@ -51,7 +53,8 @@ html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: non
 .app[data-page="vendors"] .app-page--home::after,
 .app[data-page="search"] .app-page--home::after,
 .app[data-page="vendor"] .app-page--home::after,
-.app[data-page="vendor"] .app-page--vendors::after { opacity: 0.3; pointer-events: auto; }
+.app[data-list="supermarkets"][data-page="vendor"] .app-page--supers::after,
+.app[data-list="bakeries"][data-page="vendor"] .app-page--bakeries::after { opacity: 0.3; pointer-events: auto; }
 /* a page parked out of sight (inert once its slide is over) stops its looping animations */
 .app-page[inert] *, .app-page[inert] *::before, .app-page[inert] *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .app-page, .app-page::after { transition: none; } }
@@ -59,20 +62,24 @@ html, body { margin: 0; height: 100%; background: #000; overscroll-behavior: non
 const root = document.getElementById("root");
 
 /* tiny hash router:
-   #supermarkets            → supermarket list (over home)
+   #supermarkets            → supermarket list (over home)   — «سوپرهای محل»
    #supermarkets/<vendorId> → that store's page (over the list)
+   #bakeries, #bakeries/<id> → the same for bakeries          — «نان»
    #search                  → search page (over home)
    back buttons pop the entry they pushed (same as the phone's back gesture);
    opened straight from a link they go one level up instead */
 const parse = (h) => {
   if (h === "#search") return { page: "search" };
-  const m = /^#supermarkets(?:\/([\w-]+))?$/.exec(h || "");
+  const m = /^#(supermarkets|bakeries)(?:\/([\w-]+))?$/.exec(h || "");
   if (!m) return { page: "home" };
-  return m[1] ? { page: "vendor", vendorId: m[1] } : { page: "vendors" };
+  return m[2] ? { page: "vendor", list: m[1], vendorId: m[2] } : { page: "vendors", list: m[1] };
 };
 function App() {
   const [route, setRoute] = useState(() => parse(location.hash));
-  const [listMounted, setListMounted] = useState(route.page !== "home");
+  const [listMounted, setListMounted] = useState(route.list === "supermarkets");
+  const [bakeryMounted, setBakeryMounted] = useState(route.list === "bakeries");
+  // the list in play — kept after going home, so the list slides out the way it came in
+  const [list, setList] = useState(route.list || "supermarkets");
   const [vendorId, setVendorId] = useState(route.vendorId || null);    // keeps the page while it slides out
   const [searchMounted, setSearchMounted] = useState(route.page === "search");
   const [searchOpen, setSearchOpen] = useState(0);                      // +1 per opening: a fresh search page
@@ -93,19 +100,21 @@ function App() {
   }, []);
   useEffect(() => {
     if (route.page === "search") setSearchMounted(true);
-    else if (route.page !== "home") setListMounted(true);
+    if (route.list === "supermarkets") setListMounted(true);
+    if (route.list === "bakeries") setBakeryMounted(true);
+    if (route.list) setList(route.list);
     if (route.vendorId) setVendorId(route.vendorId);
   }, [route]);
   // the list is built while the home page sits idle, so the first open only slides —
   // mounting it at tap time blocked the first frames and the slide jumped a third of the way
   // (the search page the same way, right after it)
   useEffect(() => {
-    if (listMounted && searchMounted) return;
+    if (listMounted && searchMounted && bakeryMounted) return;
     const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 700));
     const cancel = window.cancelIdleCallback || clearTimeout;
-    const id = idle(() => (listMounted ? setSearchMounted(true) : setListMounted(true)), { timeout: 2000 });
+    const id = idle(() => (!listMounted ? setListMounted(true) : !searchMounted ? setSearchMounted(true) : setBakeryMounted(true)), { timeout: 2000 });
     return () => cancel(id);
-  }, [listMounted, searchMounted]);
+  }, [listMounted, searchMounted, bakeryMounted]);
   // the page the app has settled on: inert (and the animation pause) follow it, not the route,
   // so restyling a whole page happens at rest, never in the first frame of a slide
   const [rest, setRest] = useState(route.page);
@@ -118,30 +127,39 @@ function App() {
       const r = parse(hash); level.current = LEVEL[r.page]; setRoute(r);
     }
   };
-  const openVendors = useCallback((item) => { if (item?.id === "local-supers") { setListMounted(true); go("#supermarkets"); } }, []);
+  // «سوپرهای محل» → supermarkets, «نان» → bakeries
+  const openVendors = useCallback((item) => {
+    if (item?.id === "local-supers") { setListMounted(true); setList("supermarkets"); go("#supermarkets"); }
+    else if (item?.id === "bread") { setBakeryMounted(true); setList("bakeries"); go("#bakeries"); }
+  }, []);
   const openVendor = useCallback((v) => { if (v?.id) { setVendorId(v.id); go(`#supermarkets/${v.id}`); } }, []);   // page built before it slides
+  const openBakery = useCallback((v) => { if (v?.id) { setVendorId(v.id); go(`#bakeries/${v.id}`); } }, []);
   // the search page opens unfocused (no caret, keyboard down); the field takes focus on tap
   const openSearch = useCallback(() => {
     setSearchMounted(true); setSearchOpen((n) => n + 1);
     go("#search");
   }, []);
   const backToHome = useCallback(() => up(""), []);
-  const backToList = useCallback(() => up("#supermarkets"), []);
-  const vendor = VENDOR_LIST.find((v) => v.id === vendorId) || VENDOR_LIST[0];
+  const backToList = useCallback(() => up(`#${location.hash.startsWith("#bakeries") ? "bakeries" : "supermarkets"}`), []);
+  const vendor = VENDOR_LIST.find((v) => v.id === vendorId) || BAKERY_LIST.find((v) => v.id === vendorId) || VENDOR_LIST[0];
   const page = route.page;
   // the pages are built once and kept: a navigation only flips data-page / inert, it does not
   // re-render home or the list (that re-render blocked the first ~70ms of every slide on a phone)
   const homeEl = useMemo(() => <HomePage onCategorySelect={openVendors} onSearchClick={openSearch} />, [openVendors, openSearch]);
   const searchEl = useMemo(() => searchMounted && <SearchPage onBack={backToHome} openKey={searchOpen} />, [searchMounted, backToHome, searchOpen]);
-  const listEl = useMemo(() => listMounted && <VendorList onBack={backToHome} onSelect={openVendor} />, [listMounted, backToHome, openVendor]);
+  const listEl = useMemo(() => listMounted && <VendorList kind="supermarkets" onBack={backToHome} onSelect={openVendor} />, [listMounted, backToHome, openVendor]);
+  const bakeryEl = useMemo(() => bakeryMounted && <VendorList kind="bakeries" onBack={backToHome} onSelect={openBakery} />, [bakeryMounted, backToHome, openBakery]);
   const vendorEl = useMemo(() => vendorId && <VendorPage vendor={vendor} onBack={backToList} />, [vendorId, vendor, backToList]);
   return (
-    <div className="app" data-page={page}>
+    <div className="app" data-page={page} data-list={list}>
       <div className="app-page app-page--home" aria-hidden={page !== "home" || undefined} inert={rest !== "home"}>
         {homeEl}
       </div>
-      <div className="app-page app-page--vendors" aria-hidden={page !== "vendors" || undefined} inert={rest !== "vendors"}>
+      <div className="app-page app-page--vendors app-page--supers" aria-hidden={page !== "vendors" || list !== "supermarkets" || undefined} inert={rest !== "vendors" || list !== "supermarkets"}>
         {listEl}
+      </div>
+      <div className="app-page app-page--vendors app-page--bakeries" aria-hidden={page !== "vendors" || list !== "bakeries" || undefined} inert={rest !== "vendors" || list !== "bakeries"}>
+        {bakeryEl}
       </div>
       <div className="app-page app-page--search" aria-hidden={page !== "search" || undefined} inert={rest !== "search"}>
         {searchEl}

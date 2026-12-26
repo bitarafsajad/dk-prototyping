@@ -1,4 +1,6 @@
 import { SearchTicker } from "../SearchField";
+import CircleButton from "../CircleButton";
+import { ARROW } from "../shared/icons";
 import "../shared/surface.css";
 import "./SearchHeader.css";
 
@@ -16,29 +18,37 @@ export const SEARCH_SUGGESTIONS = ["شیر کم‌چرب", "پنیر", "تن‌�
  *  expanded:  SearchField (358×52, y8) + Location (label 13/20, address 15/24 bold) → 128px
  *  collapsed: ghost circle button 64×44 (x16, y10) + Location moved up 64px     → 64px + 1px divider
  *  collapsed  boolean (the page decides; HomePage uses scrollTop ≥ 32)
+ *  placeholder  fixed text in the field (e.g. «جستجوی فروشگاه»); without it «جستجوی» + rotating suggestions
+ *  onBack     compact list header (Figma Vendor-Page 4114:2809 ⇄ 4114:2950): back button 44×44 at the
+ *             right, SearchField 44 tall (no mic) beside it, «تحویل به» under them → 120px;
+ *             collapsed: search pill 64×44 left · «تحویل به …» · back right → 68px
  */
 export default function SearchHeader({
   collapsed = false,
   label = "تحویل به",
   address = "محل‌ کار، خدامی",
   suggestions = SEARCH_SUGGESTIONS,
+  placeholder,
   onSearchClick,
   onVoiceClick,
   onLocationClick,
+  onBack,
+  backLabel = "بازگشت",
   className = "",
   style,
 }) {
   return (
-    <div className={`sh${collapsed ? " is-collapsed" : ""} ${className}`.trim()} style={style}>
+    <div className={`sh${onBack ? " sh--back" : ""}${collapsed ? " is-collapsed" : ""} ${className}`.trim()} style={style}>
       {/* SearchField → circle (one shape, width/height animate) */}
       <button type="button" className="sh__field" onClick={onSearchClick} aria-label="جستجو" />
       <div className="sh__placeholder" aria-hidden="true">
-        <SearchTicker suggestions={suggestions} />
-        <span>جستجوی</span>
+        {placeholder ? <span>{placeholder}</span> : <><SearchTicker suggestions={suggestions} /><span>جستجوی</span></>}
       </div>
-      <button type="button" className="sh__mic" onClick={onVoiceClick} aria-label="جستجوی صوتی" tabIndex={collapsed ? -1 : undefined}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={MIC} fill="#999999" /></svg>
-      </button>
+      {!onBack && (
+        <button type="button" className="sh__mic" onClick={onVoiceClick} aria-label="جستجوی صوتی" tabIndex={collapsed ? -1 : undefined}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={MIC} fill="#999999" /></svg>
+        </button>
+      )}
       <span className="sh__icon" aria-hidden="true">
         <svg className="sh__ic-field" viewBox="0 0 24 24"><path d={SEARCH} fill="currentColor" /></svg>
         <svg className="sh__ic-btn" viewBox="0 0 24 24"><path d={SEARCH} fill="currentColor" /></svg>
@@ -56,6 +66,11 @@ export default function SearchHeader({
           </span>
         </button>
       </div>
+      {onBack && (
+        <CircleButton variant="outline" size="medium" className="sh__back" label={backLabel} onClick={onBack}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ARROW} fill="#000" /></svg>
+        </CircleButton>
+      )}
       <span className="sh__divider" aria-hidden="true" />
     </div>
   );

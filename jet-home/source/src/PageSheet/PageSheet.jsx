@@ -13,6 +13,8 @@ import "./PageSheet.css";
  * beneath it — driven by an IntersectionObserver on a 1px marker at the very top of the content
  * (exact at the top after momentum/bounce on iOS, and after coming back from another page).
  *  onBack, backLabel, bar, below, children, className, scrollerRef, scrollerProps
+ *  overlay  a header of the page's own, laid over the scroller (not scrolled with it); with no
+ *           bar and no below, the sticky TopNavigation (and its back button) is left out
  */
 export default function PageSheet({
   onBack,
@@ -23,6 +25,7 @@ export default function PageSheet({
   className = "",
   scrollerRef,
   scrollerProps,
+  overlay,
 }) {
   const [scrolled, setScrolled] = useState(false);
   const ownRef = useRef(null);
@@ -44,17 +47,20 @@ export default function PageSheet({
       <div className="psheet__sheet">
         <div className="psheet__scroller" ref={setScroller} {...scrollerProps}>
           <i className="psheet__mark" ref={markRef} aria-hidden="true" />
-          <header className={`psheet__top${scrolled ? " is-scrolled" : ""}`}>
-            <div className="psheet__bar">
-              <CircleButton variant="outline" label={backLabel} onClick={onBack}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ARROW} fill="#000" /></svg>
-              </CircleButton>
-              {bar}
-            </div>
-            {below}
-          </header>
+          {(bar != null || below != null) && (
+            <header className={`psheet__top${scrolled ? " is-scrolled" : ""}`}>
+              <div className="psheet__bar">
+                <CircleButton variant="outline" label={backLabel} onClick={onBack}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ARROW} fill="#000" /></svg>
+                </CircleButton>
+                {bar}
+              </div>
+              {below}
+            </header>
+          )}
           {children}
         </div>
+        {overlay}
       </div>
     </div>
   );

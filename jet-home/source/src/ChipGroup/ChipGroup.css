@@ -25,6 +25,15 @@
 /* size small — Recent Search Chip (Figma 865:43380): 32 tall, 6 + 6 padding, Base/Small 13/20 */
 .chip.chip--small { height: 32px; min-width: 0; padding: 0 12px; font-size: 13px; line-height: 20px; }
 
+/* size large — the list pages' filter chips (Figma Vendor-Page 4100:2566): 48 tall */
+.chip.chip--large { height: 48px; }
+/* with a picture: [8][32 picture][8 text 8][8] — the picture on the right (RTL start) */
+.chip.chip--img { padding: 0 8px; }
+.chip--img .chip__text { padding: 0 8px; }
+.chip__img { flex: none; width: 32px; height: 32px; display: grid; place-items: center; }
+.chip__imgBox { display: grid; place-items: center; overflow: hidden; }
+.chip__imgBox img { display: block; flex: none; max-width: none; -webkit-user-drag: none; user-select: none; }
+
 /* wrap: chips flow onto more lines, 12 apart both ways (Search History, Figma 865:43379) */
 .chipgroup--wrap { flex-wrap: wrap; overflow: visible; }
 
