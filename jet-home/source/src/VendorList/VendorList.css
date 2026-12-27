@@ -62,3 +62,13 @@
   border-radius: 16px;
   background: #f6f4f1;                      /* surface/terra - secondary */
 }
+
+/* the page root also hosts the product modal (as on the search page) */
+.vlist-root { position: relative; width: 100%; height: 100%; }
+
+/* ---------- featured store (bakeries; Figma 4132:5767): VendorRow 16 · 16 · 8 (logo 48), ProductCards
+   128 wide, 12 apart, 8 above and below, 16 under the section; then the Banner carousel (12 above and
+   below its banners) and the cards, 8 under it ---------- */
+.carousel.vlist__featured { padding: 0 0 16px; }
+.banner.vlist__banner--featured { margin: 0; }
+.vlist__banner--featured + .vlist__cards { padding-top: 8px; }

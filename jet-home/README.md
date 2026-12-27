@@ -349,6 +349,10 @@ Then the top banner (`NarrowBanner`, 16 around, 358 × 56), the filter ChipGroup
 each chip with its 32×32 picture — `items[].image = { src, box, scale, flip }`, Figma 4100:2566 / 4100:2472),
 SectionHeading «n فروشگاه / n نانوایی» + «مرتب‌سازی», and VendorCards (358 × 96, 16 apart, 8 under the
 heading) with the home page's `Banner` carousel after the second card (card → banners 20, banners → card 12).
+Bakeries only: the first store, «سرای پخت آتی‌ساز | جردن», comes first as a product carousel (Figma «Vendor
+Product Carousel / 01» 4132:5767 — `Carousel` with a `VendorRow` heading and three sangak `ProductCard`s,
+128 wide; `BAKERY_FEATURED`, or the `featured` prop), then the `Banner` carousel, then every store's card.
+Its products open the product modal like everywhere else (the page hosts `ProductModalHost`).
 
 Opening: tapping the «سوپرهای محل» category tile (`HomePage onCategorySelect`) goes to
 `#supermarkets` (the «نان» tile to `#bakeries`); the page is pushed in from the left (RTL push) over the home page, which stays

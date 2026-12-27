@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { VendorCard } from "../Vendor";
+import { VendorCard, VendorRow } from "../Vendor";
+import Carousel from "../Carousel";
+import { ProductModalHost } from "../ProductModal";
 import PageSheet from "../PageSheet";
 import { SearchHeader } from "../TopNavigation";
 import NarrowBanner from "../NarrowBanner";
@@ -24,6 +26,9 @@ import chipChain from "./assets/chips/chain.webp";
 import chipSangak from "./assets/chips/sangak.webp";
 import chipBarbari from "./assets/chips/barbari.webp";
 import chipBaget from "./assets/chips/baget.webp";
+import sangakKonjed from "./assets/sangak-konjed.webp";
+import sangakZireh from "./assets/sangak-zireh.webp";
+import sangakSabzi from "./assets/sangak-sabzi.webp";
 import "./VendorList.css";
 
 const fa = (v) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
@@ -140,6 +145,8 @@ const brnd = () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 const bpick = (a) => a[Math.floor(brnd() * a.length)];
+/* the featured store (index 1) keeps Figma's carousel numbers: ارسال ۵۵٬۰۰۰ت */
+const FEATURED_FEE = (i, fee) => (i === 1 ? "۵۵٬۰۰۰" : fee);
 export const BAKERY_LIST = BAKERIES.map(([line, logo], i) => {
   const [store, area = ""] = line.split("|").map((t) => t.trim());
   const first = i === 0;                         // Figma's card: ۴.۶ · ارسال ۵۵٬۰۰۰ت · ۴۰ دقیقه · زنجیره‌ای · ۵ کوپن · تخفیف ویژه
@@ -153,7 +160,7 @@ export const BAKERY_LIST = BAKERIES.map(([line, logo], i) => {
     rate: first ? 4.6 : bpick([4.6, 4.8, 4.3, 4.5]),
     reviews: bpick(["۲۵۸", "۱۰۰۰+", "۸۶۶", "۴۱۲"]),
     eta: `${first ? "۴۰" : bpick(["۴۰", "۳۵", "۵۰"])} دقیقه`,
-    fee: first ? "۵۵٬۰۰۰" : bpick(["رایگان", "۵۵٬۰۰۰", "۲۵٬۰۰۰", "۳۵٬۰۰۰"]),
+    fee: first ? "۵۵٬۰۰۰" : FEATURED_FEE(i, bpick(["رایگان", "۵۵٬۰۰۰", "۲۵٬۰۰۰", "۳۵٬۰۰۰"])),
     coupons,
     tags: [
       (first || brnd() < 0.5) && "زنجیره‌ای",
@@ -163,6 +170,17 @@ export const BAKERY_LIST = BAKERIES.map(([line, logo], i) => {
   };
 });
 
+/* the bakery list's first store as a product carousel (Figma Vendor-Page «Vendor Product Carousel / 01»
+   4132:5767): «سرای پخت آتی‌ساز | جردن» (۴.۶ · ۴۰ دقیقه · ارسال ۵۵٬۰۰۰ت) and its sangak */
+export const BAKERY_FEATURED = {
+  vendor: BAKERY_LIST[1],
+  products: [
+    { id: "sangak-konjed", title: "نان سنگک پر کنجد بزرگ - یک عدد", image: sangakKonjed, price: 150000, previousPrice: 180000, discountPercent: 16, maxQuantity: 5 },
+    { id: "sangak-zireh", title: "نان سنگک زیره متوسط - یک عدد", image: sangakZireh, price: 59000, previousPrice: 77000, discountPercent: 23, maxQuantity: 5 },
+    { id: "sangak-sabzi", title: "نان سنگک سبزیجات متوسط - یک عدد", image: sangakSabzi, price: 57000, previousPrice: 77000, discountPercent: 25, maxQuantity: 5 },
+  ],
+};
+
 /* the two list pages: what differs between them */
 export const VENDOR_LISTS = {
   supermarkets: {
@@ -171,7 +189,7 @@ export const VENDOR_LISTS = {
     topBannerAlt: "از فروشگاه تا خونه، کمتر از یک ساعت — انواع محصولات سوپرمارکتی",
   },
   bakeries: {
-    vendors: BAKERY_LIST, chips: BAKERY_CHIPS, topBannerSrc: bakeryBanner, noun: "نانوایی",
+    vendors: BAKERY_LIST, chips: BAKERY_CHIPS, featured: BAKERY_FEATURED, topBannerSrc: bakeryBanner, noun: "نانوایی",
     placeholder: "جستجوی نانوایی", chipsLabel: "نوع نان",
     topBannerAlt: "۶۰ هزار تومان تخفیف بیشتر — کد تخفیف YA6B",
   },
@@ -210,8 +228,10 @@ function useCollapsed(ref) {
  *  topBanner      NarrowBanner, 16px around, 358 × 56 radius 16
  *  ChipGroup      48-tall chips, each with its 32×32 picture
  *  ListHeading    «n فروشگاه» / «n نانوایی» · «مرتب‌سازی»
- *  VendorCard ×n  358 × 96, #F6F4F1, radius 16, 16px apart — the home page's Banner carousel
- *                 after the second card
+ *  featured       (bakeries) the first store as a product carousel — VendorRow + its ProductCards
+ *                 (Figma 4132:5767), then the home page's Banner carousel, then every store's card
+ *  VendorCard ×n  358 × 96, #F6F4F1, radius 16, 16px apart — without `featured`, the home page's
+ *                 Banner carousel after the second card
  */
 export default function VendorList({
   kind = "supermarkets",
@@ -228,16 +248,22 @@ export default function VendorList({
   address,
   topBannerSrc,
   bannerAfter = 2,
+  featured,
+  onQuantityChange,
   placeholder,
   className = "",
 }) {
   const d = VENDOR_LISTS[kind] || VENDOR_LISTS.supermarkets;
   vendors = vendors || d.vendors;
   chips = chips || d.chips;
+  featured = featured === undefined ? d.featured : featured;
+  const rootRef = useRef(null);
   const [chip, setChip] = useState(chips[0]?.id);
   const scrollerRef = useRef(null);
   const collapsed = useCollapsed(scrollerRef);
   return (
+    <div ref={rootRef} className="vlist-root">
+    <ProductModalHost containerRef={rootRef}>
     <PageSheet
       className={`vlist vlist--${kind} ${className}`.trim()}
       onBack={onBack}
@@ -265,15 +291,31 @@ export default function VendorList({
 
       <ListHeading as="h1" title={`${fa(count ?? vendors.length)} ${noun || d.noun}`} actionLabel="مرتب‌سازی" onAction={onSortClick} />
 
-      {/* VendorCards, with the Banner carousel after the second */}
+      {featured && (
+        <>
+          <Carousel
+            className="vlist__featured"
+            title={featured.vendor.name}
+            heading={<VendorRow vendor={featured.vendor} onSelect={onSelect} />}
+            cardWidth={128}
+            products={featured.products}
+            onQuantityChange={onQuantityChange}
+          />
+          <Banner className="vlist__banner vlist__banner--featured" />
+        </>
+      )}
+
+      {/* VendorCards, with the Banner carousel after the second (when no featured store) */}
       <div className="vlist__cards">
         {vendors.map((v, i) => (
           <Fragment key={v.id}>
             <VendorCard vendor={v} onSelect={onSelect} className="vcard--list" />
-            {i === bannerAfter - 1 && <Banner className="vlist__banner" />}
+            {!featured && i === bannerAfter - 1 && <Banner className="vlist__banner" />}
           </Fragment>
         ))}
       </div>
     </PageSheet>
+    </ProductModalHost>
+    </div>
   );
 }
