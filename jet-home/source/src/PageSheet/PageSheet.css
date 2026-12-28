@@ -16,7 +16,7 @@
 }
 .psheet button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; font-family: inherit; }
 
-/* contentFrame: white, 32px top corners, right under the status bar; the page scrolls inside */
+/* contentFrame: white, 24px top corners, right under the status bar; the page scrolls inside */
 .psheet__sheet {
   position: absolute;
   top: var(--safe-top);
@@ -24,9 +24,9 @@
   right: 0;
   bottom: 0;
   background: #fff;
-  border-radius: 32px 32px 0 0;
+  border-radius: 24px 24px 0 0;
   overflow: hidden;
-  clip-path: inset(0 round 32px 32px 0 0);
+  clip-path: inset(0 round 24px 24px 0 0);
 }
 .psheet__scroller {
   position: absolute;

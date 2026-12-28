@@ -704,6 +704,7 @@ function fromHome(d) {
   if (!d || !S) return;
   if (d.t === 'pick' && S.mode === 'closed') { const a = ALL().find(x => String(x.id) === String(d.id)); if (a) { S.homeId = a.id; ASK = false; rollHome(homeLabel(a), 70, a.id); } }
   else if (d.t === 'open' && S.mode === 'closed' && !S.busy) { if (!ASK && !d.add && !d.direct && ALL().length) reAsk(); else openModal(d.add); }   /* direct: a home without the card (weather header) opens the picker straight away */   /* the line asks again; the card's ＋ (or the collapsed line while the card is up) opens the picker */
+  else if (d.t === 'ask' && S.mode === 'closed' && !S.busy) { if (ALL().length) reAsk(); else openModal(); }   /* another page's «تحویل به» line: the card, always (that page has none up yet) */
   else if (d.t === 'mgr' && S.mode === 'closed' && !S.busy) { openModal(); setTimeout(() => openMgr(), 550); }   /* the card's «آدرس‌های من»: the picker, then its list */
 }
 const PICK_T = 'انتخاب آدرس', ADD_T = 'افزودن آدرس جدید';
@@ -765,7 +766,7 @@ const SPRING = (() => {
 const MORPH_IN = SPRING ? SPRING.dur : 500, MORPH_OUT = 400, EZ_EXP = 'cubic-bezier(.4,0,.2,1)', EZ_COL = 'cubic-bezier(.4,0,.2,1)';   /* Material «standard» ease-in-out: the motion is spread over the whole run, so the expand reads as one shape opening (the decelerating curves did most of it in ~200 ms) */
 function pageMorph(r, opening, done) {
   morphA.forEach(a => a.cancel()); morphA = [];
-  const Wm = modal.offsetWidth, Hm = modal.offsetHeight, R = 32;   /* lands as the pushed pages' sheet: 32px top corners under a black status bar */
+  const Wm = modal.offsetWidth, Hm = modal.offsetHeight, R = 24;   /* lands as the pushed pages' sheet: 24px top corners under a black status bar */
   const t = clamp(r.t - ST, 0, Hm - 1), b = clamp(Hm - (r.b - ST), 0, Hm - t - 1), x = 16, rad = Math.min(24, Math.max(8, (r.b - r.t) / 2));   /* the card's own radius */
   const small = `inset(${t.toFixed(1)}px ${x}px ${b.toFixed(1)}px ${x}px round ${rad.toFixed(1)}px)`, full = `inset(0px 0px 0px 0px round ${R}px ${R}px 0px 0px)`;
   /* the bottom edge has the longer way to go, so it (and the sides) docks at the screen edge at 90% while the top finishes —
@@ -1543,6 +1544,7 @@ const api = {
   wake,        /* the card's entrance, once the home is on screen */
   setJam, setFeat, get jam() { return JAM; }, get feat() { return { ...FEAT }; },
   get open() { return !!S && S.mode !== 'closed'; },
+  get asking() { return ASK; },
   destroy() { clearTimeout(wakeT); cancelAnimationFrame(rafId); ro.disconnect(); document.removeEventListener('keydown', onKey); root.innerHTML = ''; },
 };
 root.__app = { get ITEMS() { return ITEMS; }, get cs() { return [csS.x, maxCS()]; }, csS, get HIST() { return HIST; }, buildItems, buildPins, setJam, get S() { return S; }, cam, sy, get ADDR() { return ADDR; }, openModal, openForm, selectSaved, flyTo, settle, YS: () => ({ YCOL, YEXP, YFORM }), openSearch, renderResults, lift, ls: () => ls, lm: () => listMax() };   /* test hook */

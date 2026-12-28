@@ -8,6 +8,9 @@ import NarrowBanner from "../NarrowBanner";
 import Banner from "../Banner";
 import ChipGroup from "../ChipGroup";
 import ListHeading from "../ListHeading";
+import { useDeliveryAddress } from "../AddressFlow/deliveryAddress";
+import { useAddressAsk } from "../AddressFlow/useAddressAsk";
+import AddressCard from "../AddressFlow/AddressCard";
 import gandom from "./assets/gandom.webp";
 import yaranDaryan from "./assets/yaran-daryan.webp";
 import digikala from "./assets/digikala.webp";
@@ -219,7 +222,7 @@ function useCollapsed(ref) {
 /**
  * VendorList — a list page of stores (Figma Vendor-Page 4114:2653): supermarkets («سوپرهای محل»)
  * or bakeries («نان») — `kind` picks the data, any prop overrides it.
- * On a PageSheet (black page, white sheet with 32px top corners):
+ * On a PageSheet (black page, white sheet with 24px top corners):
  *  TopNavigation  SearchHeader, compact with a back button (`onBack`): back 44×44 at the right,
  *                 SearchField 44 tall beside it (fixed «جستجوی سوپرمارکت» / «جستجوی نانوایی»),
  *                 «تحویل به …» under them → 120. Past 32px of scroll it collapses like home:
@@ -258,11 +261,16 @@ export default function VendorList({
   chips = chips || d.chips;
   featured = featured === undefined ? d.featured : featured;
   const rootRef = useRef(null);
-  const [chip, setChip] = useState(chips[0]?.id);
   const scrollerRef = useRef(null);
+  /* «تحویل به»: the app's one delivery address (the home's); the line brings up the home's «تحویل به …؟» card here */
+  const deliveryAddress = useDeliveryAddress();
+  address = address || deliveryAddress;
+  const addrAsk = useAddressAsk(rootRef, scrollerRef);
+  const onLine = onLocationClick || addrAsk.onLine;
+  const [chip, setChip] = useState(chips[0]?.id);
   const collapsed = useCollapsed(scrollerRef);
   return (
-    <div ref={rootRef} className="vlist-root">
+    <div ref={rootRef} className="vlist-root" data-ask={addrAsk.ask ? "" : undefined} onPointerDownCapture={addrAsk.onPointerDown}>
     <ProductModalHost containerRef={rootRef}>
     <PageSheet
       className={`vlist vlist--${kind} ${className}`.trim()}
@@ -279,12 +287,14 @@ export default function VendorList({
             {...(address ? { address } : {})}
             onSearchClick={onSearchClick}
             onVoiceClick={onVoiceClick}
-            onLocationClick={onLocationClick}
+            onLocationClick={onLine}
           />
         </div>
       }
     >
       <div className="vlist__spacer" aria-hidden="true" />
+      {/* «تحویل به …؟» — in place of the header's «تحویل به» line, 16 under the search field (AddressFlow) */}
+      {addrAsk.ask && <AddressCard data={addrAsk.ask} elRef={addrAsk.cardRef} {...addrAsk.card} />}
       <NarrowBanner className="vlist__top" src={topBannerSrc || d.topBannerSrc} alt={d.topBannerAlt} />
 
       <ChipGroup items={chips} value={chip} onChange={setChip} label={d.chipsLabel} size="large" />

@@ -1,6 +1,7 @@
 /**
  * Motion of the «تحویل به …؟» card (port of the prototype's home/ask.js), on our HomePage DOM.
- *  enter(card)                    the card opens as a vertical window out of the line's spot (52 → H)
+ *  enter(card)                    the card opens as a window out of the line's spot (52 → H), the content under it
+ *                                 riding down with it; title, chips (one by one) and pin settle in
  *  fold(card, home, id, onDone)   card → «تحویل به» line: the question turns into the answer — «تحویل به» shrinks into
  *                                 the line's small label and the picked chip's title flies into the address
  *                                 (shared elements) while the card folds away; else a plain fold + roll.
@@ -14,13 +15,37 @@ const anim = (n, kf, o) => (n && n.animate ? n.animate(kf, o) : null);
 /* one-shot on the home's own elements: cancelled once done, so nothing lingers */
 const once = (n, kf, o) => { const a = anim(n, kf, o); if (a) a.addEventListener("finish", () => { try { a.cancel(); } catch (e) { /* gone */ } }); return a; };
 
+/* the card opens as a window out of the line's spot: its clip grows down from the line's 52 to its full height on the
+   sheet curve while everything under it rides down by the same amount (transforms only, no layout per frame); the
+   title row settles in, then the chips one after another, then the map pin drops. Predictable: one curve, one
+   direction, nothing pops. Cancelled on finish, and by fold(). */
+export const OPEN = 560, OPEN_EASE = "cubic-bezier(.32,.72,0,1)";
 export function enter(el) {
   if (!el || !el.animate) return;
-  const mb = getComputedStyle(el).marginBottom;   /* grows with the card, so the content under it moves once, smoothly */
-  anim(el, [{ height: HB + "px", marginBottom: "0px" }, { height: H + "px", marginBottom: mb }], { duration: GO, easing: EASE, fill: "backwards" });
-  anim(el, [{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 1 }], { duration: GO, easing: "linear", fill: "backwards" });
-  anim(el.querySelector(".aq__mp"), [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 0.6, transform: "none" }], { duration: 480, delay: 300, easing: "cubic-bezier(.34,1.3,.64,1)", fill: "backwards" });
+  stopEnter(el);
+  const A = [];
+  const add = (a) => { if (a) A.push(a); };
+  let reduce = false;
+  try { reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { /* old engine */ }
+  if (reduce) { add(anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "linear" })); el.__enter = A; return; }
+  const cs = getComputedStyle(el), h = el.offsetHeight;
+  const dy = h + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);   /* how far the content under it moves */
+  const r = cs.borderTopLeftRadius || "24px";
+  add(anim(el, [{ clipPath: `inset(0px 0px ${Math.max(0, h - HB)}px 0px round ${r})` }, { clipPath: `inset(0px 0px 0px 0px round ${r})` }], { duration: OPEN, easing: OPEN_EASE }));
+  add(anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "linear" }));
+  const vh = innerHeight + 200;
+  for (let n = el.nextElementSibling; n; n = n.nextElementSibling) {
+    if (n.getBoundingClientRect().top - dy > vh) break;   /* off screen even before the move: nothing to see */
+    add(anim(n, [{ translate: `0px ${-dy}px` }, { translate: "0px 0px" }], { duration: OPEN, easing: OPEN_EASE }));
+  }
+  add(anim(el.querySelector(".aq__top"), [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 70, easing: OUT, fill: "backwards" }));
+  [...el.querySelectorAll(".aq__row > .chip, .aq__row > .aq__dv")].slice(0, 8).forEach((c, i) =>
+    add(anim(c, [{ opacity: 0, transform: "translateY(10px) scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: 150 + i * 40, easing: OUT, fill: "backwards" })));
+  add(anim(el.querySelector(".aq__mp"), [{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 0.6, transform: "none" }], { duration: 480, delay: 320, easing: "cubic-bezier(.34,1.3,.64,1)", fill: "backwards" }));
+  A.forEach((a) => a.addEventListener("finish", () => { try { a.cancel(); } catch (e) { /* gone */ } }));
+  el.__enter = A;
 }
+export function stopEnter(el) { if (el && el.__enter) { el.__enter.forEach((a) => { try { a.cancel(); } catch (e) { /* gone */ } }); el.__enter = null; } }
 
 const lineEls = (home, q) => (home ? [...home.querySelectorAll(q)] : []);
 export function fadeLineOut(home) {
@@ -49,6 +74,7 @@ function ghost(text, font, r) {
 /** card → line. onDone() removes the card (the line is already showing the new title underneath). */
 export function fold(el, home, id, delay, isTitle, onDone) {
   if (!el) { onDone(); return; }
+  stopEnter(el);
   if (id != null) el.querySelectorAll(".aq__chip").forEach((c) => c.classList.toggle("is-selected", c.getAttribute("data-id") == id));
   setTimeout(() => {
     let done = 0, ghosts = [];
@@ -72,7 +98,8 @@ export function fold(el, home, id, delay, isTitle, onDone) {
     try {
       const chip = id != null && el.querySelector(`.aq__chip[data-id="${id}"]`), tn = chip && chip.querySelector(".aq__tn");
       const tgt = home && home.querySelector('.home[data-mode="top"] .sh__addressText, .home[data-mode="top"].home .sh__addressText');
-      const homeTop = home && home.getAttribute("data-mode") === "top";
+      /* the line is on screen in its open place: the home at its top, or another page (vlist-root, …) not collapsed */
+      const homeTop = home && (home.classList.contains("home") ? home.getAttribute("data-mode") === "top" : !!home.querySelector(".sh:not(.is-collapsed) .sh__addressText"));
       const t0 = homeTop ? home.querySelector(".sh__addressText") : tgt;
       const cr = el.getBoundingClientRect(), s = tn && tn.getBoundingClientRect(), t = t0 && t0.getBoundingClientRect();
       const ok = !!(s && t && t.width && s.right <= cr.right && s.left >= cr.left + 8 && el.animate);

@@ -19,7 +19,7 @@ const chipItems = (list) => list.map((t) => ({ id: t, title: t }));
 
 /**
  * SearchPage — the search page (Figma Search Page 865:45215), opened from the home search field.
- * On a PageSheet (black page, white sheet with 32px corners, sticky TopNavigation: back + field).
+ * On a PageSheet (black page, white sheet with 24px top corners, sticky TopNavigation: back + field).
  * Its states (one per Figma frame):
  *  01 landing            field empty, keyboard down — recent searches (chips pop in), «خریدهای
  *                        قبلی», «دسته‌بندی‌های پرفروش»

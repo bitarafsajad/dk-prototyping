@@ -506,10 +506,10 @@
 .af #af-gpsCard { border-radius: 32px 32px 0 0; }
 /* closed: out of the page's paint (see sleep() in picker.js) — the toast stays, it can outlive the picker */
 .af.af--off #af-modal, .af.af--off .af-dim, .af.af--off .af-st { display: none; }
-/* as the pushed pages (PageSheet): black status bar, the picker a sheet with 32px top corners right under it */
+/* as the pushed pages (PageSheet): black status bar, the picker a sheet with 24px top corners right under it */
 .af .af-st { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--safe-top, 0px) + 32px); z-index: 6; background: #000; opacity: 0; pointer-events: none; }
 .af #af-modal { top: var(--safe-top, 0px); }
-.af #af-modal.live { clip-path: inset(0 round 32px 32px 0 0); }
+.af #af-modal.live { clip-path: inset(0 round 24px 24px 0 0); }
 
 
 /* «سایر»'s field sits under the chips: closed it cancels the column's 8px gap, open it is 12px under the chips */

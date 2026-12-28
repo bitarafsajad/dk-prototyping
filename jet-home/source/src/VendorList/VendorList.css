@@ -1,7 +1,7 @@
 /* VendorList — supermarket list page (Figma Vendor-Page 4068:14344); the frame is PageSheet */
 
 /* ---------- TopNavigation: the home SearchHeader, laid over the list ----------
-   sheet inset 8 + compact SearchHeader 120 = 128 open; collapsed 8 + 68 = 76 (Figma 4114:2809 / 4114:2950).
+   sheet inset 8 + compact SearchHeader 120 = 128 open; collapsed 8 + 66 = 74 (Figma 4114:2809 / 4114:2948).
    The white behind it is clipped to that height on the header's own curve, and the 1px divider rides
    the clip's bottom edge with the same transition — so it never comes off the header. */
 .vlist__head {
@@ -14,7 +14,7 @@
   z-index: 3;
   pointer-events: none;
 }
-.vlist__head.is-collapsed { --vh-h: 76px; }
+.vlist__head.is-collapsed { --vh-h: 74px; }
 .vlist__headBg {
   position: absolute;
   inset: 0;
@@ -36,7 +36,7 @@
 .vlist__sh { position: absolute; left: 0; right: 0; top: 8px; pointer-events: auto; }
 .vlist__sh .sh__divider { display: none; }    /* drawn by the white behind the header instead */
 /* collapsed, only the circle and the location take taps — the list shows (and scrolls) under the rest */
-.vlist__head.is-collapsed .vlist__sh { height: 68px; }
+.vlist__head.is-collapsed .vlist__sh { height: 66px; }
 
 /* the list starts under the open header */
 .vlist__spacer { height: 128px; }
@@ -64,7 +64,7 @@
 }
 
 /* the page root also hosts the product modal (as on the search page) */
-.vlist-root { position: relative; width: 100%; height: 100%; }
+.vlist-root { position: relative; width: 100%; height: 100%; --safe-top: env(safe-area-inset-top, 0px); }   /* also hosts the address picker when its «تحویل به» line opens it */
 
 /* ---------- featured store (bakeries; Figma 4132:5767): VendorRow 16 · 16 · 8 (logo 48), ProductCards
    128 wide, 12 apart, 8 above and below, 16 under the section; then the Banner carousel (12 above and
@@ -72,3 +72,12 @@
 .carousel.vlist__featured { padding: 0 0 16px; }
 .banner.vlist__banner--featured { margin: 0; }
 .vlist__banner--featured + .vlist__cards { padding-top: 8px; }
+
+/* ---------- «تحویل به …؟» card (AddressCard via useAddressAsk) in place of the header's line ----------
+   it sits 16 under the search field (spacer 128 − 52 = page y76, as on the home); while it is up the open header
+   ends at its top edge, the line hides under it, and the header lets taps through to it (search and back stay live) */
+.vlist-root[data-ask] .vlist__head:not(.is-collapsed) { --vh-h: 76px; }
+.vlist-root[data-ask] .vlist__sh .sh:not(.is-collapsed) .sh__loc,
+.vlist-root[data-ask] .vlist__sh:not(.is-collapsed) .sh__loc { opacity: 0; pointer-events: none; }
+.vlist-root[data-ask] .vlist__head:not(.is-collapsed) .vlist__sh { pointer-events: none; }
+.vlist-root[data-ask] .vlist__sh .sh__field, .vlist-root[data-ask] .vlist__sh .sh__back { pointer-events: auto; }

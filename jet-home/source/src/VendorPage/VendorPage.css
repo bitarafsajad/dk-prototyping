@@ -22,7 +22,7 @@
 /* Safari 26 takes the status-bar colour from the top fixed element: a 1px black strip keeps it black */
 .vp-tint { position: fixed; top: 0; left: 0; right: 0; height: 1px; background: #000; z-index: 100; pointer-events: none; }
 
-/* screen: 32px top corners always fixed; everything clips and scrolls inside it */
+/* screen: 24px top corners always fixed; everything clips and scrolls inside it */
 .vp-screen {
   position: absolute;
   top: max(1px, var(--safe-top));
@@ -33,8 +33,8 @@
   max-width: 430px;
   margin: 0 auto;
   overflow: hidden;
-  border-radius: 32px 32px 0 0;
-  clip-path: inset(0 round 32px 32px 0 0);
+  border-radius: 24px 24px 0 0;
+  clip-path: inset(0 round 24px 24px 0 0);
   background: #000;
   container-type: inline-size;
   timeline-scope: --vp-pg;
@@ -60,7 +60,7 @@
 .vp-info { position: absolute; top: 112px; inset-inline: 0; z-index: 2; padding: 16px; }
 
 /* ---------- sheet ---------- */
-.vp-sheet { position: relative; z-index: 4; margin-top: var(--dock, 276px); background: #fff; border-radius: 32px 32px 0 0; box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
+.vp-sheet { position: relative; z-index: 4; margin-top: var(--dock, 276px); background: #fff; border-radius: 24px 24px 0 0; box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08); padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
 .vp-searchbar { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 16px; }
 
 /* scroll-linked: the back arrow inks black only as the sheet edge passes it (y 16–60);
