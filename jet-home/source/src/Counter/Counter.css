@@ -356,3 +356,12 @@ button.counter { transition: transform 140ms ease-out; }
   -webkit-clip-path: inset(0 round 999px);
           clip-path: inset(0 round 999px);
 }
+
+/* float counter with a unit («۱ کیلو» — Figma 1101:40127: number Base/large 17/32, unit 11/16 on the same
+   baseline). Number and unit sit on one text line, so the browser lines up their baselines in any font; each
+   is an inline-block roll (no clipping of its own, so its baseline is its text's), the 32-tall count clips
+   the vertical slides. */
+.qs__count.has-unit { display: block; direction: rtl; white-space: nowrap; min-width: 0; height: 32px; line-height: 32px; overflow: hidden; }
+.qs__count.has-unit > .qs-roll { position: relative; inset: auto; display: inline-block; overflow: visible; vertical-align: baseline; }
+.qs__count.has-unit .qs__n { line-height: 32px; }
+.qs__count.has-unit .qs__u { font-size: 11px; line-height: 16px; margin-inline-start: 3px; }

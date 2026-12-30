@@ -6,7 +6,92 @@ import { DiscountBadge, TextBadge } from "../Badge";
 import { squirclePath, useSize, useId } from "../shared/squircle";
 import { useBundleSheet, Profit } from "../BundleSheet/BundleSheet";
 import { cardPricing, savingsFor } from "../BundleSheet/bundle";
+import { CHEVRON_DOWN } from "../shared/icons";
 import "./ProductCard.css";
+
+/** Text that slides up when it changes (supporting text of a product sold by weight or by the piece). */
+let slideId = 0;
+function SlideText({ text, className }) {
+  const [items, setItems] = useState(() => [{ k: ++slideId, v: text, cls: "" }]);
+  const prev = useRef(text);
+  useEffect(() => {
+    if (text === prev.current) return;
+    prev.current = text;
+    setItems((list) => [...list.filter((i) => !i.cls.startsWith("out")).map((i) => ({ ...i, cls: "out-up" })), { k: ++slideId, v: text, cls: "in-up" }]);
+  }, [text]);
+  return (
+    <p className={`${className} pcard__slide`}>
+      {items.map((i) => (
+        <span key={i.k} className={i.cls} onAnimationEnd={i.cls === "out-up" ? () => setItems((l) => l.filter((x) => x.k !== i.k)) : undefined}>{i.v}</span>
+      ))}
+    </p>
+  );
+}
+
+/**
+ * UnitSwitch — «وزنی / دانه‌ای» (Figma Sajad 1101:40559). Once the Counter is open, a 24-tall pill
+ * (current unit + chevron) sits top-right on the image; tapping it grows it into a 112 × 32 tab
+ * (the two units, white highlight under the current one). Picking the other unit slides the highlight
+ * over to it, and 300 ms later the tab folds back into the pill — now showing the new unit; 140 ms into
+ * the fold the card follows (Counter unit, supporting text and price).
+ */
+function UnitSwitch({ units, value, visible, onPick, onOpenChange }) {
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(value);              // where the white highlight is
+  const ref = useRef(null);
+  const labelRef = useRef(null);
+  const [pillW, setPillW] = useState(50);
+  const timer = useRef(0);
+  const cur = units.find((u) => u.id === hi) || units.find((u) => u.id === value) || units[0];   /* the pill shows the pick as it folds */
+  useLayoutEffect(() => {
+    const l = labelRef.current;
+    if (l) setPillW(Math.ceil(l.offsetWidth) + 26);   /* pr 8 + text + icon 16 + pl 2 */
+  }, [cur.label]);
+  useEffect(() => { setHi(value); }, [value]);
+  useEffect(() => { onOpenChange?.(open); }, [open]);
+  useEffect(() => { if (!visible) setOpen(false); }, [visible]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // a tap anywhere else folds the tab
+  useEffect(() => {
+    if (!open) return;
+    const off = (e) => { if (ref.current && !ref.current.contains(e.target)) { clearTimeout(timer.current); setHi(value); setOpen(false); } };
+    document.addEventListener("pointerdown", off, true);
+    return () => document.removeEventListener("pointerdown", off, true);
+  }, [open, value]);
+  const pick = (id) => {
+    if (!open) return;
+    clearTimeout(timer.current);
+    setHi(id);
+    // 300 ms on the new pick, the tab folds into the pill, then the card's unit follows
+    timer.current = setTimeout(() => {
+      setOpen(false);
+      if (id !== value) timer.current = setTimeout(() => onPick(id), 140);
+    }, id === value ? 120 : 300);
+  };
+  /* the tab's halves, as in Figma: دانه‌ای on the left, وزنی on the right */
+  const order = [...units].sort((a, b) => (a.id === "weight") - (b.id === "weight"));
+  const hiIndex = order.findIndex((u) => u.id === hi);
+  return (
+    <div
+      ref={ref}
+      className={`punit${open ? " is-open" : ""}${visible ? " is-shown" : ""}`}
+      style={{ "--pw": `${pillW}px` }}
+    >
+      <button type="button" className="punit__pill" onClick={() => { setHi(value); setOpen(true); }} aria-label={`واحد: ${cur.label} — تغییر`} aria-expanded={open} tabIndex={visible && !open ? 0 : -1}>
+        <span ref={labelRef} className="punit__label">{cur.label}</span>
+        <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d={CHEVRON_DOWN} fill="currentColor" /></svg>
+      </button>
+      <div className="punit__tab" role="radiogroup" aria-label="واحد فروش">
+        <i className="punit__hi" style={{ "--hx": hiIndex }} aria-hidden="true" />
+        {order.map((u) => (
+          <button key={u.id} type="button" role="radio" aria-checked={hi === u.id} className={`punit__opt${hi === u.id ? " is-on" : ""}`} onClick={() => pick(u.id)} tabIndex={open ? 0 : -1}>
+            {u.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /**
  * ProductCard — built from Thumbnail, Counter, Badge and Price.
@@ -25,6 +110,10 @@ import "./ProductCard.css";
  *  width        card width (default 128, responsive)
  *  onOpen(imgEl) tap on the image (not the Counter) → product details modal
  *  fill         stretch to the row height (equal-height cards), price pinned to the bottom
+ *  product.units (sold by weight or by the piece): [{ id: "weight" | "piece", label, unit, supportingText,
+ *               price, previousPrice, discountPercent }] — the first is the default. Once the Counter is open
+ *               the «وزنی / دانه‌ای» switch (UnitSwitch) shows on the image; the Counter's unit, the supporting
+ *               text and the price follow the unit picked (the unit and the supporting text slide up).
  *  product.bundle («خرید بصرفه»): the first + opens the «انتخاب تعداد» sheet (BundleSheetHost) instead of
  *               adding one; the count chosen there lands on the Counter. The price and discount badge
  *               follow the quantity (x۱ / x۲ / ۳ or more) as it changes. Each + on the card rolls the
@@ -111,13 +200,18 @@ export default function ProductCard({
     commit(q);
   };
 
+  // sold by weight or by the piece: the unit picked decides the Counter's unit, supporting text and price
+  const [unitId, setUnitId] = useState(product.units ? product.units[0].id : null);
+  const [tabOpen, setTabOpen] = useState(false);
+  const unitDef = product.units ? product.units.find((u) => u.id === unitId) || product.units[0] : null;
+  const p = unitDef ? { ...product, ...unitDef, title: product.title, id: product.id } : product;
   const {
     title, supportingText, image, href,
     previousPrice, discountVariant = "general",
     textBadge, maxQuantity = Infinity, state = "available", isPricePending = false,
-  } = product;
+  } = p;
   // bundle products: price and badge of the tier the cart quantity is in
-  const { price, percent: discountPercent = 0 } = cardPricing(product, quantity);
+  const { price, percent: discountPercent = 0 } = cardPricing(p, quantity);
 
   const hasDiscount = discountPercent > 0;
   const white = appearance === "whiteBackground";
@@ -135,6 +229,7 @@ export default function ProductCard({
     white && hasDiscount && !isPriceOnly ? "pcard--pad8" : "",
     !white && hasDiscount && !isPriceOnly ? "pcard--pad4b" : "",
     fill ? "pcard--fill" : "",
+    tabOpen ? "pcard--unitTab" : "",
     className,
   ].filter(Boolean).join(" ");
 
@@ -178,9 +273,13 @@ export default function ProductCard({
               loading={loading}
               fluid
               backdrop={image}
+              unit={unitDef ? unitDef.unit : undefined}
               onChange={setQty}
             />
           </div>
+        )}
+        {product.units && state !== "outOfStock" && (
+          <UnitSwitch units={product.units} value={unitId} visible={quantity > 0} onPick={setUnitId} onOpenChange={setTabOpen} />
         )}
         {hasDiscount && (
           <DiscountBadge className="pcard__discount" percent={discountPercent} variant={discountVariant} />
@@ -192,7 +291,8 @@ export default function ProductCard({
         {!isPriceOnly && (
           <div className="pcard__textFrame">
             <CardTitle text={title} width={w} />
-            {supportingText && <p className="pcard__support">{supportingText}</p>}
+            {unitDef ? <SlideText className="pcard__support" text={supportingText} />
+              : supportingText && <p className="pcard__support">{supportingText}</p>}
           </div>
         )}
         <Price

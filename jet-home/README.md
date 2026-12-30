@@ -359,6 +359,14 @@ Then the top banner (`NarrowBanner`, 16 around, 358 × 56), the filter ChipGroup
 each chip with its 32×32 picture — `items[].image = { src, box, scale, flip }`, Figma 4100:2566 / 4100:2472),
 SectionHeading «n فروشگاه / n نانوایی» + «مرتب‌سازی», and VendorCards (358 × 96, 16 apart, 8 under the
 heading) with the home page's `Banner` carousel after the second card (card → banners 20, banners → card 12).
+The supermarket list starts with a fruit & vegetable store, «سوپر میوه سعید | اختیاریه شمالی»
+(`src/VendorList/fruitStore.js`, `FRUIT_STORE`): its page shows its own rows (`vendor.sections`) — amazing
+offers, «میوه», «صیفی‌جات و سبزیجات», «کالاهای اساسی و خواروبار» — 41 products with real names, prices and
+pictures from a Digikala Jet fruit store, its own search suggestions (`vendor.search`) and offers (`vendor.offers`).
+The first card of «صیفی‌جات و سبزیجات» — the white row right under the search field, before the amazing offers — (bell pepper) sells by weight or by the piece (`product.units`, Figma Sajad
+1101:40559): once its Counter opens («۱ کیلو») a «وزنی ⌄» pill sits on the image; it grows into the «دانه‌ای | وزنی»
+tab, the white highlight slides to the pick, 300 ms later the tab folds back, and the Counter's unit, the
+supporting text and the price slide to the new unit.
 Bakeries only: the first store, «سرای پخت آتی‌ساز | جردن», comes first as a product carousel (Figma «Vendor
 Product Carousel / 01» 4132:5767 — `Carousel` with a `VendorRow` heading and three sangak `ProductCard`s,
 128 wide; `BAKERY_FEATURED`, or the `featured` prop), then the `Banner` carousel, then every store's card.

@@ -8,6 +8,7 @@ import NarrowBanner from "../NarrowBanner";
 import Banner from "../Banner";
 import ChipGroup from "../ChipGroup";
 import ListHeading from "../ListHeading";
+import { FRUIT_STORE } from "./fruitStore";
 import { useDeliveryAddress } from "../AddressFlow/deliveryAddress";
 import { useAddressAsk } from "../AddressFlow/useAddressAsk";
 import AddressCard from "../AddressFlow/AddressCard";
@@ -101,7 +102,7 @@ const trnd = () => {
 };
 const tpick = (a) => a[Math.floor(trnd() * a.length)];
 const FA = (n) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
-export const VENDOR_LIST = STORES.map((line, i) => {
+const SUPERMARKETS = STORES.map((line, i) => {
   let [store, area = ""] = line.split("|").map((t) => t.trim());
   const logo = /گندم/.test(store) ? gandom
     : /یاران\s*دریان/.test(store) ? yaranDaryan
@@ -127,6 +128,10 @@ export const VENDOR_LIST = STORES.map((line, i) => {
     ].filter(Boolean),
   };
 });
+
+/* the list: the fruit store «سوپر میوه سعید» first (its page lists its own fruit and vegetables), then the supermarkets */
+export const VENDOR_LIST = [FRUIT_STORE, ...SUPERMARKETS];
+export { FRUIT_STORE };
 
 /* Bakeries (Figma Vendor-Page «Bakery List» 4100:2119): the first three as in Figma, the rest
    more branches of the same bakeries; card info seeded like the supermarkets' */

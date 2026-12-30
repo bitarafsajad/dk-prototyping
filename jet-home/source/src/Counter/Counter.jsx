@@ -30,12 +30,12 @@ export function Loader({ color = "currentColor" }) {
 
 /** Number that rolls up / down when it changes (same keyframes as the prototype). */
 let rollId = 0;
-function useRoll(value, animate) {
+function useRoll(value, animate, fixedDir) {
   const [items, setItems] = useState(() => [{ k: ++rollId, v: value, cls: "" }]);
   const prev = useRef(value);
   useEffect(() => {
     if (value === prev.current) return;
-    const dir = value > prev.current ? "up" : "down";
+    const dir = fixedDir || (value > prev.current ? "up" : "down");
     prev.current = value;
     setItems((list) => {
       if (!animate) return [{ k: ++rollId, v: value, cls: "" }];
@@ -59,13 +59,14 @@ export function counterState({ quantity = 0, max = Infinity, loading = false, co
   return quantity >= max ? "max" : "added";
 }
 
-function FloatCounter({ state, quantity, idle, fluid, onInc, onDec, className, style, backdrop }) {
+function FloatCounter({ state, quantity, idle, fluid, onInc, onDec, className, style, backdrop, unit }) {
   const forcedCompact = state === "collapsed";
   const open = ["added", "max", "addedLoading", "collapsed"].includes(state);
   const loading = state === "addLoading" || state === "addedLoading";
   const isMax = state === "max";
   const shown = Math.max(quantity, 1);
   const count = useRoll(shown, open);
+  const unitRoll = useRoll(unit || "", open, "up");      /* a new unit slides up in place of the old one */
 
   // idle → compact (folds into the red amount circle)
   const [compact, setCompact] = useState(false);
@@ -114,7 +115,14 @@ function FloatCounter({ state, quantity, idle, fluid, onInc, onDec, className, s
         <div className="qs__clip">
           <div className="qs__row">
             <span className="qs__minus"><Icon d={MINUS_24} size={24} color="currentColor" /></span>
-            <span className="qs__count" aria-live="polite">{count}</span>
+            {unit ? (
+              <span className="qs__count has-unit" aria-live="polite">
+                <span className="qs-roll qs__n">{count}</span>
+                <span className="qs-roll qs__u">{unitRoll}</span>
+              </span>
+            ) : (
+              <span className="qs__count" aria-live="polite">{count}</span>
+            )}
             <span className="qs__plus">
               <span className="qs__plus-bg" />
               <span className="qs__plus-clip">
@@ -147,7 +155,8 @@ function FloatCounter({ state, quantity, idle, fluid, onInc, onDec, className, s
  *  max        upper limit → "max" state
  *  loading    shows the two-dot loader
  *  collapsed  compact quantity only
- *  unit       optional unit label (e.g. "ورق") — Figma `hasUnit`
+ *  unit       optional unit label (e.g. "ورق") — Figma `hasUnit`; on the float counter it sits after the
+ *             number («۱ کیلو», 17 + 11) and a new unit slides up in place of the old one
  *  state      force a Figma state (overrides the derived one)
  *  fluid      stretch the expanded stepper to the parent width
  *  backdrop   image URL under the float counter (ProductCard passes its product
@@ -185,6 +194,7 @@ export default function Counter({
     return (
       <FloatCounter
         backdrop={backdrop}
+        unit={unit}
         state={state}
         quantity={quantity}
         idle={collapseAfter}

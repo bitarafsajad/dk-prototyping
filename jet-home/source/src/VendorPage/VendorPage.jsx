@@ -35,7 +35,8 @@ export default function VendorPage({ vendor = {}, address, onBack, className = "
   const [docked, setDocked] = useState(false);
   const [logo, setLogo] = useState(vendor.logo);
   const [uploaded, setUploaded] = useState(false);
-  const nOffers = Math.max(0, Math.min(VENDOR_COUPONS.length, vendor.coupons ?? VENDOR_COUPONS.length));
+  const offers = vendor.offers ? VENDOR_COUPONS.filter((c) => vendor.offers.includes(c.id)) : VENDOR_COUPONS;
+  const nOffers = Math.max(0, Math.min(offers.length, vendor.coupons ?? offers.length));
   const dock = nOffers > 0 ? DOCK_WITH_OFFERS : DOCK_NO_OFFERS;
   const dockRef = useRef(dock);
   dockRef.current = dock;
@@ -64,10 +65,16 @@ export default function VendorPage({ vendor = {}, address, onBack, className = "
     setLogo(URL.createObjectURL(file)); setUploaded(true);
   };
 
-  // sections: the home page's carousels, with this store's rows in front
+  // sections: the home page's carousels, with this store's rows in front — or the store's own rows
+  // (vendor.sections, e.g. the fruit store: { key, title, products } and one { amazing: true } row
+  // that wears the amazing-offers look, without its artwork)
   const sections = useMemo(() => {
     const D = VENDOR_DATA;
     const A = SECTIONS.find((s) => s.id === "amazing");
+    if (vendor.sections) {
+      return vendor.sections.map(({ amazing, ...s }) =>
+        amazing && A ? { ...A, visual: null, ...s } : s);
+    }
     const rest = SECTIONS.filter((s) => s.id !== "amazing");
     return [
       D.prev.length && { key: "prev", title: D.prevTitle, products: D.prev },
@@ -75,10 +82,10 @@ export default function VendorPage({ vendor = {}, address, onBack, className = "
       D.nuts.length && { key: "nuts", title: D.nutsTitle, products: D.nuts },
       ...rest.map((s) => ({ ...s, key: s.id })),
     ].filter(Boolean);
-  }, []);
+  }, [vendor.sections]);
 
-  // offers: as many as the store card says (0–3; default 3)
-  const slides = VENDOR_COUPONS.slice(0, nOffers);
+  // offers: as many as the store card says (0–3; default 3), from the store's own list if it has one
+  const slides = offers.slice(0, nOffers);
 
   return (
     <div className={`vpage ${className}`.trim()}>
@@ -114,7 +121,7 @@ export default function VendorPage({ vendor = {}, address, onBack, className = "
               <main className="vp-sheet">
                 <div className="vp-searchbar">
                   <Grabber />
-                  <SearchField suggestions={VENDOR_SEARCH} inputId="vp-q" inputLabel="جستجو در این فروشگاه" />
+                  <SearchField suggestions={vendor.search || VENDOR_SEARCH} inputId="vp-q" inputLabel="جستجو در این فروشگاه" />
                 </div>
                 <div className="vp-sections">
                   {sections.map(({ key, id, ...s }) => <Carousel key={key} {...s} />)}
