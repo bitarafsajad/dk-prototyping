@@ -33,7 +33,8 @@ function SlideText({ text, className }) {
  * (current unit + chevron) sits top-right on the image; tapping it grows it into a 112 × 32 tab
  * (the two units, white highlight under the current one). Picking the other unit slides the highlight
  * over to it, and 300 ms later the tab folds back into the pill — now showing the new unit; 140 ms into
- * the fold the card follows (Counter unit, supporting text and price).
+ * the fold the card follows (Counter unit, supporting text and price). On every + from zero the switch comes in
+ * as the open tab (both units in view) from its first frame, and folds into the pill after 2.5 s.
  */
 function UnitSwitch({ units, value, visible, onPick, onOpenChange }) {
   const [open, setOpen] = useState(false);
@@ -41,15 +42,30 @@ function UnitSwitch({ units, value, visible, onPick, onOpenChange }) {
   const ref = useRef(null);
   const labelRef = useRef(null);
   const [pillW, setPillW] = useState(50);
+  const [tabW, setTabW] = useState(112);
   const timer = useRef(0);
   const cur = units.find((u) => u.id === hi) || units.find((u) => u.id === value) || units[0];   /* the pill shows the pick as it folds */
   useLayoutEffect(() => {
     const l = labelRef.current;
     if (l) setPillW(Math.ceil(l.offsetWidth) + 26);   /* pr 8 + text + icon 16 + pl 2 */
+    const m = ref.current && ref.current.parentElement;
+    if (m && m.offsetWidth) setTabW(m.offsetWidth - 16);   /* the tab: 8 from each side of the image */
   }, [cur.label]);
   useEffect(() => { setHi(value); }, [value]);
   useEffect(() => { onOpenChange?.(open); }, [open]);
-  useEffect(() => { if (!visible) setOpen(false); }, [visible]);
+  // every + from zero: from its very first frame the switch is the tab, opening exactly with the Counter
+  // (same frame, same spring: a 32 px circle at the top-right widens to the full tab) — and 2.5 s later
+  // it folds into the pill
+  // (a pick, or a tap elsewhere, folds it sooner). Layout effect: the tab is set before the first paint.
+  const [entering, setEntering] = useState(false);
+  useLayoutEffect(() => {
+    clearTimeout(timer.current);
+    if (!visible) { setOpen(false); return; }
+    setHi(value); setOpen(true); setEntering(true);
+    const t = setTimeout(() => setEntering(false), 640);     /* the expand runs 600 ms, as the Counter's */
+    timer.current = setTimeout(() => setOpen(false), 2500);
+    return () => clearTimeout(t);
+  }, [visible]);
   useEffect(() => () => clearTimeout(timer.current), []);
   // a tap anywhere else folds the tab
   useEffect(() => {
@@ -74,8 +90,8 @@ function UnitSwitch({ units, value, visible, onPick, onOpenChange }) {
   return (
     <div
       ref={ref}
-      className={`punit${open ? " is-open" : ""}${visible ? " is-shown" : ""}`}
-      style={{ "--pw": `${pillW}px` }}
+      className={`punit${open ? " is-open" : ""}${visible ? " is-shown" : ""}${entering ? " is-entering" : ""}`}
+      style={{ "--pw": `${pillW}px`, "--tw": `${tabW}px` }}
     >
       <button type="button" className="punit__pill" onClick={() => { setHi(value); setOpen(true); }} aria-label={`واحد: ${cur.label} — تغییر`} aria-expanded={open} tabIndex={visible && !open ? 0 : -1}>
         <span ref={labelRef} className="punit__label">{cur.label}</span>
@@ -113,7 +129,8 @@ function UnitSwitch({ units, value, visible, onPick, onOpenChange }) {
  *  product.units (sold by weight or by the piece): [{ id: "weight" | "piece", label, unit, supportingText,
  *               price, previousPrice, discountPercent }] — the first is the default. Once the Counter is open
  *               the «وزنی / دانه‌ای» switch (UnitSwitch) shows on the image; the Counter's unit, the supporting
- *               text and the price follow the unit picked (the unit and the supporting text slide up).
+ *               text and the price follow the unit picked (the unit and the supporting text slide up); the
+ *               amount starts again from 1.
  *  product.bundle («خرید بصرفه»): the first + opens the «انتخاب تعداد» sheet (BundleSheetHost) instead of
  *               adding one; the count chosen there lands on the Counter. The price and discount badge
  *               follow the quantity (x۱ / x۲ / ۳ or more) as it changes. Each + on the card rolls the
@@ -203,6 +220,8 @@ export default function ProductCard({
   // sold by weight or by the piece: the unit picked decides the Counter's unit, supporting text and price
   const [unitId, setUnitId] = useState(product.units ? product.units[0].id : null);
   const [tabOpen, setTabOpen] = useState(false);
+  /* a new unit starts again from 1 (۱ کیلو → ۱ دانه) */
+  const pickUnit = (id) => { setUnitId(id); if (quantity > 0 && quantity !== 1) commit(1); };
   const unitDef = product.units ? product.units.find((u) => u.id === unitId) || product.units[0] : null;
   const p = unitDef ? { ...product, ...unitDef, title: product.title, id: product.id } : product;
   const {
@@ -279,7 +298,7 @@ export default function ProductCard({
           </div>
         )}
         {product.units && state !== "outOfStock" && (
-          <UnitSwitch units={product.units} value={unitId} visible={quantity > 0} onPick={setUnitId} onOpenChange={setTabOpen} />
+          <UnitSwitch units={product.units} value={unitId} visible={quantity > 0} onPick={pickUnit} onOpenChange={setTabOpen} />
         )}
         {hasDiscount && (
           <DiscountBadge className="pcard__discount" percent={discountPercent} variant={discountVariant} />

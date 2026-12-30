@@ -364,9 +364,9 @@ The supermarket list starts with a fruit & vegetable store, «سوپر میوه 
 offers, «میوه», «صیفی‌جات و سبزیجات», «کالاهای اساسی و خواروبار» — 41 products with real names, prices and
 pictures from a Digikala Jet fruit store, its own search suggestions (`vendor.search`) and offers (`vendor.offers`).
 The first card of «صیفی‌جات و سبزیجات» — the white row right under the search field, before the amazing offers — (bell pepper) sells by weight or by the piece (`product.units`, Figma Sajad
-1101:40559): once its Counter opens («۱ کیلو») a «وزنی ⌄» pill sits on the image; it grows into the «دانه‌ای | وزنی»
+1101:40559): once its Counter opens («۱ کیلو») the switch shows on the image — on every + from zero it is the tab from its first frame — opening with the Counter, in the same frame and on its expand spring (600 ms), from a 32 px circle at the top-right to its full width — folding into the «وزنی ⌄» pill after 2.5 s; it grows into the «دانه‌ای | وزنی»
 tab, the white highlight slides to the pick, 300 ms later the tab folds back, and the Counter's unit, the
-supporting text and the price slide to the new unit.
+supporting text and the price slide to the new unit, and the amount starts again from 1. The pill and the tab take taps a little beyond their edges (most below).
 Bakeries only: the first store, «سرای پخت آتی‌ساز | جردن», comes first as a product carousel (Figma «Vendor
 Product Carousel / 01» 4132:5767 — `Carousel` with a `VendorRow` heading and three sangak `ProductCard`s,
 128 wide; `BAKERY_FEATURED`, or the `featured` prop), then the `Banner` carousel, then every store's card.
